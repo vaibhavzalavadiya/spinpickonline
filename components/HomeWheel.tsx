@@ -1094,17 +1094,17 @@ export default function HomeWheel({
                     <button
                       type="button"
                       onClick={shareWheel}
-                      className="w-full cursor-pointer px-3 py-2.5 bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 text-blue-700 font-semibold rounded-xl hover:from-blue-100 hover:to-purple-100 hover:border-blue-300 transition-all flex items-center justify-center gap-[7px] text-sm active:scale-[0.98]"
+                      className="w-full cursor-pointer px-2 sm:px-3 py-2.5 bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 text-blue-700 font-semibold rounded-xl hover:from-blue-100 hover:to-purple-100 hover:border-blue-300 transition-all flex items-center justify-center gap-[7px] text-[11px] sm:text-xs active:scale-[0.98]"
                     >
-                      <FiShare2 className="text-base" />
+                      <FiShare2 className="text-sm shrink-0" />
                       <span>{ui.shareWheel}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleQuickSaveOpen}
-                      className="w-full cursor-pointer px-3 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-[7px] text-sm active:scale-[0.98]"
+                      className="w-full cursor-pointer px-2 sm:px-3 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-[7px] text-[11px] sm:text-xs active:scale-[0.98]"
                     >
-                      <FiSave className="text-base text-blue-600" />
+                      <FiSave className="text-sm text-blue-600 shrink-0" />
                       <span>{ui.saveWheel}</span>
                     </button>
                   </div>
@@ -1124,12 +1124,12 @@ export default function HomeWheel({
             ) : (
               <div className="space-y-4">
                 {result && (
-                  <div className="p-4 bg-linear-to-r from-blue-50 to-purple-50 border-2 border-blue-200 rounded-xl">
+                  <div className="lg:p-4 p-3 bg-linear-to-r from-blue-50 to-purple-50 border-2 border-blue-200 rounded-xl">
                     <div className="flex items-center gap-2 mb-2">
                       <IoTrophyOutline className="text-xl text-blue-600" />
                       <p className="text-sm font-semibold text-gray-700">{ui.latestResult}</p>
                     </div>
-                    <p className="lg:text-2xl text-xl font-semibold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    <p className="lg:text-2xl text-lg font-semibold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                       {result}
                     </p>
                   </div>
@@ -1166,7 +1166,7 @@ export default function HomeWheel({
                       {results.slice().reverse().map((res, index) => (
                         <div
                           key={index}
-                          className="p-4 bg-linear-to-r from-gray-50 to-blue-50 rounded-xl border border-gray-200 hover:border-blue-300 transition-all"
+                          className="lg:p-4 p-3 bg-linear-to-r from-gray-50 to-blue-50 rounded-xl border border-gray-200 hover:border-blue-300 transition-all"
                         >
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-3">
