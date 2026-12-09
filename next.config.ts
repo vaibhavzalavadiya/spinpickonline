@@ -15,12 +15,22 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ["react-icons", "react-icons/fi", "react-icons/io5", "react-icons/hi"],
   },
-  // 301 redirect: non-www → www (fixes "Duplicate, Google chose different canonical" in GSC)
+  // 301 redirects: non-www → www & extensionless metadata image fallback (fixes 404 in GSC)
   redirects: async () => [
     {
       source: "/:path*",
       has: [{ type: "host", value: "spinpickonline.com" }],
       destination: "https://www.spinpickonline.com/:path*",
+      permanent: true,
+    },
+    {
+      source: "/twitter-image",
+      destination: "/twitter-image.png",
+      permanent: true,
+    },
+    {
+      source: "/opengraph-image",
+      destination: "/opengraph-image.png",
       permanent: true,
     },
   ],

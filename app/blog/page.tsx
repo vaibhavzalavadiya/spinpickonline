@@ -167,7 +167,7 @@ export default function BlogPage() {
                                         <span className={`px-2 py-1 text-xs font-semibold rounded-full bg-gradient-to-r ${post.color} text-white`}>
                                             {post.category}
                                         </span>
-                                        <span className="flex items-center gap-1 text-xs text-gray-400">
+                                        <span className="flex items-center gap-1 text-xs text-gray-600">
                                             <FiCalendar className="text-xs" />
                                             {new Date(post.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                                         </span>

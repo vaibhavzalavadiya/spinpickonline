@@ -23,7 +23,7 @@ export default function Footer() {
                 height={24}
                 sizes="(max-width: 768px) 150px, 180px"
                 loading="lazy"
-                className="max-w-[150px] md:max-w-[180px] w-auto h-auto"
+                className="w-[150px] h-[20px] md:w-[180px] md:h-[24px] object-contain"
               />
             </div>
             <p className="text-sm text-gray-600 leading-relaxed">

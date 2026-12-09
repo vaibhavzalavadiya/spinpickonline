@@ -33,11 +33,14 @@ export function trackEvent(eventName: string, params: AnalyticsParams = {}): voi
       return;
     }
 
+    // Standard gtag command shim using IArguments so gtag/js picks it up once initialized
     window.dataLayer = window.dataLayer || [];
-    window.dataLayer.push({
-      event: eventName,
-      ...cleanParams,
-    });
+    const pushGtagArgs = function (..._args: unknown[]) {
+      // eslint-disable-next-line prefer-rest-params
+      window.dataLayer?.push(arguments as unknown as Record<string, unknown>);
+    };
+    window.gtag = pushGtagArgs;
+    pushGtagArgs("event", eventName, cleanParams);
   } catch {
     // Analytics must never interrupt interactive tool flows.
   }

@@ -104,7 +104,7 @@ For complete technical specifications, iframe embed snippets, and comprehensive 
 - **Bulk Import**: Supports newline-separated or comma-separated lists pasted directly from Excel, CSV, Google Sheets, or text editors with automatic deduplication.
 - **State Serialization**: Wheels can be shared via base64url JSON serialization in the URL hash/query: `https://www.spinpickonline.com/wheel?share=<encoded_state>`.
 - **Responsive Embed**: Embed interactive wheels on any website or Notion doc with standard HTML iframe:
-  `<iframe src="https://www.spinpickonline.com/wheel" width="100%" height="650" style="border:none;border-radius:16px;max-width:800px;width:100%;" title="Random Picker Wheel"></iframe>`
+  `<iframe src="https://www.spinpickonline.com/embed" width="100%" height="560" style="border:none;border-radius:16px;max-width:720px;width:100%;" title="Random Picker Wheel"></iframe>`
 
 ## Optional & Company Information
 - [About SpinPickOnline](https://www.spinpickonline.com/about): Mission, technical values, and background of the SpinPickOnline developer team.

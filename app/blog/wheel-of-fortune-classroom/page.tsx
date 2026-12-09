@@ -3,7 +3,17 @@ import Link from "next/link";
 import Image from "next/image";
 import { FiArrowLeft, FiArrowRight } from "react-icons/fi";
 import { CallToAction } from "@/components/CallToAction";
+import HomeWheel from "@/components/HomeWheel";
 import SchemaScript from "@/components/SchemaScript";
+
+const CLASSROOM_DEMO_ENTRIES = [
+    { id: "c1", label: "Vocabulary Define", color: "#3b82f6" },
+    { id: "c2", label: "Math Speed Round", color: "#ef4444" },
+    { id: "c3", label: "2-Min Group Share", color: "#10b981" },
+    { id: "c4", label: "Bonus Question +5", color: "#f59e0b" },
+    { id: "c5", label: "Pick Next Reader", color: "#8b5cf6" },
+    { id: "c6", label: "Wildcard Choice", color: "#ec4899" },
+];
 import { generateMetadata as genMeta } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 
@@ -20,7 +30,7 @@ const articleSchema = {
     "headline": "Wheel of Fortune Games for the Classroom: 15 Ideas",
     "description": "Discover 15 creative Wheel of Fortune-style classroom games that boost engagement and reinforce learning.",
     "datePublished": "2026-03-08",
-    "dateModified": "2026-06-15",
+    "dateModified": "2026-12-09",
     "author": { "@type": "Organization", "name": SITE_CONFIG.name, "url": SITE_CONFIG.url },
     "publisher": { "@type": "Organization", "name": SITE_CONFIG.name, "url": SITE_CONFIG.url },
     "mainEntityOfPage": { "@type": "WebPage", "@id": `${SITE_CONFIG.url}/blog/wheel-of-fortune-classroom` },
@@ -80,6 +90,28 @@ export default function WheelFortuneClassroomPost() {
                         <p className="text-gray-700 leading-relaxed">
                             These 15 <Link href="/classroom-activities" className="text-blue-600 font-semibold">classroom wheel games</Link> span every subject and grade level. Each one can be set up in under 5 minutes using a free digital spinner. Pick a few that match your current unit and watch your classroom transform.
                         </p>
+                    </div>
+                </div>
+
+                {/* Interactive Classroom Review Wheel — Full Width Stage */}
+                <div className="max-w-6xl mx-auto my-8 bg-gradient-to-b from-blue-50/70 to-white p-4 sm:p-6 lg:p-8 rounded-2xl border-2 border-blue-200 shadow-sm">
+                    <h2 className="text-lg sm:text-xl font-bold text-gray-900 mb-1 text-center">
+                        Try a Live Classroom Game Wheel Right Here
+                    </h2>
+                    <p className="text-xs sm:text-sm text-gray-600 text-center mb-4">
+                        Spin below to test one of the classroom review prompts, or paste your student list to save a class wheel.
+                    </p>
+                    <HomeWheel
+                        defaultEntries={CLASSROOM_DEMO_ENTRIES}
+                        storageKey="blogClassroomDemoWheel"
+                        showAd={false}
+                        showFullEditorLink={true}
+                        shareTargetPath="/blog/wheel-of-fortune-classroom"
+                    />
+                </div>
+
+                <div className="max-w-3xl mx-auto">
+                    <div className="prose prose-gray max-w-none space-y-6">
 
                         <h2 className="text-xl md:text-2xl font-bold text-gray-900 md:mt-8 mt-5">Why Spin Wheels Work in Classrooms</h2>
                         <p className="text-gray-700 leading-relaxed">
@@ -213,6 +245,14 @@ export default function WheelFortuneClassroomPost() {
                                 <h3 className="font-bold text-gray-900 text-sm mb-1 group-hover:text-blue-600 transition-colors">How Teachers Use Random Name Pickers</h3>
                                 <p className="text-xs text-gray-500">Boost classroom engagement with random selection</p>
                             </Link>
+                            <Link href="/guides/classroom-engagement-strategies" className="bg-gray-50 p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow group">
+                                <h3 className="font-bold text-gray-900 text-sm mb-1 group-hover:text-blue-600 transition-colors">15 Classroom Engagement Strategies</h3>
+                                <p className="text-xs text-gray-500">Evidence-based participation frameworks for K-12</p>
+                            </Link>
+                            <Link href="/random-group-generator" className="bg-gray-50 p-4 rounded-xl border border-gray-200 hover:shadow-md transition-shadow group">
+                                <h3 className="font-bold text-gray-900 text-sm mb-1 group-hover:text-blue-600 transition-colors">Random Classroom Group Generator</h3>
+                                <p className="text-xs text-gray-500">Create fair student pairs and project groups</p>
+                            </Link>
                         </div>
 
                         <div className="mt-8 p-6 bg-gradient-to-br from-orange-50 to-yellow-50 rounded-xl border border-orange-200">
@@ -224,6 +264,9 @@ export default function WheelFortuneClassroomPost() {
                                 </Link>
                                 <Link href="/name-picker" className="px-4 py-2 bg-white rounded-full text-sm font-medium text-gray-700 border border-gray-200 hover:border-orange-300 transition-all inline-flex items-center gap-1">
                                     Name Picker <FiArrowRight className="text-xs" />
+                                </Link>
+                                <Link href="/embed" className="px-4 py-2 bg-white rounded-full text-sm font-medium text-gray-700 border border-gray-200 hover:border-orange-300 transition-all inline-flex items-center gap-1">
+                                    Embed on School Site <FiArrowRight className="text-xs" />
                                 </Link>
                             </div>
                         </div>

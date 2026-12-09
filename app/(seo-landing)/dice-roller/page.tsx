@@ -107,7 +107,7 @@ export default function DiceRollerPage() {
                         <DiceRoller />
                     </div>
                     <div className="hidden lg:block max-w-3xl mx-auto mt-6">
-                        <AdSenseDisplay slotId="6084518347" />
+                        <AdSenseDisplay slotId="6084518347" format="horizontal" />
                     </div>
                 </div>
             </section>

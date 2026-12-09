@@ -87,11 +87,11 @@ export default function GuidesPage() {
                                 { href: "/guides/classroom-engagement-strategies", icon: "🏫", title: "15 Classroom Engagement Strategies", desc: "Evidence-based strategies from cold calling to think-pair-share that increase participation in any grade.", color: "border-orange-200 hover:border-orange-400" },
                                 { href: "/guides/how-to-use-random-picker-wheel", icon: "🎡", title: "Complete Wheel Guide", desc: "Step-by-step tutorial for creating and using random picker wheels for any use case.", color: "border-indigo-200 hover:border-indigo-400" },
                             ].map((guide) => (
-                                <a key={guide.href} href={guide.href} className={`group bg-white rounded-xl p-4 shadow-sm border-2 ${guide.color} hover:shadow-md transition-all`}>
+                                <Link key={guide.href} href={guide.href} className={`group bg-white rounded-xl p-4 shadow-sm border-2 ${guide.color} hover:shadow-md transition-all`}>
                                     <div className="text-2xl mb-2">{guide.icon}</div>
                                     <h2 className="font-bold text-gray-900 mb-1 text-sm group-hover:text-blue-600 transition-colors">{guide.title}</h2>
                                     <p className="text-xs text-gray-600 leading-relaxed">{guide.desc}</p>
-                                </a>
+                                </Link>
                             ))}
                         </div>
 

@@ -53,16 +53,6 @@ export default function RootLayout({
         className={`${inter.variable} ${spaceGrotesk.variable} antialiased`}
       >
         <ServiceWorkerRegistrar />
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-N9XW98MX"
-            height="0"
-            width="0"
-            style={{ display: 'none', visibility: 'hidden' }}
-          />
-        </noscript>
-        {/* End Google Tag Manager (noscript) */}
 
         {/* Global structured data — in body so Next.js manages <head> cleanly */}
         <SchemaScript schema={organizationSchema} />
@@ -71,19 +61,23 @@ export default function RootLayout({
           {children}
         </ChromeShell>
 
-        {/* Google Tag Manager */}
+        {/* Google Tag (gtag.js) for G-D4C2689CD1 — single source handles page_view, custom events, G-06MPDYWKJH & AW-16489873058 without GTM race */}
         <Script
-          id="gtm-script"
-          strategy="lazyOnload"
+          id="ga4-gtag-init"
+          strategy="afterInteractive"
           dangerouslySetInnerHTML={{
-            __html: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-})(window,document,'script','dataLayer','GTM-N9XW98MX');`,
+            __html: `window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+window.gtag = window.gtag || gtag;
+gtag('js', new Date());
+gtag('config', 'G-D4C2689CD1');`,
           }}
         />
-        {/* End Google Tag Manager */}
+        <Script
+          id="ga4-gtag-src"
+          strategy="afterInteractive"
+          src="https://www.googletagmanager.com/gtag/js?id=G-D4C2689CD1"
+        />
 
         <Script
           id="microsoft-clarity"

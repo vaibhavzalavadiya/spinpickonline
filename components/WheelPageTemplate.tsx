@@ -110,6 +110,21 @@ export function WheelPageTemplate({
                         <Link href="/features" className="px-3 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium transition-colors">
                             All Features
                         </Link>
+                        <Link href="/embed" className="px-3 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium transition-colors">
+                            Embed &amp; OBS Overlay
+                        </Link>
+                        <Link href="/random-group-generator" className="px-3 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium transition-colors">
+                            Classroom Group Maker
+                        </Link>
+                        <Link href="/randomizer-wheel" className="px-3 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium transition-colors">
+                            Randomizer Wheel
+                        </Link>
+                        <Link href="/instagram-giveaway-picker" className="px-3 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium transition-colors">
+                            Giveaway Picker
+                        </Link>
+                        <Link href="/guides/classroom-engagement-strategies" className="px-3 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium transition-colors">
+                            Classroom Strategies
+                        </Link>
                     </div>
                 </div>
             </section>

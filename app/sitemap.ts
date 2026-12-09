@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.url;
 
   // Use a fixed date that reflects the actual last deployment/content update.
-  const lastContentUpdate = new Date("2026-11-25T00:00:00Z");
+  const lastContentUpdate = new Date("2026-12-09T00:00:00Z");
 
   // Core tool pages (highest priority)
   const corePages = [

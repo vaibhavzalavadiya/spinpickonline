@@ -148,6 +148,52 @@ export default function FeaturesPage() {
           </div>
         </div>
 
+        {/* Complete Tools & Generators Directory (Boosts Internal Crawl Depth) */}
+        <div className="bg-white rounded-2xl shadow-lg border-2 border-gray-200 md:p-8 p-4 lg:p-10 mb-12">
+          <div className="text-center mb-6">
+            <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 mb-2">
+              All Interactive Pickers, Generators &amp; Embed Tools
+            </h2>
+            <p className="text-sm text-gray-600 max-w-2xl mx-auto">
+              Every SpinPickOnline tool runs locally in your browser using cryptographic RNG (<code className="font-mono text-xs bg-gray-100 px-1 rounded">crypto.getRandomValues</code>) with zero signup required.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm">
+            {[
+              { href: "/wheel", title: "Full Custom Wheel Creator", desc: "Weighted slices (1x–5x), paste lists, save wheels & shareable links." },
+              { href: "/embed", title: "Iframe Embed & OBS Overlay", desc: "Chrome-free transparent spinner for websites, Notion & Twitch/OBS." },
+              { href: "/shareable-wheels", title: "Shareable Wheel Links", desc: "Create permanent read-only share links for classrooms & giveaways." },
+              { href: "/team-picker", title: "Random Team Picker", desc: "Split rosters into balanced groups with one-click copy & CSV export." },
+              { href: "/random-group-generator", title: "Classroom Group Generator", desc: "Fair FERPA-friendly student group maker for teachers." },
+              { href: "/randomizer-wheel", title: "Universal Randomizer Wheel", desc: "Spin custom lists, words, challenges, or tabletop game prompts." },
+              { href: "/instagram-giveaway-picker", title: "Instagram Giveaway Picker", desc: "Transparent giveaway winner selector built for live screen recording." },
+              { href: "/random-letter-generator", title: "Random Letter Generator", desc: "A–Z, Vowels & Consonants wheel modes for word games & teaching." },
+              { href: "/random-number-wheel/1-100", title: "1–100 Number Wheel", desc: "Quick 1–10, 1–20, 1–50 & 1–100 raffle and bingo number spinners." },
+              { href: "/flip-a-coin", title: "3D Coin Flip Simulator", desc: "Flip 1–5 coins at once with custom labels and streak odds." },
+              { href: "/dice-roller", title: "Online Polyhedral Dice Roller", desc: "Roll D4, D6, D8, D10, D12, D20 & D100 dice with instant totals." },
+              { href: "/spin-the-bottle", title: "Virtual Spin the Bottle", desc: "Interactive party bottle spinner with multiplayer turn tracking." },
+            ].map((tool) => (
+              <Link
+                key={tool.href}
+                href={tool.href}
+                className="p-4 rounded-xl border border-gray-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all group"
+              >
+                <div className="font-bold text-gray-900 group-hover:text-blue-700 mb-1">{tool.title} →</div>
+                <p className="text-xs text-gray-600 leading-relaxed">{tool.desc}</p>
+              </Link>
+            ))}
+          </div>
+          <div className="mt-6 pt-5 border-t border-gray-100 flex flex-wrap justify-center gap-2 text-xs">
+            <Link href="/random-number-wheel/1-20" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">1–20 Number Wheel</Link>
+            <Link href="/random-number-wheel/1-50" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">1–50 Number Wheel</Link>
+            <Link href="/guides/classroom-engagement-strategies" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Classroom Engagement Guide</Link>
+            <Link href="/guides/fair-random-selection" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Fair Random Selection Guide</Link>
+            <Link href="/guides/giveaway-rules-template" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Giveaway Rules Template</Link>
+            <Link href="/blog/wheel-of-fortune-classroom" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Classroom Wheel Games</Link>
+            <Link href="/blog/random-name-picker-for-teachers" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Teacher Name Picker Tips</Link>
+          </div>
+        </div>
+
         {/* FAQ Section */}
         <div className="mt-12 mb-8">
           <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-gray-900 mb-6 text-center">Random Picker Wheel Features FAQ</h2>
