@@ -1,6 +1,6 @@
 
 import Link from "next/link";
-import HomeWheel from "@/components/HomeWheel";
+import HomeWheel, { WheelPresetMode } from "@/components/HomeWheel";
 import { WheelEntry } from "@/lib/types";
 
 interface WheelPageTemplateProps {
@@ -14,6 +14,8 @@ interface WheelPageTemplateProps {
     defaultEntries?: WheelEntry[];
     storageKey?: string;
     disableStorage?: boolean;
+    presetModes?: WheelPresetMode[];
+    shareTargetPath?: string;
     children?: React.ReactNode;
 }
 
@@ -28,6 +30,8 @@ export function WheelPageTemplate({
     defaultEntries,
     storageKey,
     disableStorage,
+    presetModes,
+    shareTargetPath,
     children,
 }: WheelPageTemplateProps) {
     return (
@@ -44,6 +48,8 @@ export function WheelPageTemplate({
                             defaultEntries={defaultEntries} 
                             storageKey={storageKey}
                             disableStorage={disableStorage}
+                            presetModes={presetModes}
+                            shareTargetPath={shareTargetPath}
                         />
                     </div>
                 </section>

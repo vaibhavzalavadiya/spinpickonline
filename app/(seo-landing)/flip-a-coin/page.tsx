@@ -9,8 +9,8 @@ import { FiCheck, FiArrowRight, FiList, FiShield, FiTrendingUp } from "react-ico
 import { IoSparklesOutline, IoFlashOutline, IoHelpCircleOutline } from "react-icons/io5";
 
 export const metadata: Metadata = generateMetadata({
-  title: "Flip a Coin – Free Coin Flip & Heads or Tails Simulator Online",
-  description: "Flip a coin online with our free 3D coin toss simulator. Instant, fair 50/50 heads or tails coin flipper with streak tracker for decisions, games & sports.",
+  title: "Flip a Coin – 1–5 Coins, Best of 3 & Custom Heads or Tails",
+  description: "Flip 1 to 5 virtual coins at once, run Best of 3 or Best of 5 match tiebreakers, or customize Heads and Tails labels with our fair crypto RNG coin simulator.",
   canonical: "/flip-a-coin",
 });
 

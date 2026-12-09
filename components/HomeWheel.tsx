@@ -153,6 +153,7 @@ export default function HomeWheel({
   const [showConfetti, setShowConfetti] = useState(false);
   const [newlyAddedId, setNewlyAddedId] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc" | null>(null);
+  const [removedHistory, setRemovedHistory] = useState<WheelEntry[]>([]);
   const [darkStage, setDarkStage] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [savePromptOpen, setSavePromptOpen] = useState(false);
@@ -355,9 +356,38 @@ export default function HomeWheel({
     playClick();
     const target = entries.find((e) => e.id === id);
     setEntries(entries.filter((e) => e.id !== id));
+    if (target) {
+      setRemovedHistory((prev) => [...prev, target]);
+    }
     if (result && target?.label === result) {
       setResult(null);
     }
+  };
+
+  const undoLastRemoved = () => {
+    if (removedHistory.length === 0) return;
+    playClick();
+    const last = removedHistory[removedHistory.length - 1];
+    const nextEntries = [...entries, last];
+    setEntries(nextEntries);
+    setRemovedHistory((prev) => prev.slice(0, -1));
+    if (inputMode === "text") {
+      setRawText(formatEntriesAsText(nextEntries));
+    }
+    setToast({ message: `Restored "${last.label}"`, type: "info" });
+  };
+
+  const restoreAllRemoved = () => {
+    if (removedHistory.length === 0) return;
+    playClick();
+    const nextEntries = [...entries, ...removedHistory];
+    const count = removedHistory.length;
+    setEntries(nextEntries);
+    setRemovedHistory([]);
+    if (inputMode === "text") {
+      setRawText(formatEntriesAsText(nextEntries));
+    }
+    setToast({ message: `Restored ${count} removed entries!`, type: "success" });
   };
 
   const shuffleEntries = () => {
@@ -477,6 +507,7 @@ export default function HomeWheel({
   const applyPresetMode = (mode: WheelPresetMode) => {
     playClick();
     setEntries(mode.entries);
+    setRemovedHistory([]);
     setResult(null);
     if (inputMode === "text") {
       setRawText(formatEntriesAsText(mode.entries));
@@ -518,6 +549,7 @@ export default function HomeWheel({
       message: "Are you sure you want to clear all current entries?",
       onConfirm: () => {
         setEntries([]);
+        setRemovedHistory([]);
         setRawText("");
         setResult(null);
         setResults([]);
@@ -539,6 +571,7 @@ export default function HomeWheel({
       message: "Reset all entries back to the default wheel options? This clears your current list.",
       onConfirm: () => {
         setEntries(initialEntries);
+        setRemovedHistory([]);
         setRawText(formatEntriesAsText(initialEntries));
         setResult(null);
         setResults([]);
@@ -547,6 +580,26 @@ export default function HomeWheel({
         setToast({ message: "Wheel reset to default!", type: "info" });
       },
     });
+  };
+
+  const clearResultsHistory = () => {
+    playClick();
+    const count = results.length;
+    setResults([]);
+    setResult(null);
+    trackEvent("results_clear", { cleared_count: count });
+    setToast({ message: "Spin history cleared!", type: "info" });
+  };
+
+  const copyResultsHistory = async () => {
+    if (results.length === 0) return;
+    playClick();
+    const formatted = results.map((r, i) => `${i + 1}. ${r}`).join("\n");
+    const ok = await copyToClipboard(formatted);
+    if (ok) {
+      trackEvent("results_copy", { result_count: results.length });
+      setToast({ message: "Spin history copied!", type: "success" });
+    }
   };
 
   const winningColor = useMemo(() => {
@@ -988,6 +1041,33 @@ export default function HomeWheel({
                   </>
                 )}
 
+                {/* Knockout / Removed Entries Quick Undo Bar */}
+                {removedHistory.length > 0 && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs">
+                    <span className="font-semibold text-amber-900">
+                      Removed: {removedHistory.length} {entries.length > 0 ? `• Remaining: ${entries.length}` : ""}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={undoLastRemoved}
+                        className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-800 hover:bg-amber-100 cursor-pointer"
+                      >
+                        Undo Last
+                      </button>
+                      {removedHistory.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={restoreAllRemoved}
+                          className="px-2.5 py-1 bg-amber-600 text-white rounded-md font-semibold hover:bg-amber-700 cursor-pointer"
+                        >
+                          Restore All
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 {/* Spin Button */}
                 <button
                   type="button"
@@ -1044,22 +1124,44 @@ export default function HomeWheel({
             ) : (
               <div className="space-y-4">
                 {result && (
-                  <div className="p-5 bg-linear-to-r from-blue-50 to-purple-50 border-2 border-blue-200 rounded-xl">
+                  <div className="p-4 bg-linear-to-r from-blue-50 to-purple-50 border-2 border-blue-200 rounded-xl">
                     <div className="flex items-center gap-2 mb-2">
                       <IoTrophyOutline className="text-xl text-blue-600" />
                       <p className="text-sm font-semibold text-gray-700">{ui.latestResult}</p>
                     </div>
-                    <p className="text-3xl font-bold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    <p className="lg:text-2xl text-xl font-semibold bg-linear-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                       {result}
                     </p>
                   </div>
                 )}
                 {results.length > 0 ? (
                   <div>
-                    <h2 className="text-sm font-semibold text-gray-700 mb-3 flex items-center gap-2">
-                      <FiBarChart2 className="text-base text-blue-600" />
-                      <span>{ui.spinHistory}</span>
-                    </h2>
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
+                        <FiBarChart2 className="text-base text-blue-600" />
+                        <span>{ui.spinHistory}</span>
+                      </h2>
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={copyResultsHistory}
+                          className="min-h-[32px] px-2.5 py-1 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          aria-label="Copy spin history"
+                        >
+                          <FiCopy className="text-xs" />
+                          <span>Copy</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={clearResultsHistory}
+                          className="min-h-[32px] px-2.5 py-1 text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors"
+                          aria-label="Clear spin history"
+                        >
+                          <FiTrash2 className="text-xs" />
+                          <span>Clear</span>
+                        </button>
+                      </div>
+                    </div>
                     <div className="space-y-2 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
                       {results.slice().reverse().map((res, index) => (
                         <div

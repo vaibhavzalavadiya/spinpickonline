@@ -9,7 +9,7 @@ import TeamPickerWheel from "@/components/TeamPickerWheel";
 
 export const metadata: Metadata = genMeta({
     title: "Team Picker Wheel – Free Random Team Generator & Group Maker",
-    description: "Generate balanced random teams instantly with our free team picker wheel. Fair group maker for sports, classrooms, games, and events with no signup needed.",
+    description: "Split lists into balanced random teams with optional captains, instant copy, and CSV export. Fair group maker for sports, classrooms, and events.",
     canonical: "/team-picker",
 });
 
@@ -338,6 +338,19 @@ export default function TeamPickerPage() {
                             <h3 className="font-bold text-gray-900 text-base mb-1 group-hover:text-blue-600 transition-colors">Virtual Team Games</h3>
                             <p className="text-xs text-gray-600 line-clamp-3">Engaging remote icebreakers and online team randomizer ideas for Zoom and Slack teams.</p>
                         </Link>
+                    </div>
+                    <div className="mt-8 pt-6 border-t border-gray-200 text-center">
+                        <p className="text-xs font-semibold text-gray-600 uppercase tracking-wider mb-3">
+                            Sports &amp; Group Wheel Generators
+                        </p>
+                        <div className="flex flex-wrap justify-center gap-2 text-xs">
+                            <Link href="/random-group-generator" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Classroom Group Maker</Link>
+                            <Link href="/cricket-team-picker" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Cricket Team Picker</Link>
+                            <Link href="/ipl-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">IPL Team Wheel</Link>
+                            <Link href="/football-club-picker" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Football Club Picker</Link>
+                            <Link href="/nba-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">NBA Team Wheel</Link>
+                            <Link href="/nfl-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">NFL Team Wheel</Link>
+                        </div>
                     </div>
                 </div>
             </section>

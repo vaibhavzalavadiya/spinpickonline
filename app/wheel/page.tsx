@@ -1,7 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import HomeWheel from "@/components/HomeWheel";
+import HomeWheel, { WheelPresetMode } from "@/components/HomeWheel";
+
+const WHEEL_STARTER_PRESETS: WheelPresetMode[] = [
+  {
+    id: "names",
+    label: "🎯 Classroom Names",
+    entries: [
+      { id: "n1", label: "Alice", color: "#3b82f6" },
+      { id: "n2", label: "Bob", color: "#ef4444" },
+      { id: "n3", label: "Charlie", color: "#10b981" },
+      { id: "n4", label: "Diana", color: "#f59e0b" },
+      { id: "n5", label: "Eve", color: "#8b5cf6" },
+      { id: "n6", label: "Frank", color: "#ec4899" },
+    ],
+  },
+  {
+    id: "giveaway",
+    label: "🎁 Prize Draw",
+    entries: [
+      { id: "p1", label: "1st Prize", color: "#f59e0b", weight: 1 },
+      { id: "p2", label: "Runner Up", color: "#3b82f6", weight: 2 },
+      { id: "p3", label: "Gift Card", color: "#10b981", weight: 2 },
+      { id: "p4", label: "Merch Bundle", color: "#8b5cf6", weight: 3 },
+      { id: "p5", label: "Free Spin", color: "#ec4899", weight: 3 },
+    ],
+  },
+  {
+    id: "yesno",
+    label: "✅ Yes / No",
+    entries: [
+      { id: "yn1", label: "Yes", color: "#10b981" },
+      { id: "yn2", label: "No", color: "#ef4444" },
+      { id: "yn3", label: "Yes", color: "#3b82f6" },
+      { id: "yn4", label: "No", color: "#f59e0b" },
+    ],
+  },
+  {
+    id: "dinner",
+    label: "🍕 What to Eat",
+    entries: [
+      { id: "d1", label: "Pizza", color: "#ef4444" },
+      { id: "d2", label: "Tacos", color: "#f59e0b" },
+      { id: "d3", label: "Sushi", color: "#3b82f6" },
+      { id: "d4", label: "Burgers", color: "#10b981" },
+      { id: "d5", label: "Pasta", color: "#8b5cf6" },
+    ],
+  },
+];
 
 export default function WheelPage() {
   return (
@@ -22,6 +69,7 @@ export default function WheelPage() {
           showClearAll
           showFullEditorLink={false}
           shareTargetPath="/wheel"
+          presetModes={WHEEL_STARTER_PRESETS}
         />
       </div>
 

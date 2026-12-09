@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import HomeWheel from "@/components/HomeWheel";
+import HomeWheel, { WheelPresetMode } from "@/components/HomeWheel";
 import DocumentLangSync from "@/components/DocumentLangSync";
 import { CallToAction } from "@/components/CallToAction";
 import { generateMetadata as genMeta, HOMEPAGE_HREFLANG } from "@/lib/seo";
@@ -10,11 +10,57 @@ import { generateFAQSchema, generateWebApplicationSchema } from "@/lib/seo";
 
 export const metadata: Metadata = genMeta({
     title: "Ruleta Aleatoria Gratis – Gira la Ruleta Online | SpinPickOnline",
-    description: "Gira la ruleta aleatoria gratis y elige al azar entre tus opciones. Sin registro, funciona en móvil. Perfecta para sorteos onilne, clases y decisiones en grupo.",
+    description: "Gira la ruleta aleatoria gratis y elige al azar entre tus opciones. Sin registro, funciona en móvil. Perfecta para sorteos online, clases y decisiones en grupo.",
     canonical: "/ruleta-aleatoria",
     languages: HOMEPAGE_HREFLANG,
     locale: "es_ES",
 });
+
+const RULETA_PRESETS: WheelPresetMode[] = [
+    {
+        id: "es-nombres",
+        label: "🎯 Nombres",
+        entries: [
+            { id: "es1", label: "Lucía", color: "#3b82f6" },
+            { id: "es2", label: "Mateo", color: "#ef4444" },
+            { id: "es3", label: "Sofía", color: "#22c55e" },
+            { id: "es4", label: "Lucas", color: "#f59e0b" },
+            { id: "es5", label: "Valentina", color: "#8b5cf6" },
+            { id: "es6", label: "Diego", color: "#ec4899" },
+        ],
+    },
+    {
+        id: "es-si-no",
+        label: "✅ Sí o No",
+        entries: [
+            { id: "sn1", label: "Sí", color: "#10b981" },
+            { id: "sn2", label: "No", color: "#ef4444" },
+            { id: "sn3", label: "Sí", color: "#3b82f6" },
+            { id: "sn4", label: "No", color: "#f59e0b" },
+        ],
+    },
+    {
+        id: "es-sorteo",
+        label: "🎁 Sorteo",
+        entries: [
+            { id: "sr1", label: "Premio Mayor", color: "#f59e0b", weight: 1 },
+            { id: "sr2", label: "Vale Regalo", color: "#3b82f6", weight: 2 },
+            { id: "sr3", label: "Turno Extra", color: "#22c55e", weight: 3 },
+            { id: "sr4", label: "Sorpresa", color: "#8b5cf6", weight: 2 },
+            { id: "sr5", label: "Gira Otra Vez", color: "#ec4899", weight: 2 },
+        ],
+    },
+    {
+        id: "es-equipos",
+        label: "⚽ Equipos",
+        entries: [
+            { id: "eq1", label: "Equipo Rojo", color: "#ef4444" },
+            { id: "eq2", label: "Equipo Azul", color: "#3b82f6" },
+            { id: "eq3", label: "Equipo Verde", color: "#22c55e" },
+            { id: "eq4", label: "Equipo Oro", color: "#f59e0b" },
+        ],
+    },
+];
 
 const RULETA_ENTRIES = [
     { id: "1", label: "Opción 1", color: "#ef4444" },
@@ -75,7 +121,13 @@ export default function RuletaAleatoriaPage() {
                             Añade tus opciones, gira la <strong>ruleta aleatoria</strong> y elige al azar al instante. Gratis, sin registro, en todos los dispositivos.
                         </p>
                     </div>
-                    <HomeWheel defaultEntries={RULETA_ENTRIES} storageKey="ruletaAleatoriaState" locale="es" />
+                    <HomeWheel
+                        defaultEntries={RULETA_ENTRIES}
+                        storageKey="ruletaAleatoriaState"
+                        locale="es"
+                        presetModes={RULETA_PRESETS}
+                        shareTargetPath="/ruleta-aleatoria"
+                    />
                 </div>
             </section>
 
@@ -92,7 +144,7 @@ export default function RuletaAleatoriaPage() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 md:gap-6 gap-4">
                         {[
-                            { icon: <IoShieldCheckmarkOutline className="text-xl text-red-600" />, bg: "from-red-50 to-orange-50", border: "border-red-200", ibg: "bg-red-100", title: "Aletoriedad Garantizada", desc: "Usa la Web Crypto API para generar números criptográficamente seguros. Todas las opciones tienen exactamente la misma probabilidad en cada giro de la ruleta." },
+                            { icon: <IoShieldCheckmarkOutline className="text-xl text-red-600" />, bg: "from-red-50 to-orange-50", border: "border-red-200", ibg: "bg-red-100", title: "Aleatoriedad Garantizada", desc: "Usa la Web Crypto API para generar números criptográficamente seguros. Todas las opciones tienen exactamente la misma probabilidad en cada giro de la ruleta." },
                             { icon: <IoSparklesOutline className="text-xl text-blue-600" />, bg: "from-blue-50 to-indigo-50", border: "border-blue-200", ibg: "bg-blue-100", title: "100% Gratis y Sin Registro", desc: "No necesitas crear ninguna cuenta ni introducir tu correo. Abre la página y empieza a girar la ruleta de inmediato, de forma totalmente gratuita, siempre." },
                             { icon: <IoPhonePortraitOutline className="text-xl text-green-600" />, bg: "from-green-50 to-emerald-50", border: "border-green-200", ibg: "bg-green-100", title: "Móvil y Tablet", desc: "La ruleta online está optimizada para pantallas táctiles. Úsala desde tu iPhone, Android, tablet o PC sin instalar ninguna aplicación extra." },
                             { icon: <IoShareSocialOutline className="text-xl text-purple-600" />, bg: "from-purple-50 to-violet-50", border: "border-purple-200", ibg: "bg-purple-100", title: "Comparte Tu Ruleta", desc: "Guarda tu rueda de la fortuna personalizada y comparte el enlace con tus amigos, alumnos o seguidores. Transparencia total en cada sorteo online." },
@@ -305,6 +357,10 @@ export default function RuletaAleatoriaPage() {
                             { href: "/roda-da-sorte", label: "Roda da Sorte 🇧🇷" },
                             { href: "/roue-aleatoire", label: "Roue Aléatoire 🇫🇷" },
                             { href: "/zufallsrad", label: "Zufallsrad 🇩🇪" },
+                            { href: "/roda-putar", label: "Roda Putar 🇮🇩" },
+                            { href: "/team-picker", label: "Team Picker" },
+                            { href: "/flip-a-coin", label: "Flip a Coin" },
+                            { href: "/embed", label: "Embed & OBS Overlay" },
                         ].map((link) => (
                             <Link key={link.href} href={link.href} className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm font-medium text-gray-700 hover:border-red-300 hover:text-red-600 transition-all">
                                 {link.label}

@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useCallback, useEffect } from "react";
-import { getSecureRandomInt } from "@/lib/wheel-utils";
+import { getSecureRandomInt, copyToClipboard } from "@/lib/wheel-utils";
 import { trackEvent } from "@/lib/analytics";
 
 type FlipResult = "heads" | "tails";
 type CoinCount = 1 | 2 | 3 | 5;
+type SeriesTarget = 0 | 2 | 3; // 0 = Free toss, 2 = Best of 3, 3 = Best of 5
 
 interface CoinFlipStats {
   heads: number;
@@ -17,6 +18,9 @@ interface CoinFlipStats {
 export default function CoinFlip() {
   const [isFlipping, setIsFlipping] = useState(false);
   const [coinCount, setCoinCount] = useState<CoinCount>(1);
+  const [seriesTarget, setSeriesTarget] = useState<SeriesTarget>(0);
+  const [seriesScore, setSeriesScore] = useState({ heads: 0, tails: 0 });
+  const [copiedSummary, setCopiedSummary] = useState(false);
   const [headsLabel, setHeadsLabel] = useState("HEADS");
   const [tailsLabel, setTailsLabel] = useState("TAILS");
   const [showCustomLabels, setShowCustomLabels] = useState(false);
@@ -36,11 +40,21 @@ export default function CoinFlip() {
     setMounted(true);
   }, []);
 
+  const seriesWinner: FlipResult | null =
+    seriesTarget > 0
+      ? seriesScore.heads >= seriesTarget
+        ? "heads"
+        : seriesScore.tails >= seriesTarget
+          ? "tails"
+          : null
+      : null;
+
   const flipCoin = useCallback(() => {
-    if (isFlipping) return;
+    if (isFlipping || seriesWinner) return;
     setIsFlipping(true);
 
-    const outcomes: FlipResult[] = Array.from({ length: coinCount }, () =>
+    const activeCount = seriesTarget > 0 ? 1 : coinCount;
+    const outcomes: FlipResult[] = Array.from({ length: activeCount }, () =>
       getSecureRandomInt(2) === 0 ? "heads" : "tails"
     );
     const primaryOutcome = outcomes[0];
@@ -62,21 +76,38 @@ export default function CoinFlip() {
         total: prev.total + outcomes.length,
         history: [...prev.history, ...outcomes].slice(-20),
       }));
+      if (seriesTarget > 0) {
+        setSeriesScore((prev) => ({
+          heads: prev.heads + (primaryOutcome === "heads" ? 1 : 0),
+          tails: prev.tails + (primaryOutcome === "tails" ? 1 : 0),
+        }));
+      }
       setIsFlipping(false);
       trackEvent("tool_action", {
         tool_type: "coin_flip",
-        coin_count: coinCount,
+        coin_count: activeCount,
+        series_target: seriesTarget,
         heads_hit: headsHit,
         tails_hit: tailsHit,
       });
     }, 1200);
-  }, [isFlipping, rotation, coinCount]);
+  }, [isFlipping, rotation, coinCount, seriesTarget, seriesWinner]);
 
   const resetStats = useCallback(() => {
     setStats({ heads: 0, tails: 0, total: 0, history: [] });
+    setSeriesScore({ heads: 0, tails: 0 });
     setCoinResults([]);
     setResult(null);
   }, []);
+
+  const selectSeriesMode = (target: SeriesTarget) => {
+    if (isFlipping) return;
+    setSeriesTarget(target);
+    if (target > 0) setCoinCount(1);
+    setSeriesScore({ heads: 0, tails: 0 });
+    setCoinResults([]);
+    setResult(null);
+  };
 
   // Keyboard Spacebar support (skip when user types inside custom label inputs)
   useEffect(() => {
@@ -101,6 +132,19 @@ export default function CoinFlip() {
   const headsShort = headsDisplay.charAt(0).toUpperCase();
   const tailsShort = tailsDisplay.charAt(0).toUpperCase();
 
+  const handleCopySummary = async () => {
+    if (stats.total === 0) return;
+    const modeText =
+      seriesTarget > 0
+        ? `Best of ${seriesTarget === 2 ? "3" : "5"} (${headsDisplay} ${seriesScore.heads}–${seriesScore.tails} ${tailsDisplay})`
+        : `${headsDisplay} ${stats.heads} (${headsPercent}%) vs ${tailsDisplay} ${stats.tails} (${tailsPercent}%)`;
+    const ok = await copyToClipboard(`Coin Flip Result: ${modeText} • Total Flips: ${stats.total}`);
+    if (ok) {
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2000);
+    }
+  };
+
   return (
     <div className="w-full max-w-2xl mx-auto">
       {!mounted ? (
@@ -110,23 +154,47 @@ export default function CoinFlip() {
         </div>
       ) : (
         <div className="flex flex-col items-center gap-4 sm:gap-5">
-          {/* Quick Options Bar: Coin Count + Custom Side Labels */}
+          {/* Quick Options Bar: Coin Count + Match Series + Custom Side Labels */}
           <div className="w-full flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-gray-100">
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-semibold text-gray-600 mr-1">Coins:</span>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="text-xs font-semibold text-gray-600 mr-0.5">Coins:</span>
               {([1, 2, 3, 5] as const).map((n) => (
                 <button
                   key={n}
                   type="button"
-                  onClick={() => { setCoinCount(n); setCoinResults([]); setResult(null); }}
+                  onClick={() => {
+                    setCoinCount(n);
+                    if (n > 1) setSeriesTarget(0);
+                    setCoinResults([]);
+                    setResult(null);
+                  }}
                   disabled={isFlipping}
                   className={`min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
-                    coinCount === n
+                    coinCount === n && seriesTarget === 0
                       ? "bg-amber-500 text-white border-amber-500"
                       : "bg-gray-50 text-gray-700 border-gray-200 hover:border-amber-300"
                   }`}
                 >
                   {n}x
+                </button>
+              ))}
+              <span className="text-gray-300 mx-0.5">|</span>
+              {([
+                { target: 2 as SeriesTarget, label: "Best of 3" },
+                { target: 3 as SeriesTarget, label: "Best of 5" },
+              ]).map((s) => (
+                <button
+                  key={s.target}
+                  type="button"
+                  onClick={() => selectSeriesMode(seriesTarget === s.target ? 0 : s.target)}
+                  disabled={isFlipping}
+                  className={`min-h-[32px] px-2.5 py-1 rounded-lg text-xs font-bold border transition-colors cursor-pointer ${
+                    seriesTarget === s.target
+                      ? "bg-blue-600 text-white border-blue-600"
+                      : "bg-gray-50 text-gray-700 border-gray-200 hover:border-blue-300"
+                  }`}
+                >
+                  {s.label}
                 </button>
               ))}
             </div>
@@ -138,6 +206,31 @@ export default function CoinFlip() {
               {showCustomLabels ? "Hide Custom Sides" : "Customize Sides"}
             </button>
           </div>
+
+          {seriesTarget > 0 && (
+            <div className="w-full flex flex-wrap items-center justify-between gap-2 bg-gradient-to-r from-blue-50 to-amber-50 px-3.5 py-2 rounded-xl border border-blue-200 text-xs">
+              <div className="font-semibold text-gray-800">
+                {seriesWinner ? (
+                  <span className="text-green-700 font-bold">
+                    🏆 {seriesWinner === "heads" ? headsDisplay : tailsDisplay} wins Best of {seriesTarget === 2 ? "3" : "5"} ({seriesScore.heads}–{seriesScore.tails})!
+                  </span>
+                ) : (
+                  <span>
+                    Best of {seriesTarget === 2 ? "3" : "5"} (first to {seriesTarget}):{" "}
+                    <strong className="text-amber-700">{headsDisplay} {seriesScore.heads}</strong> –{" "}
+                    <strong className="text-blue-700">{seriesScore.tails} {tailsDisplay}</strong>
+                  </span>
+                )}
+              </div>
+              <button
+                type="button"
+                onClick={() => selectSeriesMode(seriesTarget)}
+                className="px-2.5 py-1 bg-white border border-gray-300 rounded-md font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer"
+              >
+                New Match
+              </button>
+            </div>
+          )}
 
           {showCustomLabels && (
             <div className="w-full grid grid-cols-2 gap-3 bg-gray-50 p-3 rounded-xl border border-gray-200">
@@ -236,11 +329,17 @@ export default function CoinFlip() {
           {/* Flip Button */}
           <button
             type="button"
-            onClick={flipCoin}
+            onClick={seriesWinner ? () => selectSeriesMode(seriesTarget) : flipCoin}
             disabled={isFlipping}
             className="w-full max-w-[250px] cursor-pointer sm:max-w-[280px] py-2.5 sm:py-3 px-5 sm:px-8 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm sm:text-base rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
           >
-            {isFlipping ? "Flipping..." : coinCount === 1 ? "FLIP COIN" : `FLIP ${coinCount} COINS`}
+            {isFlipping
+              ? "Flipping..."
+              : seriesWinner
+                ? `Play New Best of ${seriesTarget === 2 ? "3" : "5"}`
+                : coinCount === 1
+                  ? "FLIP COIN"
+                  : `FLIP ${coinCount} COINS`}
           </button>
 
           <p className="text-xs text-gray-600 sm:block hidden">
@@ -255,13 +354,22 @@ export default function CoinFlip() {
           <div className="bg-white rounded-lg border border-gray-200 p-3 sm:p-4">
             <div className="flex justify-between items-center mb-3">
               <h2 className="text-sm font-semibold text-gray-700">Session Stats</h2>
-              <button
-                type="button"
-                onClick={resetStats}
-                className="text-xs text-gray-600 hover:text-red-600 transition-colors cursor-pointer"
-              >
-                Reset
-              </button>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopySummary}
+                  className="text-xs font-semibold text-blue-700 hover:text-blue-900 transition-colors cursor-pointer"
+                >
+                  {copiedSummary ? "Copied!" : "Copy Summary"}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetStats}
+                  className="text-xs text-gray-600 hover:text-red-600 transition-colors cursor-pointer"
+                >
+                  Reset
+                </button>
+              </div>
             </div>
 
             <div className="w-full h-6 sm:h-8 bg-gray-100 rounded-full overflow-hidden flex mb-2 sm:mb-3">

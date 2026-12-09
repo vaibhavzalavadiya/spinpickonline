@@ -51,6 +51,7 @@ export default function TeamPickerWheel() {
   const [entries, setEntries] = useState<WheelEntry[]>(DEFAULT_ENTRIES);
   const [newEntry, setNewEntry] = useState("");
   const [numTeams, setNumTeams] = useState(2);
+  const [assignCaptains, setAssignCaptains] = useState(false);
   const [teams, setTeams] = useState<Team[]>([]);
   const [isSpinning, setIsSpinning] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
@@ -178,7 +179,12 @@ export default function TeamPickerWheel() {
 
   const copyTeamsText = async () => {
     if (teams.length === 0) return;
-    const text = teams.map((t) => `${t.name}: ${t.members.join(", ")}`).join("\n");
+    const text = teams
+      .map((t) => {
+        const list = t.members.map((m, idx) => (assignCaptains && idx === 0 ? `${m} (Captain)` : m));
+        return `${t.name}: ${list.join(", ")}`;
+      })
+      .join("\n");
     const ok = await copyToClipboard(text);
     if (ok) {
       setCopiedTeams(true);
@@ -190,10 +196,16 @@ export default function TeamPickerWheel() {
 
   const downloadTeamsCsv = () => {
     if (teams.length === 0) return;
-    const rows = ["Team,Player"];
+    const rows = [assignCaptains ? "Team,Player,Role" : "Team,Player"];
     teams.forEach((team) => {
-      team.members.forEach((m) => {
-        rows.push(`"${team.name.replace(/"/g, '""')}","${m.replace(/"/g, '""')}"`);
+      team.members.forEach((m, idx) => {
+        const teamEsc = team.name.replace(/"/g, '""');
+        const memEsc = m.replace(/"/g, '""');
+        rows.push(
+          assignCaptains
+            ? `"${teamEsc}","${memEsc}","${idx === 0 ? "Captain" : "Member"}"`
+            : `"${teamEsc}","${memEsc}"`
+        );
       });
     });
     const blob = new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" });
@@ -353,8 +365,25 @@ export default function TeamPickerWheel() {
                   </div>
                 </div>
 
-                <div className="bg-gradient-to-r from-green-50 to-green-100 p-3 rounded-xl border-2 border-green-200">
-                  <label htmlFor="num-teams-input" className="block text-sm font-semibold text-gray-800 mb-2">Number of Teams</label>
+                <div className="bg-gradient-to-r from-green-50 to-green-100 p-3 rounded-xl border-2 border-green-200 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label htmlFor="num-teams-input" className="block text-sm font-semibold text-gray-800">Number of Teams</label>
+                    <div className="flex items-center gap-1">
+                      {[2, 3, 4].map((n) => (
+                        <button
+                          key={n}
+                          type="button"
+                          onClick={() => setNumTeams(n)}
+                          className={`min-w-[28px] h-7 px-2 rounded-md text-xs font-bold border transition-colors cursor-pointer ${numTeams === n
+                              ? "bg-green-600 text-white border-green-600"
+                              : "bg-white text-gray-700 border-green-300 hover:bg-green-50"
+                            }`}
+                        >
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
                   <input
                     id="num-teams-input"
                     type="number"
@@ -378,8 +407,17 @@ export default function TeamPickerWheel() {
                         generateTeams();
                       }
                     }}
-                    className="w-full px-4 py-2.5 text-sm bg-white border-2 border-gray-200 rounded-lg focus:border-green-500"
+                    className="w-full px-4 py-2 text-sm bg-white border-2 border-gray-200 rounded-lg focus:border-green-500"
                   />
+                  <label className="flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer pt-0.5 select-none">
+                    <input
+                      type="checkbox"
+                      checked={assignCaptains}
+                      onChange={(e) => setAssignCaptains(e.target.checked)}
+                      className="w-4 h-4 rounded accent-green-600 cursor-pointer"
+                    />
+                    <span>Assign Team Captains (1st pick per team)</span>
+                  </label>
                 </div>
 
                 <button type="button" onClick={generateTeams} disabled={entries.length < numTeams || isSpinning} className="w-full cursor-pointer lg:text-lg text-sm lg:px-6 lg:py-3 px-4 py-2.5 bg-linear-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3">
@@ -426,9 +464,16 @@ export default function TeamPickerWheel() {
                           </div>
                           <ul className="space-y-2">
                             {team.members.map((member, idx) => (
-                              <li key={idx} className="text-sm text-gray-800 flex items-center gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
-                                <span className="text-xs font-bold text-gray-700 bg-gray-100 w-6 h-6 rounded-full flex items-center justify-center">{idx + 1}</span>
-                                {member}
+                              <li key={idx} className="text-sm text-gray-800 flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-lg shadow-sm">
+                                <span className="flex items-center gap-2 min-w-0">
+                                  <span className="text-xs font-bold text-gray-700 bg-gray-100 w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0">{idx + 1}</span>
+                                  <span className="truncate">{member}</span>
+                                </span>
+                                {assignCaptains && idx === 0 && (
+                                  <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">
+                                    Captain
+                                  </span>
+                                )}
                               </li>
                             ))}
                           </ul>

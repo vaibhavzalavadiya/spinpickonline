@@ -1,6 +1,57 @@
 import { Metadata } from "next";
 import { WheelPageTemplate } from "@/components/WheelPageTemplate";
+import { WheelPresetMode } from "@/components/HomeWheel";
 import { CallToAction } from "@/components/CallToAction";
+
+const SHAREABLE_PRESET_MODES: WheelPresetMode[] = [
+    {
+        id: "classroom",
+        label: "🎓 Classroom Names",
+        entries: [
+            { id: "cl1", label: "Alex M.", color: "#3b82f6" },
+            { id: "cl2", label: "Priya S.", color: "#ef4444" },
+            { id: "cl3", label: "Jordan T.", color: "#10b981" },
+            { id: "cl4", label: "Sofia R.", color: "#f59e0b" },
+            { id: "cl5", label: "Liam K.", color: "#8b5cf6" },
+            { id: "cl6", label: "Maya P.", color: "#ec4899" },
+        ],
+    },
+    {
+        id: "giveaway",
+        label: "🎁 Giveaway Prizes",
+        entries: [
+            { id: "gw1", label: "Grand Prize", color: "#f59e0b", weight: 1 },
+            { id: "gw2", label: "$25 Gift Card", color: "#3b82f6", weight: 2 },
+            { id: "gw3", label: "Sticker Pack", color: "#10b981", weight: 3 },
+            { id: "gw4", label: "VIP Role", color: "#8b5cf6", weight: 2 },
+            { id: "gw5", label: "Bonus Spin", color: "#ec4899", weight: 2 },
+        ],
+    },
+    {
+        id: "icebreakers",
+        label: "🧊 Team Icebreakers",
+        entries: [
+            { id: "ib1", label: "Favorite Movie?", color: "#3b82f6" },
+            { id: "ib2", label: "First Concert?", color: "#ef4444" },
+            { id: "ib3", label: "Dream Travel Spot", color: "#10b981" },
+            { id: "ib4", label: "Morning Coffee/Tea?", color: "#f59e0b" },
+            { id: "ib5", label: "Hidden Talent?", color: "#8b5cf6" },
+            { id: "ib6", label: "2 Truths 1 Lie", color: "#ec4899" },
+        ],
+    },
+    {
+        id: "dinner",
+        label: "🍕 Dinner Picker",
+        entries: [
+            { id: "dn1", label: "Pizza", color: "#ef4444" },
+            { id: "dn2", label: "Tacos", color: "#f59e0b" },
+            { id: "dn3", label: "Sushi", color: "#3b82f6" },
+            { id: "dn4", label: "Burgers", color: "#10b981" },
+            { id: "dn5", label: "Pasta", color: "#8b5cf6" },
+            { id: "dn6", label: "Thai Curry", color: "#ec4899" },
+        ],
+    },
+];
 import { generateMetadata as genMeta } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 import { generateFAQSchema, generateWebApplicationSchema, generateBreadcrumbSchema } from "@/lib/seo";
@@ -59,8 +110,12 @@ export default function ShareableWheelsPage() {
             <WheelPageTemplate
                 title="Shareable Wheels"
                 h1="Shareable Spin Wheels"
-                description="Collaboration made easy. Create your perfect wheel configuration and share the link with colleagues, students, or friends so they can spin it too."
+                description="Pick a ready-made preset or add your own entries, then copy a permanent share link or responsive iframe embed."
                 ctaText="Create & Share"
+                defaultEntries={SHAREABLE_PRESET_MODES[0].entries}
+                storageKey="shareableWheelState"
+                presetModes={SHAREABLE_PRESET_MODES}
+                shareTargetPath="/shareable-wheels"
                 benefits={[
                     "Unique Share Links",
                     "Social Media Sharing",
