@@ -1094,17 +1094,17 @@ export default function HomeWheel({
                     <button
                       type="button"
                       onClick={shareWheel}
-                      className="w-full cursor-pointer px-2 sm:px-3 py-2.5 bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 text-blue-700 font-semibold rounded-xl hover:from-blue-100 hover:to-purple-100 hover:border-blue-300 transition-all flex items-center justify-center gap-[7px] text-[11px] sm:text-xs active:scale-[0.98]"
+                      className="w-full cursor-pointer px-2 sm:px-3 py-2.5 bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200 text-blue-700 font-semibold rounded-xl hover:from-blue-100 hover:to-purple-100 hover:border-blue-300 transition-all flex items-center justify-center sm:gap-[7px] text-xs sm:text-sm active:scale-[0.98]"
                     >
-                      <FiShare2 className="text-sm shrink-0" />
+                      <FiShare2 className="hidden sm:inline text-sm shrink-0" />
                       <span>{ui.shareWheel}</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleQuickSaveOpen}
-                      className="w-full cursor-pointer px-2 sm:px-3 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-[7px] text-[11px] sm:text-xs active:scale-[0.98]"
+                      className="w-full cursor-pointer px-2 sm:px-3 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center sm:gap-[7px] text-xs sm:text-sm active:scale-[0.98]"
                     >
-                      <FiSave className="text-sm text-blue-600 shrink-0" />
+                      <FiSave className="hidden sm:inline text-sm text-blue-600 shrink-0" />
                       <span>{ui.saveWheel}</span>
                     </button>
                   </div>
