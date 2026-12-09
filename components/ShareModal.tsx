@@ -111,14 +111,14 @@ export default function ShareModal({
         onClick={onClose}
       />
 
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 pointer-events-none">
         <div
-          className="bg-white rounded-2xl shadow-2xl w-full max-w-md pointer-events-auto overflow-hidden share-modal-enter"
+          className="bg-white rounded-2xl shadow-2xl w-full max-w-lg pointer-events-auto overflow-hidden share-modal-enter"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
           <div className="relative bg-gradient-to-r from-blue-600 to-purple-600 lg:px-6 lg:py-5 p-4 text-white">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 pr-10">
               <div className="w-10 h-10 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
                 <FiShare2 className="text-xl" />
               </div>
@@ -145,32 +145,32 @@ export default function ShareModal({
               <button
                 type="button"
                 onClick={() => { setActiveTab("link"); setCopied(false); }}
-                className={`flex-1 py-2 px-2 rounded-t-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                className={`flex-1 py-2 px-1.5 sm:px-2 rounded-t-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                   activeTab === "link" ? "bg-white text-blue-700 border-t border-x border-gray-200" : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                <FiLink className="text-xs" /> Share Link
+                <FiLink className="text-xs shrink-0" /> Share Link
               </button>
               {embedUrl && (
                 <button
                   type="button"
                   onClick={() => { setActiveTab("embed"); setCopied(false); }}
-                  className={`flex-1 py-2 px-2 rounded-t-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`flex-1 py-2 px-1.5 sm:px-2 rounded-t-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                     activeTab === "embed" ? "bg-white text-blue-700 border-t border-x border-gray-200" : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
-                  <FiCode className="text-xs" /> Embed
+                  <FiCode className="text-xs shrink-0" /> Embed
                 </button>
               )}
               {obsUrl && (
                 <button
                   type="button"
                   onClick={() => { setActiveTab("obs"); setCopied(false); }}
-                  className={`flex-1 py-2 px-2 rounded-t-lg text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                  className={`flex-1 py-2 px-1.5 sm:px-2 rounded-t-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 sm:gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
                     activeTab === "obs" ? "bg-white text-blue-700 border-t border-x border-gray-200" : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
-                  <FiMonitor className="text-xs" /> OBS Overlay
+                  <FiMonitor className="text-xs shrink-0" /> OBS Overlay
                 </button>
               )}
             </div>
