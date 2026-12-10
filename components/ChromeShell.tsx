@@ -1,7 +1,8 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode } from "react";
 import { usePathname } from "next/navigation";
+import Script from "next/script";
 
 interface ChromeShellProps {
   header: ReactNode;
@@ -13,19 +14,6 @@ export default function ChromeShell({ header, footer, children }: ChromeShellPro
   const pathname = usePathname();
   const isEmbed = pathname?.startsWith("/embed");
 
-  useEffect(() => {
-    if (isEmbed || typeof document === "undefined") return;
-    if (document.getElementById("adsbygoogle-init")) return;
-
-    const script = document.createElement("script");
-    script.id = "adsbygoogle-init";
-    script.async = true;
-    script.src =
-      "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9187153323911677";
-    script.crossOrigin = "anonymous";
-    document.head.appendChild(script);
-  }, [isEmbed]);
-
   if (isEmbed) {
     return <main className="min-h-screen">{children}</main>;
   }
@@ -35,6 +23,15 @@ export default function ChromeShell({ header, footer, children }: ChromeShellPro
       {header}
       <main className="min-h-screen">{children}</main>
       {footer}
+
+      {/* Google AdSense */}
+      <Script
+        id="adsbygoogle-init"
+        async
+        strategy="afterInteractive"
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9187153323911677"
+        crossOrigin="anonymous"
+      />
     </>
   );
 }
