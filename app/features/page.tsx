@@ -191,6 +191,14 @@ export default function FeaturesPage() {
             <Link href="/guides/giveaway-rules-template" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Giveaway Rules Template</Link>
             <Link href="/blog/wheel-of-fortune-classroom" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Classroom Wheel Games</Link>
             <Link href="/blog/random-name-picker-for-teachers" className="px-3 py-1.5 rounded-full bg-gray-100 text-gray-700 hover:bg-blue-50 hover:text-blue-700 font-medium">Teacher Name Picker Tips</Link>
+            <Link href="/random-football-team-generator" className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-medium">Random Football Team Generator</Link>
+            <Link href="/premier-league-team-wheel" className="px-3 py-1.5 rounded-full bg-purple-50 text-purple-800 hover:bg-purple-100 font-medium">Premier League Team Wheel</Link>
+            <Link href="/random-football-player-picker" className="px-3 py-1.5 rounded-full bg-blue-50 text-blue-800 hover:bg-blue-100 font-medium">Random Football Player Picker</Link>
+            <Link href="/football-career-mode-challenge-wheel" className="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-medium">Career Mode Challenge Wheel</Link>
+            <Link href="/christmas-gift-exchange-wheel" className="px-3 py-1.5 rounded-full bg-red-50 text-red-800 hover:bg-red-100 font-medium">Christmas Gift Exchange Wheel</Link>
+            <Link href="/secret-santa-name-picker" className="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 hover:bg-emerald-100 font-medium">Secret Santa Name Picker</Link>
+            <Link href="/christmas-party-challenge-wheel" className="px-3 py-1.5 rounded-full bg-red-50 text-red-800 hover:bg-red-100 font-medium">Christmas Party Challenge Wheel</Link>
+            <Link href="/new-year-resolution-wheel" className="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-800 hover:bg-indigo-100 font-medium">New Year Resolution Wheel</Link>
           </div>
         </div>
 

@@ -71,6 +71,30 @@ export default function Footer() {
                   Sports Team Generator
                 </Link>
               </li>
+              <li>
+                <Link href="/premier-league-team-wheel" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
+                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
+                  Premier League Wheel
+                </Link>
+              </li>
+              <li>
+                <Link href="/random-football-team-generator" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
+                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
+                  Football Team Generator
+                </Link>
+              </li>
+              <li>
+                <Link href="/secret-santa-name-picker" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
+                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
+                  Secret Santa Picker
+                </Link>
+              </li>
+              <li>
+                <Link href="/new-year-resolution-wheel" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
+                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
+                  New Year Resolution Wheel
+                </Link>
+              </li>
             </ul>
           </div>
 

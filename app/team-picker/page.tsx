@@ -257,7 +257,7 @@ export default function TeamPickerPage() {
                     <div className="grid md:grid-cols-3 gap-6">
                         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                             <h3 className="font-bold text-gray-900 mb-2">⚖️ Conflict-Free Selection</h3>
-                            <p className="text-sm text-gray-700">Eliminate selection bias and the "last person picked" awkwardness. Our team picker delivers fair, random results every time.</p>
+                            <p className="text-sm text-gray-700">Eliminate selection bias and the &ldquo;last person picked&rdquo; awkwardness. Our team picker delivers fair, random results every time.</p>
                         </div>
                         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                             <h3 className="font-bold text-gray-900 mb-2">⚡ Speed Up Your Activity</h3>
@@ -345,6 +345,10 @@ export default function TeamPickerPage() {
                         </p>
                         <div className="flex flex-wrap justify-center gap-2 text-xs">
                             <Link href="/random-group-generator" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Classroom Group Maker</Link>
+                            <Link href="/random-football-team-generator" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Random Football Team Generator</Link>
+                            <Link href="/premier-league-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Premier League Wheel</Link>
+                            <Link href="/random-football-player-picker" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Football Player Picker</Link>
+                            <Link href="/football-career-mode-challenge-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Career Mode Challenge</Link>
                             <Link href="/cricket-team-picker" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Cricket Team Picker</Link>
                             <Link href="/ipl-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">IPL Team Wheel</Link>
                             <Link href="/football-club-picker" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Football Club Picker</Link>

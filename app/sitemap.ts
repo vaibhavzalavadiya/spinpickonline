@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.url;
 
   // Use a fixed date that reflects the actual last deployment/content update.
-  const lastContentUpdate = new Date("2026-12-09T00:00:00Z");
+  const lastContentUpdate = new Date("2026-12-12T00:00:00Z");
 
   // Core tool pages (highest priority)
   const corePages = [
@@ -57,6 +57,15 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/nfl-team-wheel",
     "/nba-team-wheel",
     "/football-club-picker",
+    "/random-football-team-generator",
+    "/premier-league-team-wheel",
+    "/random-football-player-picker",
+    "/football-career-mode-challenge-wheel",
+    // Seasonal & Holiday tools
+    "/christmas-gift-exchange-wheel",
+    "/secret-santa-name-picker",
+    "/christmas-party-challenge-wheel",
+    "/new-year-resolution-wheel",
     // Dedicated tool pages
     "/classroom-activities",
     "/giveaway-winner",

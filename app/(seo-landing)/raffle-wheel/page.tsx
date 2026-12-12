@@ -267,6 +267,10 @@ export default function RaffleWheelPage() {
                         {[
                             { href: "/lucky-draw-wheel", label: "Lucky Draw" },
                             { href: "/prize-wheel", label: "Prize Wheel" },
+                            { href: "/christmas-gift-exchange-wheel", label: "Christmas Gift Exchange" },
+                            { href: "/secret-santa-name-picker", label: "Secret Santa Picker" },
+                            { href: "/christmas-party-challenge-wheel", label: "Christmas Party Wheel" },
+                            { href: "/new-year-resolution-wheel", label: "New Year Resolution Wheel" },
                             { href: "/spin-wheel-for-giveaway", label: "Giveaway Wheel" },
                             { href: "/random-picker-wheel", label: "Random Picker" },
                             { href: "/picker-wheel", label: "Picker Wheel" },

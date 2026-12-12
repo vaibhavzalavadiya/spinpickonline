@@ -324,6 +324,10 @@ export default function RandomSportsTeamGeneratorPage() {
                             { href: "/nfl-team-wheel", label: "NFL Team Wheel" },
                             { href: "/nba-team-wheel", label: "NBA Team Wheel" },
                             { href: "/football-club-picker", label: "Football Club Picker" },
+                            { href: "/premier-league-team-wheel", label: "Premier League Wheel" },
+                            { href: "/random-football-team-generator", label: "Football Squad Generator" },
+                            { href: "/random-football-player-picker", label: "Football Player Picker" },
+                            { href: "/football-career-mode-challenge-wheel", label: "Career Mode Challenge Wheel" },
                             { href: "/team-picker", label: "Team Picker" },
                             { href: "/random-picker-wheel", label: "Random Picker Wheel" },
                         ].map((link) => (

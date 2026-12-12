@@ -281,6 +281,14 @@ export default function NamePickerPage() {
                             <span className="text-sm font-semibold text-amber-600 inline-flex items-center gap-1">Read guide <FiArrowRight className="text-xs" /></span>
                         </Link>
                     </div>
+                    <div className="mt-6 pt-5 border-t border-gray-200 flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-bold text-gray-700 mr-1">Holiday &amp; Sports Pickers:</span>
+                        <Link href="/secret-santa-name-picker" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-red-50 hover:text-red-700 text-gray-700 font-medium">Secret Santa Name Picker</Link>
+                        <Link href="/christmas-gift-exchange-wheel" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 font-medium">Christmas Gift Exchange</Link>
+                        <Link href="/christmas-party-challenge-wheel" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 font-medium">Christmas Party Wheel</Link>
+                        <Link href="/new-year-resolution-wheel" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 font-medium">New Year Resolution Wheel</Link>
+                        <Link href="/random-football-player-picker" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-blue-50 hover:text-blue-700 text-gray-700 font-medium">Football Player Picker</Link>
+                    </div>
                 </div>
             </section>
 

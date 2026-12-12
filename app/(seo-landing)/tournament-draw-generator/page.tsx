@@ -319,6 +319,10 @@ export default function TournamentDrawGeneratorPage() {
                             { href: "/nfl-team-wheel", label: "NFL Team Wheel" },
                             { href: "/nba-team-wheel", label: "NBA Team Wheel" },
                             { href: "/football-club-picker", label: "Football Club Picker" },
+                            { href: "/premier-league-team-wheel", label: "Premier League Wheel" },
+                            { href: "/random-football-team-generator", label: "Football Squad Generator" },
+                            { href: "/random-football-player-picker", label: "Football Player Picker" },
+                            { href: "/football-career-mode-challenge-wheel", label: "Career Mode Challenge Wheel" },
                             { href: "/team-picker", label: "Team Picker" },
                         ].map((link) => (
                             <Link key={link.href} href={link.href} className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm font-medium text-gray-700 hover:border-amber-300 hover:text-amber-600 transition-all">

@@ -619,6 +619,7 @@ export default function HomeWheel({
               key={mode.id}
               type="button"
               onClick={() => applyPresetMode(mode)}
+              disabled={isSpinning}
               className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full bg-white border border-gray-200 text-gray-700 hover:border-blue-400 hover:text-blue-700 hover:bg-blue-50 transition-all shadow-xs cursor-pointer"
             >
               {mode.label}

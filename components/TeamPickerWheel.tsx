@@ -1,12 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, type ChangeEvent } from "react";
 import { WheelEntry } from "@/lib/types";
 import Wheel from "@/components/Wheel";
 import AdSenseDisplay from "@/components/AdSenseDisplay";
 import Toast from "@/components/Toast";
 import BulkAddModal from "@/components/BulkAddModal";
+import ToolShareBar from "@/components/ToolShareBar";
 import { trackEvent } from "@/lib/analytics";
+import {
+  FOOTBALL_MATCH_FORMATS,
+  FootballMatchFormat,
+  generateBalancedFootballTeams,
+} from "@/lib/football-data";
+import { encodeToolState, decodeToolState, buildToolShareUrl } from "@/lib/share-helpers";
 import {
   generateEntryId,
   generateDefaultColors,
@@ -28,6 +35,8 @@ import {
   FiCheck,
   FiShare2,
   FiDownload,
+  FiUpload,
+  FiAlertTriangle,
 } from "react-icons/fi";
 import { IoTrophyOutline, IoSparkles } from "react-icons/io5";
 import { BsClipboardCheck } from "react-icons/bs";
@@ -37,6 +46,27 @@ interface Team {
   name: string;
   members: string[];
   color: string;
+  captain?: string | null;
+}
+
+interface SharedTeamsPayload {
+  format?: FootballMatchFormat;
+  numTeams: number;
+  assignCaptains: boolean;
+  roster: string[];
+  teams: Team[];
+}
+
+export interface TeamPickerWheelProps {
+  defaultEntries?: WheelEntry[];
+  shareTargetPath?: string;
+  toolType?: string;
+  storageKey?: string;
+  showFootballFormats?: boolean;
+  defaultFormat?: FootballMatchFormat;
+  showCsvImport?: boolean;
+  csvFileName?: string;
+  showRichShareBar?: boolean;
 }
 
 const DEFAULT_ENTRIES: WheelEntry[] = [
@@ -47,12 +77,39 @@ const DEFAULT_ENTRIES: WheelEntry[] = [
   { id: "5", label: "Player 5", color: "#8b5cf6" },
 ];
 
-export default function TeamPickerWheel() {
-  const [entries, setEntries] = useState<WheelEntry[]>(DEFAULT_ENTRIES);
+export default function TeamPickerWheel({
+  defaultEntries,
+  shareTargetPath = "/team-picker",
+  toolType = "team_picker",
+  storageKey,
+  showFootballFormats = false,
+  defaultFormat = "5-a-side",
+  showCsvImport = false,
+  csvFileName = "spinpick-teams.csv",
+  showRichShareBar = false,
+}: TeamPickerWheelProps) {
+  const initialFormatObj = showFootballFormats
+    ? FOOTBALL_MATCH_FORMATS.find((f) => f.id === defaultFormat) || FOOTBALL_MATCH_FORMATS[0]
+    : null;
+
+  const resolvedDefaults: WheelEntry[] =
+    defaultEntries && defaultEntries.length > 0
+      ? defaultEntries
+      : initialFormatObj
+        ? initialFormatObj.sampleRoster.map((name, idx) => ({
+            id: `fmt-${idx + 1}`,
+            label: name,
+            color: generateDefaultColors(initialFormatObj.sampleRoster.length)[idx],
+          }))
+        : DEFAULT_ENTRIES;
+
+  const [entries, setEntries] = useState<WheelEntry[]>(resolvedDefaults);
+  const [matchFormat, setMatchFormat] = useState<FootballMatchFormat>(defaultFormat);
   const [newEntry, setNewEntry] = useState("");
-  const [numTeams, setNumTeams] = useState(2);
-  const [assignCaptains, setAssignCaptains] = useState(false);
+  const [numTeams, setNumTeams] = useState(initialFormatObj?.defaultTeamCount || 2);
+  const [assignCaptains, setAssignCaptains] = useState(showFootballFormats);
   const [teams, setTeams] = useState<Team[]>([]);
+  const [rosterWarning, setRosterWarning] = useState<string | null>(null);
   const [isSpinning, setIsSpinning] = useState(false);
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [editValue, setEditValue] = useState("");
@@ -60,18 +117,113 @@ export default function TeamPickerWheel() {
   const [showBulkModal, setShowBulkModal] = useState(false);
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
   const [copiedTeams, setCopiedTeams] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    trackEvent("tool_open", { tool_type: toolType });
+  }, [toolType]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const shareData = new URLSearchParams(window.location.search).get("share");
+    const params = new URLSearchParams(window.location.search);
+    const sharedTeamsToken = params.get("teams");
+    if (sharedTeamsToken) {
+      const payload = decodeToolState<SharedTeamsPayload>(sharedTeamsToken);
+      if (payload && Array.isArray(payload.roster) && payload.roster.length > 0) {
+        const colors = generateDefaultColors(payload.roster.length);
+        setEntries(
+          payload.roster.map((label, idx) => ({
+            id: generateEntryId(),
+            label,
+            color: colors[idx % colors.length],
+          }))
+        );
+        setNumTeams(Math.max(2, payload.numTeams || 2));
+        setAssignCaptains(Boolean(payload.assignCaptains));
+        if (payload.format) setMatchFormat(payload.format);
+        if (Array.isArray(payload.teams) && payload.teams.length > 0) {
+          setTeams(payload.teams);
+          setActiveTab("teams");
+        }
+        trackEvent("shared_link_open", { tool_type: toolType, entry_count: payload.roster.length });
+        setToast({ message: "Loaded exact shared teams!", type: "success" });
+        return;
+      }
+    }
+
+    const shareData = params.get("share");
     if (shareData) {
       const decoded = decodeWheelFromShare(shareData);
       if (decoded && decoded.entries.length > 0) {
         setEntries(decoded.entries);
+        if (decoded.results && decoded.results.length > 0) {
+          const parsedTeams: Team[] = decoded.results
+            .filter((line) => line.includes(":"))
+            .map((line, idx) => {
+              const [rawName, rawMembers] = line.split(":");
+              const palette = generateDefaultColors(Math.max(2, decoded.results!.length));
+              const members = rawMembers
+                .split(",")
+                .map((m) => m.replace(/\s*\(Captain\)\s*$/i, "").trim())
+                .filter(Boolean);
+              return {
+                name: rawName.trim() || `Team ${idx + 1}`,
+                members,
+                color: palette[idx % palette.length],
+              };
+            });
+          if (parsedTeams.length > 0) {
+            setTeams(parsedTeams);
+            setNumTeams(parsedTeams.length);
+            setActiveTab("teams");
+          }
+        }
+        trackEvent("shared_link_open", { tool_type: toolType, entry_count: decoded.entries.length });
         setToast({ message: "Loaded shared team roster!", type: "success" });
+        return;
       }
     }
-  }, []);
+
+    if (storageKey) {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved) {
+          const parsed = JSON.parse(saved) as {
+            entries?: WheelEntry[];
+            numTeams?: number;
+            assignCaptains?: boolean;
+            matchFormat?: FootballMatchFormat;
+          };
+          if (Array.isArray(parsed.entries) && parsed.entries.length >= 2) {
+            setEntries(parsed.entries);
+          }
+          if (typeof parsed.numTeams === "number" && parsed.numTeams >= 2) {
+            setNumTeams(parsed.numTeams);
+          }
+          if (typeof parsed.assignCaptains === "boolean") {
+            setAssignCaptains(parsed.assignCaptains);
+          }
+          if (parsed.matchFormat) {
+            setMatchFormat(parsed.matchFormat);
+          }
+        }
+      } catch {
+        // ignore invalid localStorage data
+      }
+    }
+  }, [storageKey, toolType]);
+
+  useEffect(() => {
+    if (!storageKey || typeof window === "undefined") return;
+    try {
+      localStorage.setItem(
+        storageKey,
+        JSON.stringify({ entries, numTeams, assignCaptains, matchFormat })
+      );
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [storageKey, entries, numTeams, assignCaptains, matchFormat]);
 
   const addEntry = () => {
     const trimmed = newEntry.trim();
@@ -97,8 +249,63 @@ export default function TeamPickerWheel() {
       color: palette[entries.length + index] || "#3b82f6",
     }));
     setEntries([...entries, ...addedEntries]);
-    trackEvent("entry_bulk_add", { tool_type: "team_picker", added_count: cleaned.length });
+    trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: cleaned.length });
     setToast({ message: `Added ${cleaned.length} players!`, type: "success" });
+  };
+
+  const handleSelectFootballFormat = (formatId: FootballMatchFormat) => {
+    const preset = FOOTBALL_MATCH_FORMATS.find((f) => f.id === formatId);
+    if (!preset) return;
+    setMatchFormat(formatId);
+    setNumTeams(preset.defaultTeamCount);
+    const colors = generateDefaultColors(preset.sampleRoster.length);
+    setEntries(
+      preset.sampleRoster.map((label, idx) => ({
+        id: generateEntryId(),
+        label,
+        color: colors[idx % colors.length],
+      }))
+    );
+    setTeams([]);
+    setRosterWarning(null);
+    trackEvent("preset_select", {
+      tool_type: toolType,
+      preset_id: formatId,
+      entry_count: preset.sampleRoster.length,
+    });
+    setToast({ message: `Loaded ${preset.label} squad template (${preset.sampleRoster.length} players)`, type: "info" });
+  };
+
+  const handleCsvUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === "string" ? reader.result : "";
+      const names = text
+        .split(/[\r\n,;]+/)
+        .map((s) => s.replace(/^["']|["']$/g, "").trim())
+        .filter((s) => s.length > 0 && !/^(player|name|member)$/i.test(s));
+
+      if (names.length === 0) {
+        setToast({ message: "No valid player names found in CSV.", type: "error" });
+        return;
+      }
+      const colors = generateDefaultColors(names.length);
+      setEntries(
+        names.map((label, idx) => ({
+          id: generateEntryId(),
+          label,
+          color: colors[idx % colors.length],
+        }))
+      );
+      setTeams([]);
+      setRosterWarning(null);
+      trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: names.length });
+      setToast({ message: `Imported ${names.length} players from CSV!`, type: "success" });
+    };
+    reader.readAsText(file);
+    e.target.value = "";
   };
 
   const removeEntry = (id: string) => {
@@ -141,8 +348,9 @@ export default function TeamPickerWheel() {
   };
 
   const resetToDefault = () => {
-    setEntries(DEFAULT_ENTRIES);
+    setEntries(resolvedDefaults);
     setTeams([]);
+    setRosterWarning(null);
     setToast({ message: "Reset to default!", type: "info" });
   };
 
@@ -155,40 +363,82 @@ export default function TeamPickerWheel() {
     setIsSpinning(true);
 
     setTimeout(() => {
-      const shuffled = shuffleArraySecure(entries);
-      const colors = generateDefaultColors(numTeams);
-      const newTeams: Team[] = Array.from({ length: numTeams }, (_, i) => ({
-        name: `Team ${i + 1}`,
-        members: [],
-        color: colors[i],
-      }));
-      shuffled.forEach((entry, index) => {
-        newTeams[index % numTeams].members.push(entry.label);
+      const presetTarget = showFootballFormats
+        ? FOOTBALL_MATCH_FORMATS.find((f) => f.id === matchFormat)?.playersPerTeam
+        : undefined;
+
+      const balanced = generateBalancedFootballTeams(
+        entries.map((e) => e.label),
+        numTeams,
+        {
+          assignCaptains,
+          targetPlayersPerTeam: matchFormat === "custom" ? undefined : presetTarget,
+        }
+      );
+
+      const newTeams: Team[] = balanced.teams.map((t) => {
+        const orderedMembers = t.captain
+          ? [t.captain, ...t.players.filter((p) => p !== t.captain)]
+          : t.players;
+        return {
+          name: t.teamName,
+          members: orderedMembers,
+          color: t.color,
+          captain: t.captain,
+        };
       });
+
       setTeams(newTeams);
+      setRosterWarning(balanced.incompleteWarning);
       setIsSpinning(false);
       setActiveTab("teams");
-      trackEvent("tool_action", {
-        tool_type: "team_picker",
-        num_teams: numTeams,
+      trackEvent("wheel_spin", {
+        tool_type: toolType,
         entry_count: entries.length,
+        category: showFootballFormats ? matchFormat : "general",
       });
-      setToast({ message: `${numTeams} teams generated fairly!`, type: "success" });
-    }, 3000);
+      trackEvent("team_generate", {
+        tool_type: toolType,
+        entry_count: entries.length,
+        category: showFootballFormats ? matchFormat : "general",
+      });
+      setToast({ message: `${numTeams} balanced teams generated fairly!`, type: "success" });
+    }, 2400);
   };
 
-  const copyTeamsText = async () => {
-    if (teams.length === 0) return;
-    const text = teams
+  const getShareTeamsUrl = () => {
+    if (showRichShareBar && teams.length > 0) {
+      const token = encodeToolState<SharedTeamsPayload>({
+        format: matchFormat,
+        numTeams,
+        assignCaptains,
+        roster: entries.map((e) => e.label),
+        teams,
+      });
+      return buildToolShareUrl(shareTargetPath, { teams: token });
+    }
+    return generateShareUrl(
+      entries,
+      `Team Results - ${numTeams} Teams`,
+      teams.map((t) => `${t.name}: ${t.members.join(", ")}`),
+      shareTargetPath
+    );
+  };
+
+  const formatTeamsShareText = () =>
+    teams
       .map((t) => {
         const list = t.members.map((m, idx) => (assignCaptains && idx === 0 ? `${m} (Captain)` : m));
         return `${t.name}: ${list.join(", ")}`;
       })
       .join("\n");
-    const ok = await copyToClipboard(text);
+
+  const copyTeamsText = async () => {
+    if (teams.length === 0) return;
+    const ok = await copyToClipboard(formatTeamsShareText());
     if (ok) {
       setCopiedTeams(true);
-      trackEvent("tool_action", { tool_type: "team_picker_copy", num_teams: teams.length });
+      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_result" });
       setToast({ message: "Teams copied to clipboard!", type: "success" });
       setTimeout(() => setCopiedTeams(false), 2000);
     }
@@ -212,27 +462,22 @@ export default function TeamPickerWheel() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = "spinpick-teams.csv";
+    link.download = csvFileName;
     link.click();
     URL.revokeObjectURL(url);
-    trackEvent("tool_action", { tool_type: "team_picker_csv", num_teams: teams.length });
+    trackEvent("result_download", { tool_type: toolType, share_method: "csv" });
   };
 
   const shareResults = async () => {
-    const shareUrl = generateShareUrl(
-      entries,
-      `Team Results - ${numTeams} Teams`,
-      teams.map((t) => `${t.name}: ${t.members.join(", ")}`),
-      "/team-picker"
-    );
+    const shareUrl = getShareTeamsUrl();
     if (!shareUrl) {
       setToast({ message: "Failed to generate share link", type: "error" });
       return;
     }
     const success = await copyToClipboard(shareUrl);
     if (success) {
-      trackEvent("wheel_share_copy", { tool_type: "team_picker" });
-      setToast({ message: "Share link copied to clipboard!", type: "success" });
+      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_link" });
+      setToast({ message: "Exact teams share link copied!", type: "success" });
     } else {
       setToast({ message: "Failed to copy link", type: "error" });
     }
@@ -290,6 +535,30 @@ export default function TeamPickerWheel() {
           <div className="lg:p-6 p-4">
             {activeTab === "entries" ? (
               <div className="lg:space-y-5 space-y-4">
+                {showFootballFormats && (
+                  <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
+                    <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 block">
+                      Match Format Preset
+                    </span>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+                      {FOOTBALL_MATCH_FORMATS.map((fmt) => (
+                        <button
+                          key={fmt.id}
+                          type="button"
+                          onClick={() => handleSelectFootballFormat(fmt.id)}
+                          className={`px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
+                            matchFormat === fmt.id
+                              ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
+                              : "bg-white text-gray-700 border-emerald-200 hover:bg-emerald-50"
+                          }`}
+                        >
+                          {fmt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={shuffleEntries} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all font-medium border border-blue-200">
                     <FiShuffle className="text-base" />
@@ -311,10 +580,32 @@ export default function TeamPickerWheel() {
                       <FiPlus className="text-base text-blue-600" />
                       <span>Add New Entry</span>
                     </label>
-                    <button type="button" onClick={() => setShowBulkModal(true)} className="text-xs font-semibold text-blue-700 hover:text-blue-900 hover:bg-blue-100 px-2 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer">
-                      <FiList className="text-xs" />
-                      Bulk Add
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      {showCsvImport && (
+                        <>
+                          <input
+                            ref={csvInputRef}
+                            type="file"
+                            accept=".csv,.txt"
+                            onChange={handleCsvUpload}
+                            className="hidden"
+                            aria-label="Import player roster CSV"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => csvInputRef.current?.click()}
+                            className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100 px-2 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer"
+                          >
+                            <FiUpload className="text-xs" />
+                            Import CSV
+                          </button>
+                        </>
+                      )}
+                      <button type="button" onClick={() => setShowBulkModal(true)} className="text-xs font-semibold text-blue-700 hover:text-blue-900 hover:bg-blue-100 px-2 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer">
+                        <FiList className="text-xs" />
+                        Bulk Add
+                      </button>
+                    </div>
                   </div>
                   <div className="flex gap-2">
                     <input
@@ -454,6 +745,12 @@ export default function TeamPickerWheel() {
                         </button>
                       </div>
                     </div>
+                    {rosterWarning && (
+                      <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                        <FiAlertTriangle className="w-4 h-4 flex-shrink-0 mt-0.5 text-amber-600" />
+                        <span>{rosterWarning}</span>
+                      </div>
+                    )}
                     <div className="space-y-4 max-h-96 overflow-y-auto pr-2 custom-scrollbar">
                       {teams.map((team, index) => (
                         <div key={index} className="border-2 rounded-xl p-4" style={{ borderColor: team.color, backgroundColor: `${team.color}15` }}>
@@ -490,6 +787,23 @@ export default function TeamPickerWheel() {
                         Share Link
                       </button>
                     </div>
+                    {showRichShareBar && (
+                      <ToolShareBar
+                        toolType={toolType}
+                        shareUrl={getShareTeamsUrl()}
+                        shareTitle="Generated Football Squads"
+                        resultText={formatTeamsShareText()}
+                        cardBadge="Football Matchday Teams"
+                        cardTitle={`${numTeams} Balanced Squads`}
+                        cardLines={teams.map((t) => `${t.name}: ${t.members.join(", ")}`)}
+                        cardFileName="football-teams-draw.png"
+                        cardAccentColor="#16A34A"
+                        showDownloadCard
+                        onReplay={generateTeams}
+                        replayLabel="Reshuffle Squads"
+                        onFeedback={(msg, type) => setToast({ message: msg, type: type || "success" })}
+                      />
+                    )}
                   </>
                 ) : (
                   <div className="text-center py-12 bg-linear-to-br from-gray-50 to-blue-50 rounded-xl border-2 border-dashed border-gray-300">

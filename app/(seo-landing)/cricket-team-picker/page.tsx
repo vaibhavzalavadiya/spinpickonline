@@ -457,6 +457,10 @@ export default function CricketTeamPickerPage() {
                         {[
                             { href: "/ipl-team-wheel", label: "🏏 IPL Team Wheel" },
                             { href: "/football-club-picker", label: "⚽ Football Club Picker" },
+                            { href: "/premier-league-team-wheel", label: "🦁 Premier League Wheel" },
+                            { href: "/random-football-team-generator", label: "🥅 Football Team Generator" },
+                            { href: "/random-football-player-picker", label: "👟 Football Player Picker" },
+                            { href: "/football-career-mode-challenge-wheel", label: "🎮 Career Mode Wheel" },
                             { href: "/nba-team-wheel", label: "🏀 NBA Team Wheel" },
                             { href: "/nfl-team-wheel", label: "🏈 NFL Team Wheel" },
                             { href: "/random-sports-team-generator", label: "🏆 Sports Team Generator" },

@@ -45,6 +45,14 @@ export const TOOLS_DROPDOWN_ITEMS = [
   { label: "Prize Wheel", href: "/prize-wheel", icon: "🎁", description: "Spin to win exciting prizes" },
   { label: "Color Picker", href: "/color-wheel-spinner", icon: "🎨", description: "Random color selector" },
   { label: "Sports Team Wheel", href: "/random-sports-team-generator", icon: "⚽", description: "Pick teams for any sport" },
+  { label: "Premier League Wheel", href: "/premier-league-team-wheel", icon: "🦁", description: "All 20 2026/27 EPL teams" },
+  { label: "Football Team Generator", href: "/random-football-team-generator", icon: "🥅", description: "Split players into 5v5/7v7/11v11" },
+  { label: "Football Player Picker", href: "/random-football-player-picker", icon: "👟", description: "116+ players & Starting XI" },
+  { label: "Career Mode Wheel", href: "/football-career-mode-challenge-wheel", icon: "🎮", description: "Football Career Mode challenges" },
+  { label: "Secret Santa Picker", href: "/secret-santa-name-picker", icon: "🎅", description: "Private local match generator" },
+  { label: "Gift Exchange Wheel", href: "/christmas-gift-exchange-wheel", icon: "🎄", description: "White Elephant & gift order" },
+  { label: "Christmas Party Wheel", href: "/christmas-party-challenge-wheel", icon: "❄️", description: "Holiday trivia, charades & dares" },
+  { label: "Resolution Wheel", href: "/new-year-resolution-wheel", icon: "✨", description: "2027 goals & 7/30-day habits" },
   { label: "Tournament Draw", href: "/tournament-draw-generator", icon: "🏆", description: "Random brackets & matchups" },
 ] as const;
 

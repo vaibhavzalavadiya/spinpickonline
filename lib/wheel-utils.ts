@@ -330,7 +330,25 @@ export function generateShareUrl(
     targetPath ||
     (typeof window !== "undefined" &&
     window.location.pathname !== "/" &&
-    ["/wheel", "/shareable-wheels", "/team-picker", "/yes-no-wheel"].includes(window.location.pathname)
+    [
+      "/wheel",
+      "/shareable-wheels",
+      "/team-picker",
+      "/yes-no-wheel",
+      "/football-club-picker",
+      "/premier-league-team-wheel",
+      "/random-football-team-generator",
+      "/random-football-player-picker",
+      "/football-career-mode-challenge-wheel",
+      "/christmas-gift-exchange-wheel",
+      "/christmas-party-challenge-wheel",
+      "/new-year-resolution-wheel",
+      "/cricket-team-picker",
+      "/ipl-team-wheel",
+      "/lucky-draw-wheel",
+      "/raffle-wheel",
+      "/prize-wheel",
+    ].includes(window.location.pathname)
       ? window.location.pathname
       : "/wheel");
 
@@ -359,8 +377,8 @@ export async function copyToClipboard(text: string): Promise<boolean> {
     try {
       await navigator.clipboard.writeText(text);
       return true;
-    } catch (err) {
-      // console.warn("Clipboard API failed, trying fallback...", err);
+    } catch {
+      // console.warn("Clipboard API failed, trying fallback...");
     }
   }
 

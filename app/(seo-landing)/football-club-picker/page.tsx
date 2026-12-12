@@ -4,7 +4,8 @@ import { CallToAction } from "@/components/CallToAction";
 import { generateMetadata as genMeta, generateFAQSchema, generateWebApplicationSchema, generateHowToSchema, generateBreadcrumbSchema } from "@/lib/seo";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/constants";
-import { IoTrophyOutline, IoShieldCheckmarkOutline, IoFlashOutline, IoPeopleOutline, IoSettingsOutline, IoFootballOutline, IoFlameOutline } from "react-icons/io5";
+import { WORLD_FOOTBALL_CLUB_ENTRIES, FOOTBALL_PRESETS } from "@/lib/football-data";
+import { IoTrophyOutline, IoShieldCheckmarkOutline, IoFlashOutline, IoPeopleOutline, IoSettingsOutline, IoFootballOutline } from "react-icons/io5";
 
 export const metadata: Metadata = genMeta({
     title: "Football Club Picker – Random Football Team Generator (Premier League & World Clubs)",
@@ -12,24 +13,9 @@ export const metadata: Metadata = genMeta({
     canonical: "/football-club-picker",
 });
 
-const DEFAULT_ENTRIES = [
-    { id: "1", label: "Real Madrid 👑", color: "#FEBE10" },
-    { id: "2", label: "Barcelona 🔵🔴", color: "#A50044" },
-    { id: "3", label: "Man City 🩵", color: "#6CADDF" },
-    { id: "4", label: "Arsenal 🔴", color: "#EF0107" },
-    { id: "5", label: "Liverpool 🔴", color: "#C8102E" },
-    { id: "6", label: "Chelsea 💙", color: "#034694" },
-    { id: "7", label: "Man United 🔴", color: "#DA291C" },
-    { id: "8", label: "Tottenham ⚪", color: "#132257" },
-    { id: "9", label: "Bayern Munich 🇩🇪", color: "#DC052D" },
-    { id: "10", label: "PSG 🇫🇷", color: "#004170" },
-    { id: "11", label: "Juventus ⚪⚫", color: "#000000" },
-    { id: "12", label: "Inter Milan 🔵⚫", color: "#010E80" },
-    { id: "13", label: "AC Milan 🔴⚫", color: "#FB090B" },
-    { id: "14", label: "Dortmund 🟡", color: "#FDE100" },
-    { id: "15", label: "Seattle Sounders 🟢", color: "#005595" },
-    { id: "16", label: "Inter Miami 💗", color: "#F7B5CD" },
-];
+const DEFAULT_ENTRIES = WORLD_FOOTBALL_CLUB_ENTRIES;
+
+const PREMIER_LEAGUE_ANSWER = "Choose Premier League 2026/27 above the wheel to load all 20 clubs. Spin once to pick a club, or remove the winner before spinning for a second team.";
 
 export default function FootballClubPickerPage() {
     const webAppSchema = generateWebApplicationSchema({
@@ -46,7 +32,7 @@ export default function FootballClubPickerPage() {
         },
         {
             question: "How do I pick a random English Premier League (EPL) football club?",
-            answer: "Our picker includes top Premier League giants like Arsenal football club, Man City, Liverpool, and Chelsea. You can also customize the wheel with all 20 EPL clubs (including Newcastle, Aston Villa, West Ham, and Everton) to spin for fantasy drafts or match predictions."
+            answer: PREMIER_LEAGUE_ANSWER
         },
         {
             question: "Can I use this football club picker for EA Sports FC 25 / FIFA?",
@@ -97,10 +83,15 @@ export default function FootballClubPickerPage() {
                             Football Club Picker – Random Football Team Generator
                         </h1>
                         <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Need a random football team? Spin our free <strong>football club picker</strong> featuring elite clubs like Arsenal, Manchester City, Liverpool, Real Madrid, Bayern Munich, and Seattle Sounders. Perfect for <strong>EA Sports FC 25 / FIFA</strong> matchups, fantasy drafts, and Champions League predictions!
+                            Spin for a club, then choose <strong>Career mode challenge</strong> and spin again for your first-season rule. Share the wheel with a friend to see what they draw.
                         </p>
                     </div>
-                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="footballClubPickerState" />
+                    <HomeWheel
+                        defaultEntries={DEFAULT_ENTRIES}
+                        storageKey="footballClubPickerState"
+                        shareTargetPath="/football-club-picker"
+                        presetModes={FOOTBALL_PRESETS}
+                    />
                 </div>
             </section>
 
@@ -446,7 +437,7 @@ export default function FootballClubPickerPage() {
                         {[
                             {
                                 q: "Can I create a full 20-team Premier League wheel?",
-                                a: "Yes! Simply edit or add entries for all 20 Premier League clubs (Arsenal, Man City, Liverpool, Chelsea, Man United, Spurs, Aston Villa, etc.). The wheel dynamically adjusts slice angles for any number of teams.",
+                                a: PREMIER_LEAGUE_ANSWER,
                                 color: "bg-green-500"
                             },
                             {
@@ -490,6 +481,10 @@ export default function FootballClubPickerPage() {
                     </div>
                     <div className="flex flex-wrap justify-center gap-3">
                         {[
+                            { href: "/premier-league-team-wheel", label: "🦁 Premier League Wheel" },
+                            { href: "/random-football-team-generator", label: "🥅 Football Squad Generator" },
+                            { href: "/random-football-player-picker", label: "👟 Football Player Picker" },
+                            { href: "/football-career-mode-challenge-wheel", label: "🎮 Career Mode Challenges" },
                             { href: "/cricket-team-picker", label: "🏏 Cricket Team Picker" },
                             { href: "/ipl-team-wheel", label: "🏏 IPL Team Wheel" },
                             { href: "/nba-team-wheel", label: "🏀 NBA Team Wheel" },

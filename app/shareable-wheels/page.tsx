@@ -363,6 +363,14 @@ export default function ShareableWheelsPage() {
                             <p className="text-xs text-gray-600 line-clamp-3">Best practices for picking random winners on Instagram, rules templates, and compliance.</p>
                         </Link>
                     </div>
+                    <div className="mt-8 pt-6 border-t border-gray-200 flex flex-wrap justify-center gap-2 text-xs">
+                        <Link href="/premier-league-team-wheel" className="px-3.5 py-1.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 font-semibold">2026/27 Premier League Wheel</Link>
+                        <Link href="/football-career-mode-challenge-wheel" className="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold">Career Mode Challenge Wheel</Link>
+                        <Link href="/random-football-team-generator" className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Football Team Generator</Link>
+                        <Link href="/christmas-gift-exchange-wheel" className="px-3.5 py-1.5 rounded-full bg-red-50 text-red-800 border border-red-200 hover:bg-red-100 font-semibold">Christmas Gift Exchange Wheel</Link>
+                        <Link href="/christmas-party-challenge-wheel" className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Christmas Party Wheel</Link>
+                        <Link href="/new-year-resolution-wheel" className="px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 font-semibold">2027 New Year Resolution Wheel</Link>
+                    </div>
                 </div>
             </section>
 
