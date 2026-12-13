@@ -85,6 +85,7 @@ export interface HomeWheelProps {
   locale?: keyof typeof WHEEL_UI_LOCALES;
   presetModes?: WheelPresetMode[];
   showColorHexCopy?: boolean;
+  fullEditorHref?: string;
 }
 
 function formatEntriesAsText(entries: WheelEntry[]): string {
@@ -129,6 +130,7 @@ export default function HomeWheel({
   locale = "en",
   presetModes,
   showColorHexCopy = false,
+  fullEditorHref = "/wheel",
 }: HomeWheelProps = {}) {
   const ui: WheelUILabels = WHEEL_UI_LOCALES[locale] || WHEEL_UI_LOCALES.en;
   const initialEntries = defaultEntries || DEFAULT_ENTRIES;
@@ -190,7 +192,11 @@ export default function HomeWheel({
           setResults(decoded.results);
           setResult(decoded.results[decoded.results.length - 1]);
         }
-        setToast({ message: "Shared wheel loaded!", type: "success" });
+        trackEvent("shared_link_open", {
+          language: locale,
+          entry_count: decoded.entries.length,
+        });
+        setToast({ message: ui.sharedLoadedToast, type: "success" });
         return;
       }
     }
@@ -269,14 +275,14 @@ export default function HomeWheel({
     playClick();
     const url = generateShareUrl(entries, wheelName || undefined, results, shareTargetPath);
     if (!url) {
-      setToast({ message: "Failed to generate share link", type: "error" });
+      setToast({ message: ui.shareLinkFailedToast, type: "error" });
       return;
     }
     setShareUrl(url);
     setEmbedUrl(generateEmbedUrl(entries, { wheelName: wheelName || undefined, darkMode: darkStage }));
     setObsUrl(generateEmbedUrl(entries, { wheelName: wheelName || undefined, darkMode: true, obsOverlay: true }));
     setShowShareModal(true);
-    trackEvent("wheel_share_open", { entry_count: entries.length });
+    trackEvent("wheel_share_open", { entry_count: entries.length, language: locale });
   };
 
   const addEntry = () => {
@@ -306,7 +312,7 @@ export default function HomeWheel({
   const handleBulkAdd = (newLabels: string[]) => {
     const cleaned = newLabels.map((l) => l.trim()).filter((l) => l.length > 0);
     if (cleaned.length === 0) {
-      setToast({ message: "Please enter at least one entry!", type: "info" });
+      setToast({ message: ui.emptyEntryToast, type: "info" });
       return;
     }
 
@@ -374,7 +380,7 @@ export default function HomeWheel({
     if (inputMode === "text") {
       setRawText(formatEntriesAsText(nextEntries));
     }
-    setToast({ message: `Restored "${last.label}"`, type: "info" });
+    setToast({ message: `${ui.undoRemoved}: "${last.label}"`, type: "info" });
   };
 
   const restoreAllRemoved = () => {
@@ -387,7 +393,7 @@ export default function HomeWheel({
     if (inputMode === "text") {
       setRawText(formatEntriesAsText(nextEntries));
     }
-    setToast({ message: `Restored ${count} removed entries!`, type: "success" });
+    setToast({ message: `${ui.undoRemoved} (${count})`, type: "success" });
   };
 
   const shuffleEntries = () => {
@@ -512,18 +518,22 @@ export default function HomeWheel({
     if (inputMode === "text") {
       setRawText(formatEntriesAsText(mode.entries));
     }
-    trackEvent("preset_select", { preset_id: mode.id, entry_count: mode.entries.length });
-    setToast({ message: `Loaded "${mode.label}"`, type: "info" });
+    trackEvent(locale === "en" ? "preset_select" : "localized_preset_select", {
+      preset_id: mode.id,
+      entry_count: mode.entries.length,
+      language: locale,
+    });
+    setToast({ message: `${mode.label} ✓`, type: "info" });
   };
 
   const handleQuickSaveOpen = () => {
     setShowModal(false);
-    setQuickSaveName(wheelName.trim() || `My Wheel (${entries.length})`);
+    setQuickSaveName(wheelName.trim() || `${ui.wheelNamePlaceholder} (${entries.length})`);
     setSavePromptOpen(true);
   };
 
   const handleConfirmQuickSave = () => {
-    const trimmed = quickSaveName.trim() || `Saved Wheel (${entries.length})`;
+    const trimmed = quickSaveName.trim() || `${ui.wheelNamePlaceholder} (${entries.length})`;
     const saved = saveWheelById({
       id: generateWheelId(),
       name: trimmed,
@@ -534,19 +544,19 @@ export default function HomeWheel({
     });
     if (saved) {
       window.dispatchEvent(new Event("wheelsUpdated"));
-      trackEvent("wheel_save", { entry_count: entries.length });
+      trackEvent("wheel_save", { entry_count: entries.length, language: locale });
       setSavePromptOpen(false);
-      setToast({ message: `Saved "${trimmed}" to My Saved Wheels!`, type: "success" });
+      setToast({ message: ui.savedListToast, type: "success" });
     } else {
-      setToast({ message: "Maximum 10 saved wheels reached. Delete one from Save menu.", type: "error" });
+      setToast({ message: ui.shareLinkFailedToast, type: "error" });
     }
   };
 
   const clearAll = () => {
     setConfirmModal({
       isOpen: true,
-      title: ui.clearAll,
-      message: "Are you sure you want to clear all current entries?",
+      title: ui.confirmClearTitle,
+      message: ui.confirmClearMessage,
       onConfirm: () => {
         setEntries([]);
         setRemovedHistory([]);
@@ -558,7 +568,7 @@ export default function HomeWheel({
           localStorage.removeItem(storageKey);
         }
         setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-        setToast({ message: "All entries cleared!", type: "info" });
+        setToast({ message: ui.clearedAllToast, type: "info" });
       },
     });
   };
@@ -567,8 +577,8 @@ export default function HomeWheel({
     playClick();
     setConfirmModal({
       isOpen: true,
-      title: ui.reset,
-      message: "Reset all entries back to the default wheel options? This clears your current list.",
+      title: ui.confirmResetTitle,
+      message: ui.confirmResetMessage,
       onConfirm: () => {
         setEntries(initialEntries);
         setRemovedHistory([]);
@@ -577,7 +587,7 @@ export default function HomeWheel({
         setResults([]);
         setWheelName("");
         setConfirmModal((prev) => ({ ...prev, isOpen: false }));
-        setToast({ message: "Wheel reset to default!", type: "info" });
+        setToast({ message: ui.resetSuccessToast, type: "info" });
       },
     });
   };
@@ -587,8 +597,8 @@ export default function HomeWheel({
     const count = results.length;
     setResults([]);
     setResult(null);
-    trackEvent("results_clear", { cleared_count: count });
-    setToast({ message: "Spin history cleared!", type: "info" });
+    trackEvent("results_clear", { cleared_count: count, language: locale });
+    setToast({ message: `${ui.clearHistory} ✓`, type: "info" });
   };
 
   const copyResultsHistory = async () => {
@@ -597,8 +607,8 @@ export default function HomeWheel({
     const formatted = results.map((r, i) => `${i + 1}. ${r}`).join("\n");
     const ok = await copyToClipboard(formatted);
     if (ok) {
-      trackEvent("results_copy", { result_count: results.length });
-      setToast({ message: "Spin history copied!", type: "success" });
+      trackEvent("results_copy", { result_count: results.length, language: locale });
+      setToast({ message: ui.copiedBtn, type: "success" });
     }
   };
 
@@ -748,8 +758,8 @@ export default function HomeWheel({
               type="button"
               onClick={toggleMute}
               className="sound-btn min-w-[44px] min-h-[44px] px-3 cursor-pointer text-gray-700 hover:text-gray-900 transition-colors flex items-center justify-center"
-              aria-label={isMuted ? "Unmute sounds" : "Mute sounds"}
-              title={isMuted ? "Turn on sounds" : "Mute sounds"}
+              aria-label={isMuted ? ui.soundOffLabel : ui.soundOnLabel}
+              title={isMuted ? ui.soundOffLabel : ui.soundOnLabel}
             >
               {isMuted ? (
                 <FiVolumeX className="text-lg" />
@@ -1046,7 +1056,7 @@ export default function HomeWheel({
                 {removedHistory.length > 0 && (
                   <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs">
                     <span className="font-semibold text-amber-900">
-                      Removed: {removedHistory.length} {entries.length > 0 ? `• Remaining: ${entries.length}` : ""}
+                      -{removedHistory.length} {entries.length > 0 ? `• ${ui.itemsCount(entries.length)}` : ""}
                     </span>
                     <div className="flex items-center gap-2">
                       <button
@@ -1054,7 +1064,7 @@ export default function HomeWheel({
                         onClick={undoLastRemoved}
                         className="px-2.5 py-1 bg-white border border-amber-300 rounded-md font-semibold text-amber-800 hover:bg-amber-100 cursor-pointer"
                       >
-                        Undo Last
+                        {ui.undoRemoved}
                       </button>
                       {removedHistory.length > 1 && (
                         <button
@@ -1062,7 +1072,7 @@ export default function HomeWheel({
                           onClick={restoreAllRemoved}
                           className="px-2.5 py-1 bg-amber-600 text-white rounded-md font-semibold hover:bg-amber-700 cursor-pointer"
                         >
-                          Restore All
+                          {ui.reset}
                         </button>
                       )}
                     </div>
@@ -1150,16 +1160,16 @@ export default function HomeWheel({
                           aria-label="Copy spin history"
                         >
                           <FiCopy className="text-xs" />
-                          <span>Copy</span>
+                          <span>{ui.copyBtn}</span>
                         </button>
                         <button
                           type="button"
                           onClick={clearResultsHistory}
                           className="min-h-[32px] px-2.5 py-1 text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 rounded-lg inline-flex items-center gap-1 cursor-pointer transition-colors"
-                          aria-label="Clear spin history"
+                          aria-label={ui.clearHistory}
                         >
                           <FiTrash2 className="text-xs" />
-                          <span>Clear</span>
+                          <span>{ui.clearHistory}</span>
                         </button>
                       </div>
                     </div>
@@ -1208,7 +1218,7 @@ export default function HomeWheel({
                   htmlFor={`${storageKey}-quickSave`}
                   className="block text-xs font-semibold text-blue-900"
                 >
-                  Name your saved wheel list:
+                  {ui.wheelNameLabel}
                 </label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
@@ -1217,6 +1227,7 @@ export default function HomeWheel({
                     value={quickSaveName}
                     onChange={(e) => setQuickSaveName(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && handleConfirmQuickSave()}
+                    placeholder={ui.wheelNamePlaceholder}
                     className="w-full min-w-0 sm:flex-1 px-3 py-2 text-sm bg-white border border-blue-300 rounded-lg"
                     autoFocus
                   />
@@ -1226,14 +1237,14 @@ export default function HomeWheel({
                       onClick={handleConfirmQuickSave}
                       className="flex-1 sm:flex-none px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg cursor-pointer"
                     >
-                      Save
+                      {ui.saveWheel}
                     </button>
                     <button
                       type="button"
                       onClick={() => setSavePromptOpen(false)}
                       className="flex-1 sm:flex-none px-3 py-2 bg-white border border-gray-300 text-gray-700 text-xs font-semibold rounded-lg cursor-pointer"
                     >
-                      Cancel
+                      {ui.cancelBtn}
                     </button>
                   </div>
                 </div>
@@ -1243,7 +1254,7 @@ export default function HomeWheel({
             {showFullEditorLink && (
               <div className="lg:mt-5 mt-3 text-center">
                 <Link
-                  href="/wheel"
+                  href={fullEditorHref}
                   className="inline-flex items-center gap-2 lg:text-lg text-sm lg:px-6 lg:py-3 px-4 py-2.5 bg-white border-2 border-blue-200 text-blue-700 font-semibold rounded-xl hover:bg-blue-50 hover:border-blue-300 transition-all shadow-sm hover:shadow-md group w-full justify-center"
                 >
                   <IoRocketOutline className="text-lg" />
@@ -1264,6 +1275,7 @@ export default function HomeWheel({
           onContinue={handleContinue}
           onRemove={handleRemoveAndContinue}
           onSaveWheel={handleQuickSaveOpen}
+          locale={locale}
         />
       )}
 
@@ -1273,6 +1285,8 @@ export default function HomeWheel({
         isOpen={confirmModal.isOpen}
         title={confirmModal.title}
         message={confirmModal.message}
+        confirmLabel={ui.confirmBtn}
+        cancelLabel={ui.cancelBtn}
         onConfirm={confirmModal.onConfirm}
         onCancel={() => setConfirmModal((prev) => ({ ...prev, isOpen: false }))}
         type="warning"
@@ -1282,6 +1296,7 @@ export default function HomeWheel({
         isOpen={showBulkModal}
         onClose={() => setShowBulkModal(false)}
         onAdd={handleBulkAdd}
+        locale={locale}
       />
 
       <ShareModal
@@ -1291,6 +1306,7 @@ export default function HomeWheel({
         embedUrl={embedUrl}
         obsUrl={obsUrl}
         wheelName={wheelName || undefined}
+        locale={locale}
       />
     </div>
   );

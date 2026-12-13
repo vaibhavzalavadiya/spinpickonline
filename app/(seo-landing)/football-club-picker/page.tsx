@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import HomeWheel from "@/components/HomeWheel";
 import { CallToAction } from "@/components/CallToAction";
-import { generateMetadata as genMeta, generateFAQSchema, generateWebApplicationSchema, generateHowToSchema, generateBreadcrumbSchema } from "@/lib/seo";
+import { generateMetadata as genMeta, generateFAQSchema, generateWebApplicationSchema, generateHowToSchema, generateBreadcrumbSchema, TOOL_HREFLANG } from "@/lib/seo";
 import Link from "next/link";
 import { SITE_CONFIG } from "@/lib/constants";
 import { WORLD_FOOTBALL_CLUB_ENTRIES, FOOTBALL_PRESETS } from "@/lib/football-data";
@@ -11,6 +11,7 @@ export const metadata: Metadata = genMeta({
     title: "Football Club Picker – Random Football Team Generator (Premier League & World Clubs)",
     description: "Spin the football club picker to randomly pick a football team. Premier League, Champions League, La Liga, MLS & top European clubs pre-loaded. 100% fair & free!",
     canonical: "/football-club-picker",
+    languages: TOOL_HREFLANG.footballPicker,
 });
 
 const DEFAULT_ENTRIES = WORLD_FOOTBALL_CLUB_ENTRIES;
@@ -494,6 +495,7 @@ export default function FootballClubPickerPage() {
                             { href: "/team-picker", label: "👥 Team Picker" },
                             { href: "/flip-a-coin", label: "🪙 Flip a Coin" },
                             { href: "/dice-roller", label: "🎲 Dice Roller" },
+                            { href: "/ruleta-de-futbol", label: "🇪🇸 Ruleta de Fútbol (ES)" },
                         ].map((link) => (
                             <Link key={link.href} href={link.href} className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm font-medium text-gray-700 hover:border-green-300 hover:text-green-600 transition-all">
                                 {link.label}

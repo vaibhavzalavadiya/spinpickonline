@@ -278,6 +278,23 @@ Webmasters, educators (Notion/Canvas), and streamers can embed an ad-free intera
 
 ---
 
+## 10B. International Tools (ES, DE, ID, PT-BR, FR)
+- **Spanish Hub**: https://www.spinpickonline.com/ruleta-aleatoria
+- **Spanish Tools**:
+  - https://www.spinpickonline.com/ruleta-de-nombres
+  - https://www.spinpickonline.com/ruleta-para-sorteos
+  - https://www.spinpickonline.com/ruleta-si-o-no
+  - https://www.spinpickonline.com/generador-de-equipos
+  - https://www.spinpickonline.com/ruleta-para-compartir
+  - https://www.spinpickonline.com/ruleta-de-futbol
+  - https://www.spinpickonline.com/ruleta-de-numeros
+- **German**: https://www.spinpickonline.com/zufallsrad
+- **Indonesian**: https://www.spinpickonline.com/roda-putar
+- **Brazilian Portuguese**: https://www.spinpickonline.com/roda-da-sorte
+- **French**: https://www.spinpickonline.com/roue-aleatoire
+
+---
+
 ## 11. Company & Legal Information
 - **Domain**: https://www.spinpickonline.com
 - **Brand Name**: SpinPickOnline

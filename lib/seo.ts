@@ -13,6 +13,29 @@ export const HOMEPAGE_HREFLANG: Record<string, string> = {
   "x-default": `${SITE_CONFIG.url}`,
 };
 
+// Reciprocal English <-> Spanish specialized tool hreflang pairs
+export function buildToolHreflang(enPath: string, esPath: string): Record<string, string> {
+  const cleanEn = enPath.startsWith("/") ? enPath : `/${enPath}`;
+  const cleanEs = esPath.startsWith("/") ? esPath : `/${esPath}`;
+  const enUrl = `${SITE_CONFIG.url}${cleanEn}`;
+  const esUrl = `${SITE_CONFIG.url}${cleanEs}`;
+  return {
+    en: enUrl,
+    es: esUrl,
+    "x-default": enUrl,
+  };
+}
+
+export const TOOL_HREFLANG = {
+  namePicker: buildToolHreflang("/name-picker", "/ruleta-de-nombres"),
+  luckyDraw: buildToolHreflang("/lucky-draw-wheel", "/ruleta-para-sorteos"),
+  yesNo: buildToolHreflang("/yes-no-wheel", "/ruleta-si-o-no"),
+  teamPicker: buildToolHreflang("/team-picker", "/generador-de-equipos"),
+  shareableWheels: buildToolHreflang("/shareable-wheels", "/ruleta-para-compartir"),
+  footballPicker: buildToolHreflang("/football-club-picker", "/ruleta-de-futbol"),
+  numberWheel: buildToolHreflang("/random-number-wheel", "/ruleta-de-numeros"),
+} as const;
+
 // Generate canonical URL
 export function getCanonicalUrl(path: string): string {
   const cleanPath = path.startsWith("/") ? path : `/${path}`;
@@ -131,6 +154,7 @@ export function generateWebApplicationSchema(opts?: {
   url?: string;
   description?: string;
   featureList?: string;
+  inLanguage?: string;
 }) {
   return {
     "@context": "https://schema.org",
@@ -141,6 +165,7 @@ export function generateWebApplicationSchema(opts?: {
     applicationCategory: "UtilityApplication",
     operatingSystem: "Web",
     browserRequirements: "Requires JavaScript. Requires HTML5.",
+    ...(opts?.inLanguage ? { inLanguage: opts.inLanguage } : {}),
     offers: {
       "@type": "Offer",
       price: "0",
@@ -152,10 +177,14 @@ export function generateWebApplicationSchema(opts?: {
 }
 
 // Generate FAQPage schema
-export function generateFAQSchema(faqs: Array<{ question: string; answer: string }>) {
+export function generateFAQSchema(
+  faqs: Array<{ question: string; answer: string }>,
+  inLanguage?: string
+) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
+    ...(inLanguage ? { inLanguage } : {}),
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -172,16 +201,19 @@ export function generateHowToSchema({
   name,
   description,
   steps,
+  inLanguage,
 }: {
   name: string;
   description: string;
   steps: Array<{ name: string; text: string; position: number }>;
+  inLanguage?: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
     name,
     description,
+    ...(inLanguage ? { inLanguage } : {}),
     step: steps.map((step) => ({
       "@type": "HowToStep",
       name: step.name,

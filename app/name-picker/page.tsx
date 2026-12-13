@@ -3,13 +3,14 @@ import { WheelPageTemplate } from "@/components/WheelPageTemplate";
 import { FiEdit, FiSettings, FiRotateCw, FiShare2, FiArrowRight } from "react-icons/fi";
 import { CallToAction } from "@/components/CallToAction";
 import Link from "next/link";
-import { generateFAQSchema, generateWebApplicationSchema, generateBreadcrumbSchema, generateHowToSchema, generateMetadata } from "@/lib/seo";
+import { generateFAQSchema, generateWebApplicationSchema, generateBreadcrumbSchema, generateHowToSchema, generateMetadata, TOOL_HREFLANG } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = generateMetadata({
     title: "Random Name Picker – Free Name Wheel Spinner | SpinPickOnline",
     description: "Pick a random name from your list instantly. Free name picker wheel for teachers, raffles, and contests. Add unlimited names, spin, get winner. No signup needed.",
     canonical: "/name-picker",
+    languages: TOOL_HREFLANG.namePicker,
 });
 
 
@@ -288,6 +289,7 @@ export default function NamePickerPage() {
                         <Link href="/christmas-party-challenge-wheel" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-emerald-50 hover:text-emerald-700 text-gray-700 font-medium">Christmas Party Wheel</Link>
                         <Link href="/new-year-resolution-wheel" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-indigo-50 hover:text-indigo-700 text-gray-700 font-medium">New Year Resolution Wheel</Link>
                         <Link href="/random-football-player-picker" className="px-3 py-1.5 rounded-full bg-gray-100 hover:bg-blue-50 hover:text-blue-700 text-gray-700 font-medium">Football Player Picker</Link>
+                        <Link href="/ruleta-de-nombres" hrefLang="es" className="px-3 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-semibold">🇪🇸 Ruleta de Nombres (ES)</Link>
                     </div>
                 </div>
             </section>

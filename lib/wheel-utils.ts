@@ -348,6 +348,18 @@ export function generateShareUrl(
       "/lucky-draw-wheel",
       "/raffle-wheel",
       "/prize-wheel",
+      "/ruleta-aleatoria",
+      "/zufallsrad",
+      "/roda-putar",
+      "/roda-da-sorte",
+      "/roue-aleatoire",
+      "/ruleta-de-nombres",
+      "/ruleta-para-sorteos",
+      "/ruleta-si-o-no",
+      "/generador-de-equipos",
+      "/ruleta-para-compartir",
+      "/ruleta-de-futbol",
+      "/ruleta-de-numeros",
     ].includes(window.location.pathname)
       ? window.location.pathname
       : "/wheel");

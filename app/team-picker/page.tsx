@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { FiUsers, FiHash, FiRotateCw, FiShare2 } from "react-icons/fi";
 import { CallToAction } from "@/components/CallToAction";
-import { generateMetadata as genMeta, generateBreadcrumbSchema, generateHowToSchema } from "@/lib/seo";
+import { generateMetadata as genMeta, generateBreadcrumbSchema, generateHowToSchema, TOOL_HREFLANG } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 import { generateFAQSchema, generateWebApplicationSchema } from "@/lib/seo";
 import TeamPickerWheel from "@/components/TeamPickerWheel";
@@ -11,6 +11,7 @@ export const metadata: Metadata = genMeta({
     title: "Team Picker Wheel – Free Random Team Generator & Group Maker",
     description: "Split lists into balanced random teams with optional captains, instant copy, and CSV export. Fair group maker for sports, classrooms, and events.",
     canonical: "/team-picker",
+    languages: TOOL_HREFLANG.teamPicker,
 });
 
 // Default team entries
@@ -354,6 +355,7 @@ export default function TeamPickerPage() {
                             <Link href="/football-club-picker" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">Football Club Picker</Link>
                             <Link href="/nba-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">NBA Team Wheel</Link>
                             <Link href="/nfl-team-wheel" className="px-3.5 py-1.5 bg-white border border-gray-200 rounded-full text-gray-700 hover:border-blue-400 hover:text-blue-700 font-medium">NFL Team Wheel</Link>
+                            <Link href="/generador-de-equipos" hrefLang="es" className="px-3.5 py-1.5 bg-amber-50 border border-amber-200 rounded-full text-amber-800 hover:bg-amber-100 font-semibold">🇪🇸 Generador de Equipos (ES)</Link>
                         </div>
                     </div>
                 </div>

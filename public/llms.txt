@@ -106,6 +106,20 @@ For complete technical specifications, iframe embed snippets, and comprehensive 
 - **Responsive Embed**: Embed interactive wheels on any website or Notion doc with standard HTML iframe:
   `<iframe src="https://www.spinpickonline.com/embed" width="100%" height="560" style="border:none;border-radius:16px;max-width:720px;width:100%;" title="Random Picker Wheel"></iframe>`
 
+## International & Spanish Wheel Tools
+- [Ruleta Aleatoria (ES)](https://www.spinpickonline.com/ruleta-aleatoria): Hub principal en español de ruleta online gratis.
+- [Ruleta de Nombres (ES)](https://www.spinpickonline.com/ruleta-de-nombres): Selector aleatorio de nombres en español para clases y sorteos.
+- [Ruleta para Sorteos (ES)](https://www.spinpickonline.com/ruleta-para-sorteos): Ruleta para sorteos y premios con control de duplicados y múltiples ganadores.
+- [Ruleta Sí o No (ES)](https://www.spinpickonline.com/ruleta-si-o-no): Decisión rápida Sí / No / Tal vez en español.
+- [Generador de Equipos (ES)](https://www.spinpickonline.com/generador-de-equipos): Generador de equipos aleatorios equilibrados con capitanes e importación CSV.
+- [Ruleta para Compartir (ES)](https://www.spinpickonline.com/ruleta-para-compartir): Creador de ruletas personalizadas para compartir por WhatsApp, enlace o iframe.
+- [Ruleta de Fútbol (ES)](https://www.spinpickonline.com/ruleta-de-futbol): Ruleta de equipos de LaLiga 2026/27, Premier League, Latinoamérica y Modo Carrera.
+- [Ruleta de Números (ES)](https://www.spinpickonline.com/ruleta-de-numeros): Ruleta de números aleatorios del 1 al 10, 1 al 100 o rango personalizado.
+- [Zufallsrad (DE)](https://www.spinpickonline.com/zufallsrad): Kostenloses Zufallsrad und Glücksrad online auf Deutsch.
+- [Roda Putar (ID)](https://www.spinpickonline.com/roda-putar): Roda putar & rolet putar online gratis dalam Bahasa Indonesia.
+- [Roda da Sorte (PT-BR)](https://www.spinpickonline.com/roda-da-sorte): Roleta online grátis e roda da sorte em português brasileiro.
+- [Roue Aléatoire (FR)](https://www.spinpickonline.com/roue-aleatoire): Roue aléatoire et tirage au sort gratuit en français.
+
 ## Optional & Company Information
 - [About SpinPickOnline](https://www.spinpickonline.com/about): Mission, technical values, and background of the SpinPickOnline developer team.
 - [Features Overview](https://www.spinpickonline.com/features): Comprehensive index of all technical capabilities, customization options, and platform features.

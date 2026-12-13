@@ -1,7 +1,15 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { CallToAction } from "@/components/CallToAction";
-import { generateWebApplicationSchema, generateBreadcrumbSchema, generateHowToSchema, generateItemListSchema, getSpeakableProperty } from "@/lib/seo";
+import { generateMetadata as genMeta, HOMEPAGE_HREFLANG, generateWebApplicationSchema, generateBreadcrumbSchema, generateHowToSchema, generateItemListSchema, getSpeakableProperty } from "@/lib/seo";
 import SchemaScript from "@/components/SchemaScript";
+
+export const metadata: Metadata = genMeta({
+  title: "Free Spin Wheel – Custom Random Picker & Wheel of Names",
+  description: "Create a free custom spin wheel for names, teams, giveaways & decisions. Paste your list, spin instantly, and share. 100% free and fair.",
+  canonical: "/",
+  languages: HOMEPAGE_HREFLANG,
+});
 import { FAQS, SITE_CONFIG } from "@/lib/constants";
 import { generateFAQSchema } from "@/lib/seo";
 import HomeWheel from "@/components/HomeWheel";

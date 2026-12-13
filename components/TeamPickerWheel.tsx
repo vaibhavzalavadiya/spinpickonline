@@ -67,7 +67,115 @@ export interface TeamPickerWheelProps {
   showCsvImport?: boolean;
   csvFileName?: string;
   showRichShareBar?: boolean;
+  locale?: "en" | "es";
 }
+
+const TEAM_PICKER_TEXT = {
+  en: {
+    loadedExact: "Loaded exact shared teams!",
+    loadedRoster: "Loaded shared team roster!",
+    needOneName: "Please enter at least one player name!",
+    addedPlayers: (n: number) => `Added ${n} players!`,
+    noValidCsv: "No valid player names found in CSV.",
+    importedCsv: (n: number) => `Imported ${n} players from CSV!`,
+    resetMsg: "Reset to default!",
+    needMinPlayers: (n: number) => `Need at least ${n} players!`,
+    teamsGenerated: (n: number) => `${n} balanced teams generated fairly!`,
+    teamsCopied: "Teams copied to clipboard!",
+    shareLinkFailed: "Failed to generate share link",
+    shareLinkCopied: "Exact teams share link copied!",
+    copyLinkFailed: "Failed to copy link",
+    entriesTab: "Entries",
+    teamsTab: "Teams",
+    shuffle: "Shuffle",
+    sortAz: "Sort A-Z",
+    reset: "Reset",
+    addNewEntry: "Add New Entry",
+    importCsv: "Import CSV",
+    importCsvAria: "Import player roster CSV",
+    bulkAdd: "Bulk Add",
+    typeNamePlaceholder: "Type a player name...",
+    addBtn: "Add",
+    yourEntries: "Your Entries",
+    itemsLabel: "items",
+    save: "Save",
+    cancel: "Cancel",
+    numTeamsLabel: "Number of Teams",
+    assignCaptainsLabel: "Assign Team Captains (1st pick per team)",
+    generating: "Generating...",
+    generateTeamsBtn: "Generate Teams!",
+    teamResultsTitle: "Team Results",
+    copied: "Copied",
+    copy: "Copy",
+    playerOne: "player",
+    playerMany: "players",
+    captain: "Captain",
+    member: "Member",
+    regenerate: "Regenerate",
+    shareLink: "Share Link",
+    noTeamsYet: "No teams generated yet",
+    noTeamsHint: "Switch to Entries tab and generate teams",
+    teamPrefix: "Team",
+    cardBadge: "Random Team Draw",
+    cardTitle: (n: number) => `${n} Balanced Squads`,
+    replayLabel: "Reshuffle Squads",
+    createOwnLabel: "Custom Wheel",
+    csvHeaderWithCap: "Team,Player,Role",
+    csvHeaderNoCap: "Team,Player",
+  },
+  es: {
+    loadedExact: "¡Equipos compartidos cargados!",
+    loadedRoster: "¡Lista de participantes cargada!",
+    needOneName: "¡Escribe al menos un nombre!",
+    addedPlayers: (n: number) => `¡Se añadieron ${n} participantes!`,
+    noValidCsv: "No se encontraron nombres válidos en el CSV.",
+    importedCsv: (n: number) => `¡${n} participantes importados desde CSV!`,
+    resetMsg: "¡Lista restablecida!",
+    needMinPlayers: (n: number) => `¡Se necesitan al menos ${n} participantes!`,
+    teamsGenerated: (n: number) => `¡${n} equipos equilibrados generados al azar!`,
+    teamsCopied: "¡Equipos copiados al portapapeles!",
+    shareLinkFailed: "No se pudo generar el enlace",
+    shareLinkCopied: "¡Enlace de los equipos copiado!",
+    copyLinkFailed: "No se pudo copiar el enlace",
+    entriesTab: "Participantes",
+    teamsTab: "Equipos",
+    shuffle: "Mezclar",
+    sortAz: "Ordenar A-Z",
+    reset: "Restablecer",
+    addNewEntry: "Añadir participante",
+    importCsv: "Importar CSV",
+    importCsvAria: "Importar lista de participantes CSV",
+    bulkAdd: "Añadir varios",
+    typeNamePlaceholder: "Escribe un nombre...",
+    addBtn: "Añadir",
+    yourEntries: "Participantes",
+    itemsLabel: "nombres",
+    save: "Guardar",
+    cancel: "Cancelar",
+    numTeamsLabel: "Número de equipos",
+    assignCaptainsLabel: "Asignar capitanes (1.er elegido por equipo)",
+    generating: "Sorteando...",
+    generateTeamsBtn: "¡Generar Equipos!",
+    teamResultsTitle: "Equipos Generados",
+    copied: "Copiado",
+    copy: "Copiar",
+    playerOne: "persona",
+    playerMany: "personas",
+    captain: "Capitán",
+    member: "Integrante",
+    regenerate: "Volver a sortear",
+    shareLink: "Copiar enlace",
+    noTeamsYet: "Aún no hay equipos generados",
+    noTeamsHint: "Ve a la pestaña Participantes y pulsa Generar Equipos",
+    teamPrefix: "Equipo",
+    cardBadge: "Generador de Equipos",
+    cardTitle: (n: number) => `${n} Equipos Aleatorios`,
+    replayLabel: "Resortear equipos",
+    createOwnLabel: "Crear ruleta",
+    csvHeaderWithCap: "Equipo,Participante,Rol",
+    csvHeaderNoCap: "Equipo,Participante",
+  },
+} as const;
 
 const DEFAULT_ENTRIES: WheelEntry[] = [
   { id: "1", label: "Player 1", color: "#3b82f6" },
@@ -87,7 +195,9 @@ export default function TeamPickerWheel({
   showCsvImport = false,
   csvFileName = "spinpick-teams.csv",
   showRichShareBar = false,
+  locale = "en",
 }: TeamPickerWheelProps) {
+  const t = TEAM_PICKER_TEXT[locale];
   const initialFormatObj = showFootballFormats
     ? FOOTBALL_MATCH_FORMATS.find((f) => f.id === defaultFormat) || FOOTBALL_MATCH_FORMATS[0]
     : null;
@@ -120,8 +230,8 @@ export default function TeamPickerWheel({
   const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
-    trackEvent("tool_open", { tool_type: toolType });
-  }, [toolType]);
+    trackEvent("tool_open", { tool_type: toolType, language: locale });
+  }, [toolType, locale]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -145,8 +255,8 @@ export default function TeamPickerWheel({
           setTeams(payload.teams);
           setActiveTab("teams");
         }
-        trackEvent("shared_link_open", { tool_type: toolType, entry_count: payload.roster.length });
-        setToast({ message: "Loaded exact shared teams!", type: "success" });
+        trackEvent("shared_link_open", { tool_type: toolType, entry_count: payload.roster.length, language: locale });
+        setToast({ message: t.loadedExact, type: "success" });
         return;
       }
     }
@@ -164,10 +274,10 @@ export default function TeamPickerWheel({
               const palette = generateDefaultColors(Math.max(2, decoded.results!.length));
               const members = rawMembers
                 .split(",")
-                .map((m) => m.replace(/\s*\(Captain\)\s*$/i, "").trim())
+                .map((m) => m.replace(/\s*\((Captain|Capitán)\)\s*$/i, "").trim())
                 .filter(Boolean);
               return {
-                name: rawName.trim() || `Team ${idx + 1}`,
+                name: rawName.trim() || `${t.teamPrefix} ${idx + 1}`,
                 members,
                 color: palette[idx % palette.length],
               };
@@ -178,8 +288,8 @@ export default function TeamPickerWheel({
             setActiveTab("teams");
           }
         }
-        trackEvent("shared_link_open", { tool_type: toolType, entry_count: decoded.entries.length });
-        setToast({ message: "Loaded shared team roster!", type: "success" });
+        trackEvent("shared_link_open", { tool_type: toolType, entry_count: decoded.entries.length, language: locale });
+        setToast({ message: t.loadedRoster, type: "success" });
         return;
       }
     }
@@ -239,7 +349,7 @@ export default function TeamPickerWheel({
   const handleBulkAdd = (newLabels: string[]) => {
     const cleaned = newLabels.map((l) => l.trim()).filter((l) => l.length > 0);
     if (cleaned.length === 0) {
-      setToast({ message: "Please enter at least one player name!", type: "info" });
+      setToast({ message: t.needOneName, type: "info" });
       return;
     }
     const palette = generateDefaultColors(entries.length + cleaned.length);
@@ -249,8 +359,8 @@ export default function TeamPickerWheel({
       color: palette[entries.length + index] || "#3b82f6",
     }));
     setEntries([...entries, ...addedEntries]);
-    trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: cleaned.length });
-    setToast({ message: `Added ${cleaned.length} players!`, type: "success" });
+    trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: cleaned.length, language: locale });
+    setToast({ message: t.addedPlayers(cleaned.length), type: "success" });
   };
 
   const handleSelectFootballFormat = (formatId: FootballMatchFormat) => {
@@ -288,7 +398,7 @@ export default function TeamPickerWheel({
         .filter((s) => s.length > 0 && !/^(player|name|member)$/i.test(s));
 
       if (names.length === 0) {
-        setToast({ message: "No valid player names found in CSV.", type: "error" });
+        setToast({ message: t.noValidCsv, type: "error" });
         return;
       }
       const colors = generateDefaultColors(names.length);
@@ -301,8 +411,8 @@ export default function TeamPickerWheel({
       );
       setTeams([]);
       setRosterWarning(null);
-      trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: names.length });
-      setToast({ message: `Imported ${names.length} players from CSV!`, type: "success" });
+      trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: names.length, language: locale });
+      setToast({ message: t.importedCsv(names.length), type: "success" });
     };
     reader.readAsText(file);
     e.target.value = "";
@@ -351,12 +461,12 @@ export default function TeamPickerWheel({
     setEntries(resolvedDefaults);
     setTeams([]);
     setRosterWarning(null);
-    setToast({ message: "Reset to default!", type: "info" });
+    setToast({ message: t.resetMsg, type: "info" });
   };
 
   const generateTeams = () => {
     if (entries.length < numTeams) {
-      setToast({ message: `Need at least ${numTeams} players!`, type: "error" });
+      setToast({ message: t.needMinPlayers(numTeams), type: "error" });
       return;
     }
     if (isSpinning) return;
@@ -376,33 +486,39 @@ export default function TeamPickerWheel({
         }
       );
 
-      const newTeams: Team[] = balanced.teams.map((t) => {
-        const orderedMembers = t.captain
-          ? [t.captain, ...t.players.filter((p) => p !== t.captain)]
-          : t.players;
+      const newTeams: Team[] = balanced.teams.map((tItem, tIdx) => {
+        const orderedMembers = tItem.captain
+          ? [tItem.captain, ...tItem.players.filter((p) => p !== tItem.captain)]
+          : tItem.players;
         return {
-          name: t.teamName,
+          name: locale === "es" ? `${t.teamPrefix} ${tIdx + 1}` : tItem.teamName,
           members: orderedMembers,
-          color: t.color,
-          captain: t.captain,
+          color: tItem.color,
+          captain: tItem.captain,
         };
       });
 
       setTeams(newTeams);
-      setRosterWarning(balanced.incompleteWarning);
+      setRosterWarning(
+        balanced.incompleteWarning && locale === "es"
+          ? `Con ${entries.length} participantes y ${numTeams} equipos, los grupos quedan lo más equilibrados posible (diferencia máxima de 1 persona).`
+          : balanced.incompleteWarning
+      );
       setIsSpinning(false);
       setActiveTab("teams");
       trackEvent("wheel_spin", {
         tool_type: toolType,
         entry_count: entries.length,
         category: showFootballFormats ? matchFormat : "general",
+        language: locale,
       });
       trackEvent("team_generate", {
         tool_type: toolType,
         entry_count: entries.length,
         category: showFootballFormats ? matchFormat : "general",
+        language: locale,
       });
-      setToast({ message: `${numTeams} balanced teams generated fairly!`, type: "success" });
+      setToast({ message: t.teamsGenerated(numTeams), type: "success" });
     }, 2400);
   };
 
@@ -427,9 +543,11 @@ export default function TeamPickerWheel({
 
   const formatTeamsShareText = () =>
     teams
-      .map((t) => {
-        const list = t.members.map((m, idx) => (assignCaptains && idx === 0 ? `${m} (Captain)` : m));
-        return `${t.name}: ${list.join(", ")}`;
+      .map((teamItem) => {
+        const list = teamItem.members.map((m, idx) =>
+          assignCaptains && idx === 0 ? `${m} (${t.captain})` : m
+        );
+        return `${teamItem.name}: ${list.join(", ")}`;
       })
       .join("\n");
 
@@ -438,22 +556,22 @@ export default function TeamPickerWheel({
     const ok = await copyToClipboard(formatTeamsShareText());
     if (ok) {
       setCopiedTeams(true);
-      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_result" });
-      setToast({ message: "Teams copied to clipboard!", type: "success" });
+      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_result", language: locale });
+      setToast({ message: t.teamsCopied, type: "success" });
       setTimeout(() => setCopiedTeams(false), 2000);
     }
   };
 
   const downloadTeamsCsv = () => {
     if (teams.length === 0) return;
-    const rows = [assignCaptains ? "Team,Player,Role" : "Team,Player"];
+    const rows: string[] = [assignCaptains ? t.csvHeaderWithCap : t.csvHeaderNoCap];
     teams.forEach((team) => {
       team.members.forEach((m, idx) => {
         const teamEsc = team.name.replace(/"/g, '""');
         const memEsc = m.replace(/"/g, '""');
         rows.push(
           assignCaptains
-            ? `"${teamEsc}","${memEsc}","${idx === 0 ? "Captain" : "Member"}"`
+            ? `"${teamEsc}","${memEsc}","${idx === 0 ? t.captain : t.member}"`
             : `"${teamEsc}","${memEsc}"`
         );
       });
@@ -465,21 +583,21 @@ export default function TeamPickerWheel({
     link.download = csvFileName;
     link.click();
     URL.revokeObjectURL(url);
-    trackEvent("result_download", { tool_type: toolType, share_method: "csv" });
+    trackEvent("result_download", { tool_type: toolType, share_method: "csv", language: locale });
   };
 
   const shareResults = async () => {
     const shareUrl = getShareTeamsUrl();
     if (!shareUrl) {
-      setToast({ message: "Failed to generate share link", type: "error" });
+      setToast({ message: t.shareLinkFailed, type: "error" });
       return;
     }
     const success = await copyToClipboard(shareUrl);
     if (success) {
-      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_link" });
-      setToast({ message: "Exact teams share link copied!", type: "success" });
+      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_link", language: locale });
+      setToast({ message: t.shareLinkCopied, type: "success" });
     } else {
-      setToast({ message: "Failed to copy link", type: "error" });
+      setToast({ message: t.copyLinkFailed, type: "error" });
     }
   };
 
@@ -514,7 +632,7 @@ export default function TeamPickerWheel({
             >
               <div className="flex items-center justify-center gap-2">
                 <BsClipboardCheck className="text-lg" />
-                <span>Entries ({entries.length})</span>
+                <span>{t.entriesTab} ({entries.length})</span>
               </div>
               {activeTab === "entries" && <div className="absolute bottom-0 left-0 right-0 h-1 bg-linear-to-r from-blue-600 to-purple-600"></div>}
             </button>
@@ -526,7 +644,7 @@ export default function TeamPickerWheel({
             >
               <div className="flex items-center justify-center gap-2">
                 <IoTrophyOutline className="text-lg" />
-                <span>Teams ({teams.length})</span>
+                <span>{t.teamsTab} ({teams.length})</span>
               </div>
               {activeTab === "teams" && <div className="absolute bottom-0 left-0 right-0 h-1 bg-linear-to-r from-blue-600 to-purple-600"></div>}
             </button>
@@ -562,15 +680,15 @@ export default function TeamPickerWheel({
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={shuffleEntries} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all font-medium border border-blue-200">
                     <FiShuffle className="text-base" />
-                    <span className="sm:text-sm text-xs">Shuffle</span>
+                    <span className="sm:text-sm text-xs">{t.shuffle}</span>
                   </button>
                   <button type="button" onClick={sortEntries} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-purple-50 to-purple-100 text-purple-700 rounded-lg hover:from-purple-100 hover:to-purple-200 transition-all font-medium border border-purple-200">
                     <FiList className="text-base" />
-                    <span className="sm:text-sm text-xs">Sort A-Z</span>
+                    <span className="sm:text-sm text-xs">{t.sortAz}</span>
                   </button>
                   <button type="button" onClick={resetToDefault} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-gray-50 to-gray-100 text-gray-700 rounded-lg hover:from-gray-100 hover:to-gray-200 transition-all font-medium border border-gray-200">
                     <FiRotateCcw className="text-base" />
-                    <span className="sm:text-sm text-xs hidden sm:inline">Reset</span>
+                    <span className="sm:text-sm text-xs hidden sm:inline">{t.reset}</span>
                   </button>
                 </div>
 
@@ -578,7 +696,7 @@ export default function TeamPickerWheel({
                   <div className="flex items-center justify-between mb-2">
                     <label htmlFor="team-new-entry" className="block text-sm font-semibold text-gray-700 flex items-center gap-2">
                       <FiPlus className="text-base text-blue-600" />
-                      <span>Add New Entry</span>
+                      <span>{t.addNewEntry}</span>
                     </label>
                     <div className="flex items-center gap-1.5">
                       {showCsvImport && (
@@ -589,7 +707,7 @@ export default function TeamPickerWheel({
                             accept=".csv,.txt"
                             onChange={handleCsvUpload}
                             className="hidden"
-                            aria-label="Import player roster CSV"
+                            aria-label={t.importCsvAria}
                           />
                           <button
                             type="button"
@@ -597,13 +715,13 @@ export default function TeamPickerWheel({
                             className="text-xs font-semibold text-emerald-700 hover:text-emerald-900 hover:bg-emerald-100 px-2 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer"
                           >
                             <FiUpload className="text-xs" />
-                            Import CSV
+                            {t.importCsv}
                           </button>
                         </>
                       )}
                       <button type="button" onClick={() => setShowBulkModal(true)} className="text-xs font-semibold text-blue-700 hover:text-blue-900 hover:bg-blue-100 px-2 py-1 rounded transition-colors flex items-center gap-1 cursor-pointer">
                         <FiList className="text-xs" />
-                        Bulk Add
+                        {t.bulkAdd}
                       </button>
                     </div>
                   </div>
@@ -614,10 +732,10 @@ export default function TeamPickerWheel({
                       value={newEntry}
                       onChange={(e) => setNewEntry(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && addEntry()}
-                      placeholder="Type a player name..."
+                      placeholder={t.typeNamePlaceholder}
                       className="flex-1 w-full sm:px-4 px-3 py-2 text-sm border-2 border-gray-200 rounded-lg focus:border-blue-400 transition-all bg-white"
                     />
-                    <button type="button" onClick={addEntry} className="sm:px-6 px-3 py-2 sm:py-3 cursor-pointer bg-linear-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm font-semibold shadow-md hover:shadow-lg">Add</button>
+                    <button type="button" onClick={addEntry} className="sm:px-6 px-3 py-2 sm:py-3 cursor-pointer bg-linear-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm font-semibold shadow-md hover:shadow-lg">{t.addBtn}</button>
                   </div>
                 </div>
 
@@ -625,9 +743,9 @@ export default function TeamPickerWheel({
                   <div className="flex items-center justify-between mb-3">
                     <h2 className="text-sm font-semibold text-gray-700 flex items-center gap-2">
                       <FiList className="text-base text-blue-600" />
-                      <span>Your Entries</span>
+                      <span>{t.yourEntries}</span>
                     </h2>
-                    <span className="text-xs font-medium text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full">{entries.length} items</span>
+                    <span className="text-xs font-medium text-gray-700 bg-gray-100 px-2.5 py-1 rounded-full">{entries.length} {t.itemsLabel}</span>
                   </div>
                   <div className="max-h-72 overflow-y-auto space-y-2 pe-1 custom-scrollbar">
                     {entries.map((entry, index) => (
@@ -658,7 +776,7 @@ export default function TeamPickerWheel({
 
                 <div className="bg-gradient-to-r from-green-50 to-green-100 p-3 rounded-xl border-2 border-green-200 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <label htmlFor="num-teams-input" className="block text-sm font-semibold text-gray-800">Number of Teams</label>
+                    <label htmlFor="num-teams-input" className="block text-sm font-semibold text-gray-800">{t.numTeamsLabel}</label>
                     <div className="flex items-center gap-1">
                       {[2, 3, 4].map((n) => (
                         <button
@@ -707,7 +825,7 @@ export default function TeamPickerWheel({
                       onChange={(e) => setAssignCaptains(e.target.checked)}
                       className="w-4 h-4 rounded accent-green-600 cursor-pointer"
                     />
-                    <span>Assign Team Captains (1st pick per team)</span>
+                    <span>{t.assignCaptainsLabel}</span>
                   </label>
                 </div>
 
@@ -715,12 +833,12 @@ export default function TeamPickerWheel({
                   {isSpinning ? (
                     <>
                       <MdOutlineCasino className="text-2xl animate-spin" />
-                      <span>Generating...</span>
+                      <span>{t.generating}</span>
                     </>
                   ) : (
                     <>
                       <MdOutlineCasino className="lg:text-2xl text-lg" />
-                      <span>Generate Teams!</span>
+                      <span>{t.generateTeamsBtn}</span>
                     </>
                   )}
                 </button>
@@ -732,12 +850,12 @@ export default function TeamPickerWheel({
                     <div className="flex items-center justify-between mb-3">
                       <h2 className="text-lg font-bold text-gray-900 flex items-center gap-2">
                         <IoSparkles className="text-green-600" />
-                        Team Results
+                        {t.teamResultsTitle}
                       </h2>
                       <div className="flex items-center gap-1.5">
                         <button type="button" onClick={copyTeamsText} className="px-2.5 py-1.5 text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg flex items-center gap-1 cursor-pointer">
                           {copiedTeams ? <FiCheck className="text-green-600" /> : <FiCopy />}
-                          <span>{copiedTeams ? "Copied" : "Copy"}</span>
+                          <span>{copiedTeams ? t.copied : t.copy}</span>
                         </button>
                         <button type="button" onClick={downloadTeamsCsv} className="px-2.5 py-1.5 text-xs font-semibold bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg flex items-center gap-1 cursor-pointer">
                           <FiDownload />
@@ -757,7 +875,7 @@ export default function TeamPickerWheel({
                           <div className="flex items-center gap-2 mb-3">
                             <div className="w-5 h-5 rounded-full shadow-sm" style={{ backgroundColor: team.color }} />
                             <h3 className="font-bold text-gray-900 text-lg">{team.name}</h3>
-                            <span className="text-xs text-gray-700 bg-white px-2.5 py-1 rounded-full font-medium shadow-sm">{team.members.length} {team.members.length === 1 ? "player" : "players"}</span>
+                            <span className="text-xs text-gray-700 bg-white px-2.5 py-1 rounded-full font-medium shadow-sm">{team.members.length} {team.members.length === 1 ? t.playerOne : t.playerMany}</span>
                           </div>
                           <ul className="space-y-2">
                             {team.members.map((member, idx) => (
@@ -768,7 +886,7 @@ export default function TeamPickerWheel({
                                 </span>
                                 {assignCaptains && idx === 0 && (
                                   <span className="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide rounded-full bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0">
-                                    Captain
+                                    {t.captain}
                                   </span>
                                 )}
                               </li>
@@ -780,27 +898,30 @@ export default function TeamPickerWheel({
                     <div className="flex gap-2 mt-4 sm:flex-row flex-col">
                       <button type="button" onClick={generateTeams} disabled={isSpinning} className="flex-1 cursor-pointer px-4 py-2.5 bg-gradient-to-r from-green-600 to-blue-600 text-white font-semibold rounded-xl hover:from-green-700 hover:to-blue-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-sm">
                         <FiShuffle className="text-base" />
-                        Regenerate
+                        {t.regenerate}
                       </button>
                       <button type="button" onClick={shareResults} className="flex-1 cursor-pointer px-4 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-2 text-sm">
                         <FiShare2 className="text-base" />
-                        Share Link
+                        {t.shareLink}
                       </button>
                     </div>
                     {showRichShareBar && (
                       <ToolShareBar
                         toolType={toolType}
+                        locale={locale}
                         shareUrl={getShareTeamsUrl()}
-                        shareTitle="Generated Football Squads"
+                        shareTitle={t.cardTitle(numTeams)}
                         resultText={formatTeamsShareText()}
-                        cardBadge="Football Matchday Teams"
-                        cardTitle={`${numTeams} Balanced Squads`}
-                        cardLines={teams.map((t) => `${t.name}: ${t.members.join(", ")}`)}
+                        cardBadge={t.cardBadge}
+                        cardTitle={t.cardTitle(numTeams)}
+                        cardLines={teams.map((teamItem) => `${teamItem.name}: ${teamItem.members.join(", ")}`)}
                         cardFileName="football-teams-draw.png"
                         cardAccentColor="#16A34A"
                         showDownloadCard
                         onReplay={generateTeams}
-                        replayLabel="Reshuffle Squads"
+                        replayLabel={t.replayLabel}
+                        createOwnHref={locale === "es" ? "/ruleta-para-compartir" : "/wheel"}
+                        createOwnLabel={t.createOwnLabel}
                         onFeedback={(msg, type) => setToast({ message: msg, type: type || "success" })}
                       />
                     )}
@@ -808,8 +929,8 @@ export default function TeamPickerWheel({
                 ) : (
                   <div className="text-center py-12 bg-linear-to-br from-gray-50 to-blue-50 rounded-xl border-2 border-dashed border-gray-300">
                     <MdOutlineCasino className="text-6xl text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-700 font-medium mb-2">No teams generated yet</p>
-                    <p className="text-sm text-gray-600">Switch to Entries tab and generate teams</p>
+                    <p className="text-gray-700 font-medium mb-2">{t.noTeamsYet}</p>
+                    <p className="text-sm text-gray-600">{t.noTeamsHint}</p>
                   </div>
                 )}
               </div>
@@ -819,7 +940,7 @@ export default function TeamPickerWheel({
       </div>
 
       {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
-      <BulkAddModal isOpen={showBulkModal} onClose={() => setShowBulkModal(false)} onAdd={handleBulkAdd} />
+      <BulkAddModal isOpen={showBulkModal} onClose={() => setShowBulkModal(false)} onAdd={handleBulkAdd} locale={locale} />
     </div>
   );
 }

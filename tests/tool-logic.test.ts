@@ -17,7 +17,10 @@ import {
   generateSecretSantaAssignments,
 } from "../lib/seasonal-data";
 import { encodeToolState, decodeToolState } from "../lib/share-helpers";
-import { encodeWheelForShare, decodeWheelFromShare } from "../lib/wheel-utils";
+import { encodeWheelForShare, decodeWheelFromShare, generateShareUrl } from "../lib/wheel-utils";
+import { HOMEPAGE_HREFLANG, TOOL_HREFLANG } from "../lib/seo";
+import { WHEEL_UI_LOCALES, SupportedLocale } from "../lib/wheel-locales";
+import { LA_LIGA_2026_27_ENTRIES, ES_HUB_PRESETS, DE_PRESETS, ID_PRESETS, PT_PRESETS, FR_PRESETS } from "../lib/international-data";
 
 function runAllTests(): void {
   // 1. Premier League 2026/27 clubs
@@ -216,7 +219,84 @@ function runAllTests(): void {
   assert.equal(legacyDecoded.entries[0].label, "Alice");
   assert.equal(legacyDecoded.entries[0].color, "#3b82f6");
 
-  console.log("ALL UNIT TESTS PASSED: 7/7 suites green.");
+  // 8. International Hreflang Reciprocity Checks
+  assert.equal(HOMEPAGE_HREFLANG.en, "https://www.spinpickonline.com");
+  assert.equal(HOMEPAGE_HREFLANG.es, "https://www.spinpickonline.com/ruleta-aleatoria");
+  assert.equal(HOMEPAGE_HREFLANG.de, "https://www.spinpickonline.com/zufallsrad");
+  assert.equal(HOMEPAGE_HREFLANG.pt, "https://www.spinpickonline.com/roda-da-sorte");
+  assert.equal(HOMEPAGE_HREFLANG.fr, "https://www.spinpickonline.com/roue-aleatoire");
+  assert.equal(HOMEPAGE_HREFLANG.id, "https://www.spinpickonline.com/roda-putar");
+  assert.equal(HOMEPAGE_HREFLANG["x-default"], "https://www.spinpickonline.com");
+
+  const toolPairs = Object.values(TOOL_HREFLANG);
+  assert.equal(toolPairs.length, 7, "Must define all 7 EN <-> ES tool hreflang pairs");
+  for (const pair of toolPairs) {
+    assert.ok(pair.en.startsWith("https://www.spinpickonline.com/"));
+    assert.ok(pair.es.startsWith("https://www.spinpickonline.com/"));
+    assert.equal(pair["x-default"], pair.en);
+  }
+
+  // 9. Localization Dictionaries Completeness (6 Languages)
+  const langs: SupportedLocale[] = ["en", "es", "pt", "fr", "de", "id"];
+  for (const lang of langs) {
+    const dict = WHEEL_UI_LOCALES[lang];
+    assert.ok(dict.spinBtn.length > 0, `Missing spinBtn for ${lang}`);
+    assert.ok(dict.shareWheel.length > 0, `Missing shareWheel for ${lang}`);
+    assert.ok(dict.winnerHeading.length > 0, `Missing winnerHeading for ${lang}`);
+    assert.ok(dict.shareWhatsappBtn.length > 0, `Missing shareWhatsappBtn for ${lang}`);
+    assert.ok(dict.bulkModalTitle.length > 0, `Missing bulkModalTitle for ${lang}`);
+  }
+
+  // 10. Verified 2026/27 LaLiga & International Presets
+  assert.equal(LA_LIGA_2026_27_ENTRIES.length, 20, "Must have 20 verified 2026/27 LaLiga clubs");
+  const laLigaNames = new Set(LA_LIGA_2026_27_ENTRIES.map((c) => c.label));
+  for (const club of ["Real Madrid", "FC Barcelona", "Deportivo La Coruña", "Racing de Santander", "Málaga"]) {
+    assert.ok(laLigaNames.has(club), `Missing LaLiga 2026/27 club: ${club}`);
+  }
+  assert.ok(ES_HUB_PRESETS.length >= 8);
+  assert.ok(DE_PRESETS.length >= 7);
+  assert.ok(ID_PRESETS.length >= 8);
+  assert.ok(PT_PRESETS.length >= 7);
+  assert.ok(FR_PRESETS.length >= 7);
+
+  // 11. International Unicode/Emoji Share Roundtrip & Route Preservation
+  const intlEntries = [
+    { id: "i1", label: "José 🏆", color: "#3b82f6", weight: 2 },
+    { id: "i2", label: "María", color: "#ef4444", weight: 1 },
+    { id: "i3", label: "João", color: "#22c55e", weight: 1 },
+    { id: "i4", label: "François", color: "#f59e0b", weight: 1 },
+    { id: "i5", label: "Müller", color: "#8b5cf6", weight: 1 },
+    { id: "i6", label: "Łukasz", color: "#ec4899", weight: 1 },
+    { id: "i7", label: "Andrés", color: "#06b6d4", weight: 1 },
+  ];
+  const intlRoutes = [
+    "/ruleta-aleatoria",
+    "/zufallsrad",
+    "/roda-putar",
+    "/roda-da-sorte",
+    "/roue-aleatoire",
+    "/ruleta-de-nombres",
+    "/ruleta-para-sorteos",
+    "/ruleta-si-o-no",
+    "/generador-de-equipos",
+    "/ruleta-para-compartir",
+    "/ruleta-de-futbol",
+    "/ruleta-de-numeros",
+  ];
+  for (const route of intlRoutes) {
+    const shareUrl = generateShareUrl(intlEntries, "Ruleta 🎉 José & Müller", ["José 🏆"], route);
+    assert.ok(shareUrl && shareUrl.includes(`${route}?share=`), `Share URL must preserve ${route}`);
+    const encodedPart = shareUrl!.split("?share=")[1];
+    const restored = decodeWheelFromShare(encodedPart);
+    assert.ok(restored && restored.entries.length === intlEntries.length);
+    assert.equal(restored.entries[0].label, "José 🏆");
+    assert.equal(restored.entries[0].weight, 2);
+    assert.equal(restored.entries[4].label, "Müller");
+    assert.equal(restored.entries[5].label, "Łukasz");
+  }
+  assert.equal(decodeWheelFromShare("%%%malformed-base64%%%"), null, "Malformed share payload must return null");
+
+  console.log("ALL UNIT TESTS PASSED: 11/11 suites green.");
 }
 
 runAllTests();

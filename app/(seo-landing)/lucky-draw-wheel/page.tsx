@@ -4,13 +4,14 @@ import { CallToAction } from "@/components/CallToAction";
 import Link from "next/link";
 import { FiCheck, FiArrowRight } from "react-icons/fi";
 import { IoGiftOutline, IoTrophyOutline, IoSparklesOutline, IoShieldCheckmarkOutline } from "react-icons/io5";
-import { generateFAQSchema, generateWebApplicationSchema, generateMetadata, generateBreadcrumbSchema } from "@/lib/seo";
+import { generateFAQSchema, generateWebApplicationSchema, generateMetadata, generateBreadcrumbSchema, TOOL_HREFLANG } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 
 export const metadata: Metadata = generateMetadata({
     title: "Lucky Draw Online – Free Lucky Draw Wheel & Winner Picker",
     description: "Run a free lucky draw online in seconds. Spin the lucky draw wheel to pick fair random winners for events, giveaways, and contests. 100% free with no signup.",
     canonical: "/lucky-draw-wheel",
+    languages: TOOL_HREFLANG.luckyDraw,
 });
 
 
@@ -298,6 +299,7 @@ export default function LuckyDrawWheelPage() {
                             { href: "/random-picker-wheel", label: "Random Picker" },
                             { href: "/wheel-spinner", label: "Wheel Spinner" },
                             { href: "/name-picker", label: "Name Picker" },
+                            { href: "/ruleta-para-sorteos", label: "🇪🇸 Ruleta para Sorteos (ES)" },
                         ].map((link) => (
                             <Link
                                 key={link.href}

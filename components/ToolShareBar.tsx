@@ -37,7 +37,41 @@ interface ToolShareBarProps {
   createOwnLabel?: string;
   privacyNotice?: string;
   onFeedback?: (msg: string, type?: "success" | "error" | "info") => void;
+  locale?: "en" | "es";
 }
+
+const SHARE_BAR_TEXT = {
+  en: {
+    resultAndLinkCopied: "Result & link copied!",
+    shareLinkCopied: "Share link copied!",
+    resultCopied: "Result copied!",
+    challengeLinkCopied: "Challenge link copied!",
+    imageDownloaded: "Result image downloaded!",
+    downloadUnavailable: "Download unavailable in this browser.",
+    copied: "Copied",
+    challenge: "Challenge",
+    share: "Share",
+    copyText: "Copy Text",
+    linkCopied: "Link Copied",
+    copyLink: "Copy Link",
+    savePng: "Save PNG",
+  },
+  es: {
+    resultAndLinkCopied: "¡Resultado y enlace copiados!",
+    shareLinkCopied: "¡Enlace para compartir copiado!",
+    resultCopied: "¡Resultado copiado!",
+    challengeLinkCopied: "¡Enlace del reto copiado!",
+    imageDownloaded: "¡Imagen del resultado descargada!",
+    downloadUnavailable: "Descarga no disponible en este navegador.",
+    copied: "Copiado",
+    challenge: "Retar",
+    share: "Compartir",
+    copyText: "Copiar texto",
+    linkCopied: "Enlace copiado",
+    copyLink: "Copiar enlace",
+    savePng: "Guardar PNG",
+  },
+} as const;
 
 export default function ToolShareBar({
   toolType,
@@ -58,7 +92,9 @@ export default function ToolShareBar({
   createOwnLabel = "Custom Wheel",
   privacyNotice,
   onFeedback,
+  locale = "en",
 }: ToolShareBarProps) {
+  const t = SHARE_BAR_TEXT[locale];
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [runtimeOrigin, setRuntimeOrigin] = useState<string>(SITE_CONFIG.url);
 
@@ -98,26 +134,26 @@ export default function ToolShareBar({
     }
     const ok = await copyToClipboard(`${resultText}\n${liveShareUrl}`);
     if (ok) {
-      trackEvent("share_copy", { tool_type: toolType, share_method: "web_share_fallback" });
-      markCopied("native", "Result & link copied!");
+      trackEvent("share_copy", { tool_type: toolType, share_method: "web_share_fallback", language: locale });
+      markCopied("native", t.resultAndLinkCopied);
     }
   };
 
   const handleCopyLink = async () => {
-    trackEvent("share_click", { tool_type: toolType, share_method: "copy_link" });
+    trackEvent("share_click", { tool_type: toolType, share_method: "copy_link", language: locale });
     const ok = await copyToClipboard(liveShareUrl);
     if (ok) {
-      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_link" });
-      markCopied("link", "Share link copied!");
+      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_link", language: locale });
+      markCopied("link", t.shareLinkCopied);
     }
   };
 
   const handleCopyResult = async () => {
-    trackEvent("share_click", { tool_type: toolType, share_method: "copy_result" });
+    trackEvent("share_click", { tool_type: toolType, share_method: "copy_result", language: locale });
     const ok = await copyToClipboard(resultText);
     if (ok) {
-      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_result" });
-      markCopied("result", "Result copied!");
+      trackEvent("share_copy", { tool_type: toolType, share_method: "copy_result", language: locale });
+      markCopied("result", t.resultCopied);
     }
   };
 
@@ -139,8 +175,8 @@ export default function ToolShareBar({
     }
     const ok = await copyToClipboard(textToShare);
     if (ok) {
-      trackEvent("share_copy", { tool_type: toolType, share_method: "challenge_friend" });
-      markCopied("challenge", "Challenge link copied!");
+      trackEvent("share_copy", { tool_type: toolType, share_method: "challenge_friend", language: locale });
+      markCopied("challenge", t.challengeLinkCopied);
     }
   };
 
@@ -153,10 +189,10 @@ export default function ToolShareBar({
       accentColor: cardAccentColor,
     });
     if (ok) {
-      trackEvent("result_download", { tool_type: toolType, share_method: "png_card" });
-      onFeedback?.("Result image downloaded!", "success");
+      trackEvent("result_download", { tool_type: toolType, share_method: "png_card", language: locale });
+      onFeedback?.(t.imageDownloaded, "success");
     } else {
-      onFeedback?.("Download unavailable in this browser.", "error");
+      onFeedback?.(t.downloadUnavailable, "error");
     }
   };
 
@@ -179,7 +215,7 @@ export default function ToolShareBar({
             className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors cursor-pointer"
           >
             {copiedKey === "challenge" ? <FiCheck className="w-3.5 h-3.5" /> : <FiUsers className="w-3.5 h-3.5" />}
-            <span className="truncate">{copiedKey === "challenge" ? "Copied" : "Challenge"}</span>
+            <span className="truncate">{copiedKey === "challenge" ? t.copied : t.challenge}</span>
           </button>
         ) : (
           <button
@@ -188,7 +224,7 @@ export default function ToolShareBar({
             className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition-colors cursor-pointer"
           >
             {copiedKey === "native" ? <FiCheck className="w-3.5 h-3.5" /> : <FiShare2 className="w-3.5 h-3.5" />}
-            <span>{copiedKey === "native" ? "Copied" : "Share"}</span>
+            <span>{copiedKey === "native" ? t.copied : t.share}</span>
           </button>
         )}
 
@@ -198,7 +234,7 @@ export default function ToolShareBar({
           className="inline-flex items-center justify-center gap-1 px-2 sm:px-3 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition-colors cursor-pointer"
         >
           {copiedKey === "result" ? <FiCheck className="w-3.5 h-3.5 text-emerald-600" /> : <FiCopy className="w-3.5 h-3.5" />}
-          <span className="truncate">{copiedKey === "result" ? "Copied" : "Copy Text"}</span>
+          <span className="truncate">{copiedKey === "result" ? t.copied : t.copyText}</span>
         </button>
 
         <a
@@ -222,7 +258,7 @@ export default function ToolShareBar({
             className="inline-flex items-center gap-1 font-semibold text-gray-600 hover:text-blue-700 cursor-pointer"
           >
             {copiedKey === "link" ? <FiCheck className="w-3.5 h-3.5 text-emerald-600" /> : <FiLink className="w-3.5 h-3.5" />}
-            <span>{copiedKey === "link" ? "Link Copied" : "Copy Link"}</span>
+            <span>{copiedKey === "link" ? t.linkCopied : t.copyLink}</span>
           </button>
 
           {showDownloadCard && (
@@ -232,7 +268,7 @@ export default function ToolShareBar({
               className="inline-flex items-center gap-1 font-semibold text-gray-600 hover:text-blue-700 cursor-pointer"
             >
               <FiDownload className="w-3.5 h-3.5" />
-              <span>Save PNG</span>
+              <span>{t.savePng}</span>
             </button>
           )}
 

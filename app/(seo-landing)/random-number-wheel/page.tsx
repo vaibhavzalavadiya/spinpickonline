@@ -4,12 +4,13 @@ import { CallToAction } from "@/components/CallToAction";
 import Link from "next/link";
 import { FiCheck, FiArrowRight, FiHash } from "react-icons/fi";
 import { IoCalculatorOutline, IoShieldCheckmarkOutline, IoSparklesOutline, IoDiceOutline } from "react-icons/io5";
-import { generateFAQSchema, generateWebApplicationSchema, generateMetadata } from "@/lib/seo";
+import { generateFAQSchema, generateWebApplicationSchema, generateMetadata, TOOL_HREFLANG } from "@/lib/seo";
 
 export const metadata: Metadata = generateMetadata({
     title: "Random Number Wheel – Free Number Spinner | Generate Numbers Instantly",
     description: "Spin a free random number wheel and get instant results. Perfect for games, classrooms, lotteries, and number selection. Customize your range. No signup needed.",
     canonical: "/random-number-wheel",
+    languages: TOOL_HREFLANG.numberWheel,
 });
 
 
@@ -310,6 +311,7 @@ export default function RandomNumberWheelPage() {
                             { href: "/wheel-spinner", label: "Wheel Spinner" },
                             { href: "/picker-wheel", label: "Picker Wheel" },
                             { href: "/yes-no-wheel", label: "Yes/No Wheel" },
+                            { href: "/ruleta-de-numeros", label: "🇪🇸 Ruleta de Números (ES)" },
                         ].map((link) => (
                             <Link
                                 key={link.href}

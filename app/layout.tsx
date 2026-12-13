@@ -27,7 +27,6 @@ export const metadata: Metadata = {
     title: "Free Spin Wheel – Custom Random Picker & Wheel of Names",
     description: "Create a free custom spin wheel for names, teams, giveaways & decisions. Paste your list, spin instantly, and share. 100% free and fair.",
     canonical: "/",
-    languages: HOMEPAGE_HREFLANG,
   }),
   authors: [{ name: "SpinPickOnline Team", url: "https://www.spinpickonline.com" }],
 };

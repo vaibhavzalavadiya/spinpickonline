@@ -2,7 +2,10 @@
 
 import { useState, useEffect, useRef } from "react";
 import { FiX, FiCopy, FiCheck, FiShare2, FiLink, FiCode, FiMonitor } from "react-icons/fi";
+import { FaWhatsapp } from "react-icons/fa";
 import { trackEvent } from "@/lib/analytics";
+import { WHEEL_UI_LOCALES, SupportedLocale } from "@/lib/wheel-locales";
+import { buildWhatsAppShareUrl } from "@/lib/share-helpers";
 
 interface ShareModalProps {
   isOpen: boolean;
@@ -11,6 +14,7 @@ interface ShareModalProps {
   embedUrl?: string;
   obsUrl?: string;
   wheelName?: string;
+  locale?: SupportedLocale;
 }
 
 export default function ShareModal({
@@ -20,7 +24,9 @@ export default function ShareModal({
   embedUrl,
   obsUrl,
   wheelName,
+  locale = "en",
 }: ShareModalProps) {
+  const ui = WHEEL_UI_LOCALES[locale] || WHEEL_UI_LOCALES.en;
   const [activeTab, setActiveTab] = useState<"link" | "embed" | "obs">("link");
   const [embedDark, setEmbedDark] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -123,9 +129,9 @@ export default function ShareModal({
                 <FiShare2 className="text-xl" />
               </div>
               <div>
-                <h2 className="text-lg font-bold">Share &amp; Embed Wheel</h2>
+                <h2 className="text-lg font-bold">{ui.shareModalTitle}</h2>
                 <p className="text-xs sm:text-sm text-blue-100">
-                  {wheelName ? `"${wheelName}"` : "Share link, embed on Notion/Canvas, or OBS overlay"}
+                  {wheelName ? `"${wheelName}"` : ui.shareModalSubtitle}
                 </p>
               </div>
             </div>
@@ -133,7 +139,7 @@ export default function ShareModal({
               type="button"
               onClick={onClose}
               className="absolute top-3 end-3 min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-2 rounded-full bg-white/20 hover:bg-white/30 transition-colors cursor-pointer"
-              aria-label="Close"
+              aria-label={ui.closeLabel}
             >
               <FiX className="text-lg" />
             </button>
@@ -149,7 +155,7 @@ export default function ShareModal({
                   activeTab === "link" ? "bg-white text-blue-700 border-t border-x border-gray-200" : "text-gray-600 hover:text-gray-900"
                 }`}
               >
-                <FiLink className="text-xs shrink-0" /> Share Link
+                <FiLink className="text-xs shrink-0" /> {ui.shareTabLink}
               </button>
               {embedUrl && (
                 <button
@@ -159,7 +165,7 @@ export default function ShareModal({
                     activeTab === "embed" ? "bg-white text-blue-700 border-t border-x border-gray-200" : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
-                  <FiCode className="text-xs shrink-0" /> Embed
+                  <FiCode className="text-xs shrink-0" /> {ui.shareTabEmbed}
                 </button>
               )}
               {obsUrl && (
@@ -170,7 +176,7 @@ export default function ShareModal({
                     activeTab === "obs" ? "bg-white text-blue-700 border-t border-x border-gray-200" : "text-gray-600 hover:text-gray-900"
                   }`}
                 >
-                  <FiMonitor className="text-xs shrink-0" /> OBS Overlay
+                  <FiMonitor className="text-xs shrink-0" /> {ui.shareTabObs}
                 </button>
               )}
             </div>
@@ -186,7 +192,7 @@ export default function ShareModal({
                   onChange={(e) => { setEmbedDark(e.target.checked); setCopied(false); }}
                   className="rounded border-gray-300 text-blue-600"
                 />
-                Use dark background inside iframe
+                {ui.embedDarkLabel}
               </label>
             )}
 
@@ -199,10 +205,10 @@ export default function ShareModal({
                 {activeTab === "embed" && <FiCode className="text-sm" />}
                 {activeTab === "obs" && <FiMonitor className="text-sm" />}
                 {activeTab === "link"
-                  ? "Shareable Link"
+                  ? ui.shareLinkLabel
                   : activeTab === "embed"
-                    ? "HTML Iframe Embed Code"
-                    : "OBS Browser Source URL (Transparent)"}
+                    ? ui.embedCodeLabel
+                    : ui.obsUrlLabel}
               </label>
               <input
                 id="share-payload-input"
@@ -228,21 +234,34 @@ export default function ShareModal({
                 {copied ? (
                   <>
                     <FiCheck className="text-lg" />
-                    <span>Copied to Clipboard!</span>
+                    <span>{ui.copiedClipboardBtn}</span>
                   </>
                 ) : (
                   <>
                     <FiCopy className="text-lg" />
                     <span>
                       {activeTab === "link"
-                        ? "Copy Share Link"
+                        ? ui.copyShareLinkBtn
                         : activeTab === "embed"
-                          ? "Copy Embed Code"
-                          : "Copy OBS Overlay URL"}
+                          ? ui.copyEmbedBtn
+                          : ui.copyObsBtn}
                     </span>
                   </>
                 )}
               </button>
+
+              {activeTab === "link" && (
+                <a
+                  href={buildWhatsAppShareUrl(`${wheelName ? `${wheelName} — ` : ""}${shareUrl}`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => trackEvent("share_click", { share_method: "whatsapp", language: locale })}
+                  className="w-full flex items-center justify-center gap-2.5 py-2.5 px-5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition-all"
+                >
+                  <FaWhatsapp className="text-lg" />
+                  <span>{ui.shareWhatsappBtn}</span>
+                </a>
+              )}
 
               {activeTab === "link" && canNativeShare && (
                 <button
@@ -251,17 +270,15 @@ export default function ShareModal({
                   className="w-full flex items-center justify-center gap-2.5 py-3 px-5 rounded-xl font-semibold text-sm bg-white border-2 border-gray-200 text-gray-700 hover:bg-gray-50 hover:border-gray-300 transition-all cursor-pointer"
                 >
                   <FiShare2 className="text-lg" />
-                  <span>Share via...</span>
+                  <span>{ui.shareViaBtn}</span>
                 </button>
               )}
             </div>
 
             <p className="text-xs text-gray-600 text-center">
               {activeTab === "obs"
-                ? "Add as Browser Source (500x500) in OBS Studio or Streamlabs for giveaways."
-                : activeTab === "embed"
-                  ? "Paste into Notion, Canvas LMS, Google Sites, or any blog."
-                  : "Anyone with the link can load this wheel and spin it — no account needed."}
+                ? ui.shareModalFooterObs
+                : ui.shareModalFooterLink}
             </p>
           </div>
         </div>

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FiX, FiCopy, FiShare2, FiSave } from "react-icons/fi";
 import { IoSparkles, IoTrophyOutline } from "react-icons/io5";
 import { MdOutlineCasino } from "react-icons/md";
+import { WHEEL_UI_LOCALES, SupportedLocale } from "@/lib/wheel-locales";
 
 interface ResultModalProps {
   result: string;
@@ -12,6 +13,7 @@ interface ResultModalProps {
   onRemove?: () => void;
   onSaveWheel?: () => void;
   isOpen: boolean;
+  locale?: SupportedLocale;
 }
 
 export default function ResultModal({
@@ -21,7 +23,9 @@ export default function ResultModal({
   onRemove,
   onSaveWheel,
   isOpen,
+  locale = "en",
 }: ResultModalProps) {
+  const ui = WHEEL_UI_LOCALES[locale] || WHEEL_UI_LOCALES.en;
   const [copied, setCopied] = useState(false);
 
   const copyResult = async () => {
@@ -81,7 +85,7 @@ export default function ResultModal({
           <button
             onClick={onClose}
             className="absolute top-3 right-3 p-2 text-white hover:text-white bg-white/20 hover:bg-white/30 backdrop-blur-sm rounded-full transition-all z-20 cursor-pointer shadow-lg"
-            aria-label="Close"
+            aria-label={ui.closeLabel}
           >
             <FiX className="text-xl" />
           </button>
@@ -100,7 +104,7 @@ export default function ResultModal({
                 <IoTrophyOutline className="text-3xl text-white drop-shadow-lg" />
               </div>
               <h2 className="text-lg font-bold text-white drop-shadow-md">
-                🎉 We have a winner! 🎉
+                {ui.winnerHeading}
               </h2>
             </div>
           </div>
@@ -109,7 +113,7 @@ export default function ResultModal({
           <div className="md:p-6 p-4 text-center">
             <div className="mb-4">
               <p className="text-xs text-gray-500 font-medium uppercase tracking-wide mb-2">
-                The result is...
+                {ui.resultSubheading}
               </p>
               <div className="inline-block">
                 <div className="relative bg-linear-to-r from-pink-100 via-purple-100 to-pink-100 md:px-6 px-4 md:py-3 py-2 rounded-xl border-2 border-pink-200 shadow-lg transform hover:scale-105 transition-transform overflow-hidden">
@@ -144,14 +148,14 @@ export default function ResultModal({
                   className="w-full cursor-pointer px-3 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-sm active:scale-95"
                 >
                   <FiCopy className="text-base" />
-                  <span>{copied ? "Copied!" : "Copy"}</span>
+                  <span>{copied ? ui.copiedBtn : ui.copyBtn}</span>
                 </button>
                 <button
                   onClick={shareResult}
                   className="w-full cursor-pointer px-3 py-2.5 bg-green-50 hover:bg-green-100 text-green-700 border border-green-200 font-semibold rounded-xl transition-all flex items-center justify-center gap-2 text-sm active:scale-95"
                 >
                   <FiShare2 className="text-base" />
-                  <span>Share</span>
+                  <span>{ui.shareResultBtn}</span>
                 </button>
               </div>
 
@@ -160,7 +164,7 @@ export default function ResultModal({
                 className="w-full cursor-pointer md:text-sm text-xs md:px-5 px-4 py-2.5 bg-linear-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-xl hover:from-blue-700 hover:to-purple-700 transition-all shadow-lg hover:shadow-xl transform hover:scale-[1.02] active:scale-[0.98] flex items-center justify-center gap-2 text-sm"
               >
                 <MdOutlineCasino className="text-lg" />
-                <span>Spin Again</span>
+                <span>{ui.spinAgainBtn}</span>
               </button>
 
               {onRemove && (
@@ -169,7 +173,7 @@ export default function ResultModal({
                   className="w-full cursor-pointer md:text-sm text-xs md:px-5 px-4 py-2.5 bg-linear-to-r from-red-50 to-pink-50 text-red-600 font-semibold rounded-xl hover:from-red-100 hover:to-pink-100 transition-all border-2 border-red-200 hover:border-red-300 flex items-center justify-center gap-2 text-sm"
                 >
                   <FiX className="text-base" />
-                  <span>Remove &quot;{result}&quot; and continue</span>
+                  <span>{ui.removeAndContinue(result)}</span>
                 </button>
               )}
 
@@ -180,7 +184,7 @@ export default function ResultModal({
                   className="w-full cursor-pointer md:text-xs text-xs px-4 py-2 bg-blue-50/70 hover:bg-blue-100 text-blue-700 border border-blue-200 font-semibold rounded-xl transition-all flex items-center justify-center gap-1.5"
                 >
                   <FiSave className="text-sm" />
-                  <span>Save this list locally for next time</span>
+                  <span>{ui.saveListLocalBtn}</span>
                 </button>
               )}
             </div>

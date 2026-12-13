@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { generateMetadata, generateWebApplicationSchema, generateFAQSchema, generateBreadcrumbSchema, generateHowToSchema } from "@/lib/seo";
+import { generateMetadata, generateWebApplicationSchema, generateFAQSchema, generateBreadcrumbSchema, generateHowToSchema, TOOL_HREFLANG } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 import { FiZap, FiTarget, FiSmile, FiSmartphone, FiArrowRight, FiCheckCircle } from "react-icons/fi";
 import Link from "next/link";
@@ -10,6 +10,7 @@ export const metadata: Metadata = generateMetadata({
   title: "Yes or No Wheel – Free Decision Spinner | Instant Answer",
   description: "Can't decide? Spin the yes or no wheel for an instant answer. Free, fair, and fun decision maker. No signup. Works on mobile and desktop instantly.",
   canonical: "/yes-no-wheel",
+  languages: TOOL_HREFLANG.yesNo,
 });
 
 export default function YesNoWheelPage() {
@@ -398,6 +399,11 @@ export default function YesNoWheelPage() {
               <span className="text-2xl mb-2 block">⚡</span>
               <h3 className="font-bold text-gray-900 text-base mb-1 group-hover:text-blue-600 transition-colors">Overcome Choice Paralysis</h3>
               <p className="text-xs text-gray-600 line-clamp-3">How randomizers help short-circuit overthinking when you are stuck between options.</p>
+            </Link>
+          </div>
+          <div className="mt-6 text-center">
+            <Link href="/ruleta-si-o-no" hrefLang="es" className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800 hover:bg-emerald-100 transition-colors">
+              🇪🇸 Versión en español: Ruleta Sí o No
             </Link>
           </div>
         </div>

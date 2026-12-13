@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.url;
 
   // Use a fixed date that reflects the actual last deployment/content update.
-  const lastContentUpdate = new Date("2026-12-12T00:00:00Z");
+  const lastContentUpdate = new Date("2026-12-13T00:00:00Z");
 
   // Core tool pages (highest priority)
   const corePages = [
@@ -71,6 +71,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/giveaway-winner",
     // International language pages
     "/ruleta-aleatoria",
+    "/ruleta-de-nombres",
+    "/ruleta-para-sorteos",
+    "/ruleta-si-o-no",
+    "/generador-de-equipos",
+    "/ruleta-para-compartir",
+    "/ruleta-de-futbol",
+    "/ruleta-de-numeros",
     "/roda-da-sorte",
     "/roue-aleatoire",
     "/zufallsrad",

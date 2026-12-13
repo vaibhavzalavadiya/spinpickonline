@@ -1,13 +1,16 @@
 import { useState, useEffect } from "react";
 import { FiX, FiCheck } from "react-icons/fi";
+import { WHEEL_UI_LOCALES, SupportedLocale } from "@/lib/wheel-locales";
 
 interface BulkAddModalProps {
     isOpen: boolean;
     onClose: () => void;
     onAdd: (entries: string[]) => void;
+    locale?: SupportedLocale;
 }
 
-export default function BulkAddModal({ isOpen, onClose, onAdd }: BulkAddModalProps) {
+export default function BulkAddModal({ isOpen, onClose, onAdd, locale = "en" }: BulkAddModalProps) {
+    const ui = WHEEL_UI_LOCALES[locale] || WHEEL_UI_LOCALES.en;
     const [text, setText] = useState("");
 
     // Handle escape key and body scroll lock
@@ -58,11 +61,11 @@ export default function BulkAddModal({ isOpen, onClose, onAdd }: BulkAddModalPro
                 >
                     {/* Header */}
                     <div className="p-4 sm:px-5 bg-gray-50 border-b border-gray-100 flex items-center justify-between shrink-0">
-                        <h3 className="text-base sm:text-lg font-bold text-gray-800">Bulk Add Entries</h3>
+                        <h3 className="text-base sm:text-lg font-bold text-gray-800">{ui.bulkModalTitle}</h3>
                         <button
                             onClick={onClose}
                             className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer"
-                            aria-label="Close modal"
+                            aria-label={ui.closeLabel}
                         >
                             <FiX className="text-xl" />
                         </button>
@@ -71,7 +74,7 @@ export default function BulkAddModal({ isOpen, onClose, onAdd }: BulkAddModalPro
                     {/* Body - Scrollable content area */}
                     <div className="p-4 sm:p-5 overflow-y-auto custom-scrollbar">
                         <p className="text-sm text-gray-600 mb-3">
-                            Paste your list below. Separate items with <strong>newlines</strong> or <strong>commas</strong>.
+                            {ui.bulkModalHint}
                         </p>
                         <textarea
                             value={text}
@@ -81,7 +84,7 @@ export default function BulkAddModal({ isOpen, onClose, onAdd }: BulkAddModalPro
                             autoFocus
                         />
                         <div className="mt-2 text-right text-xs text-gray-500 font-medium">
-                            {text.split(/[\n,]+/).filter(s => s.trim().length > 0).length} entries detected
+                            {ui.bulkDetectedCount(text.split(/[\n,]+/).filter(s => s.trim().length > 0).length)}
                         </div>
                     </div>
 
@@ -91,7 +94,7 @@ export default function BulkAddModal({ isOpen, onClose, onAdd }: BulkAddModalPro
                             onClick={onClose}
                             className="px-4 py-2 text-gray-600 font-medium hover:bg-gray-200 rounded-lg transition-colors text-sm cursor-pointer"
                         >
-                            Cancel
+                            {ui.cancelBtn}
                         </button>
                         <button
                             onClick={handleAdd}
@@ -99,7 +102,7 @@ export default function BulkAddModal({ isOpen, onClose, onAdd }: BulkAddModalPro
                             className="px-6 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg flex items-center gap-2 cursor-pointer text-sm"
                         >
                             <FiCheck className="text-lg" />
-                            Add Entries
+                            {ui.bulkAddEntriesBtn}
                         </button>
                     </div>
                 </div>

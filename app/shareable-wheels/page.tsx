@@ -52,16 +52,17 @@ const SHAREABLE_PRESET_MODES: WheelPresetMode[] = [
         ],
     },
 ];
-import { generateMetadata as genMeta } from "@/lib/seo";
+import { generateMetadata as genMeta, TOOL_HREFLANG } from "@/lib/seo";
 import { SITE_CONFIG } from "@/lib/constants";
 import { generateFAQSchema, generateWebApplicationSchema, generateBreadcrumbSchema } from "@/lib/seo";
 import Link from "next/link";
-import { FiLink, FiShare2, FiSave, FiUsers, FiArrowRight } from "react-icons/fi";
+import { FiLink, FiShare2, FiSave, FiUsers } from "react-icons/fi";
 
 export const metadata: Metadata = genMeta({
     title: "Shareable Spin Wheel – Create, Save & Embed Custom Links",
     description: "Create a custom shareable spin wheel, save presets, and share permanent links or iframe embeds for classes, teams & giveaways. Free and no signup required.",
     canonical: "/shareable-wheels",
+    languages: TOOL_HREFLANG.shareableWheels,
 });
 
 export default function ShareableWheelsPage() {
@@ -370,6 +371,7 @@ export default function ShareableWheelsPage() {
                         <Link href="/christmas-gift-exchange-wheel" className="px-3.5 py-1.5 rounded-full bg-red-50 text-red-800 border border-red-200 hover:bg-red-100 font-semibold">Christmas Gift Exchange Wheel</Link>
                         <Link href="/christmas-party-challenge-wheel" className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Christmas Party Wheel</Link>
                         <Link href="/new-year-resolution-wheel" className="px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 font-semibold">2027 New Year Resolution Wheel</Link>
+                        <Link href="/ruleta-para-compartir" hrefLang="es" className="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 font-semibold">🇪🇸 Ruleta para Compartir (ES)</Link>
                     </div>
                 </div>
             </section>
