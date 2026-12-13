@@ -5,7 +5,7 @@ import { FEATURES, USE_CASES } from "@/lib/constants";
 import Link from "next/link";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import HomeWheel from "@/components/HomeWheel";
-import { generateDefaultColors } from "@/lib/wheel-utils";
+import { generateDefaultColors, WHEEL_COLOR_PALETTES } from "@/lib/wheel-utils";
 import { WheelEntry } from "@/lib/types";
 import { FiCheckCircle, FiZap, FiArrowRight } from "react-icons/fi";
 import { IoRocketOutline } from "react-icons/io5";
@@ -192,21 +192,40 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
       color: colors[index],
     }));
 
+    const isCustomization = feature.slug === "customization";
+    const presetModes = isCustomization
+      ? WHEEL_COLOR_PALETTES.map((pal) => ({
+          id: pal.id,
+          label: pal.label,
+          entries: feature.defaultEntries.map((lbl, idx) => ({
+            id: `pal-${pal.id}-${idx}`,
+            label: lbl,
+            color: pal.colors[idx % pal.colors.length],
+          })),
+        }))
+      : undefined;
+
     return (
       <div className="min-h-screen bg-white">
         {/* Hero + Wheel */}
         <section className="pt-4 pb-8 sm:pt-8 sm:pb-10 lg:pt-12 lg:pb-14 bg-gradient-to-b from-blue-50/40 to-white">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Breadcrumbs items={breadcrumbItems} />
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3 mt-3 sm:mt-4">
               {feature.h1}
             </h1>
-            <p className="text-gray-500 text-sm sm:text-base mb-4 sm:mb-8 max-w-2xl">
+            <p className="text-gray-600 text-sm sm:text-base mb-4 sm:mb-8 max-w-2xl">
               {feature.featureDescription}
             </p>
             <HomeWheel
               defaultEntries={formattedEntries}
               storageKey={`wheelState-${feature.slug}`}
+              shareTargetPath={`/${feature.slug}`}
+              toolType={feature.slug}
+              defaultOpenCustomize={isCustomization}
+              showWheelNameInput={isCustomization || feature.slug === "shareable-wheels"}
+              showClearAll={isCustomization}
+              presetModes={presetModes}
             />
           </div>
         </section>
@@ -304,17 +323,19 @@ export default async function DynamicPage({ params }: { params: Promise<{ slug: 
       <div className="min-h-screen bg-white">
         {/* Hero + Wheel */}
         <section className="pt-4 pb-8 sm:pt-8 sm:pb-10 lg:pt-12 lg:pb-14 bg-gradient-to-b from-purple-50/40 to-white">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <Breadcrumbs items={breadcrumbItems} />
             <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3 mt-3 sm:mt-4">
               {useCase.h1}
             </h1>
-            <p className="text-gray-500 text-sm sm:text-base mb-4 sm:mb-8 max-w-2xl">
+            <p className="text-gray-600 text-sm sm:text-base mb-4 sm:mb-8 max-w-2xl">
               {useCase.context}
             </p>
             <HomeWheel
               defaultEntries={formattedEntries}
               storageKey={`wheelState-${useCase.slug}`}
+              shareTargetPath={`/${useCase.slug}`}
+              toolType={useCase.slug}
             />
           </div>
         </section>

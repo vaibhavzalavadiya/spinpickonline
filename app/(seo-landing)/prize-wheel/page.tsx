@@ -59,7 +59,7 @@ export default function PrizeWheelPage() {
                             Create exciting spin-to-win experiences with our free prize wheel. Add your prizes, customize colors, and let visitors spin for rewards. Perfect for promotions, trade shows, and customer engagement.
                         </p>
                     </div>
-                    <HomeWheel defaultEntries={PRIZE_ENTRIES} storageKey="prizeWheelState" />
+                    <HomeWheel defaultEntries={PRIZE_ENTRIES} storageKey="prizeWheelState" shareTargetPath="/prize-wheel" toolType="prize_wheel" />
                 </div>
             </section>
 
@@ -76,7 +76,7 @@ export default function PrizeWheelPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 md:gap-6 gap-4">
-                        <div className="bg-gradient-to-br from-amber-50 to-yellow-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-amber-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-amber-50 to-yellow-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-amber-200">
                             <div className="bg-amber-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoSparklesOutline className="text-xl text-amber-600" />
                             </div>
@@ -84,7 +84,7 @@ export default function PrizeWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">People love spinning wheels! Create instant excitement and engagement at your booth or store.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200">
                             <div className="bg-green-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <FiGift className="text-xl text-green-600" />
                             </div>
@@ -92,7 +92,7 @@ export default function PrizeWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Add your own prizes: discounts, free items, upgrades, or grand prizes. Full control over rewards.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-blue-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-blue-200">
                             <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoStarOutline className="text-xl text-blue-600" />
                             </div>
@@ -100,7 +100,7 @@ export default function PrizeWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Configure your wheel so everyone wins something. Boost satisfaction and brand loyalty.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200">
                             <div className="bg-purple-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoTrophyOutline className="text-xl text-purple-600" />
                             </div>

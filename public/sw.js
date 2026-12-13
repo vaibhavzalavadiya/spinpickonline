@@ -1,4 +1,4 @@
-const CACHE_NAME = "spinpick-shell-v1";
+const CACHE_NAME = "spinpick-shell-v2";
 const SHELL_ASSETS = [
   "/manifest.json",
   "/images/icon-192.png",
@@ -31,19 +31,28 @@ self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
-  if (url.pathname.startsWith("/_next/") || SHELL_ASSETS.includes(url.pathname)) {
+
+  // Never intercept HTML navigations or API calls — always hit network for fresh deployment chunks
+  if (event.request.mode === "navigate") return;
+
+  // Stale-safe strategy for static assets: never serve/cache error responses
+  if (url.pathname.startsWith("/_next/static/") || SHELL_ASSETS.includes(url.pathname)) {
     event.respondWith(
-      caches.match(event.request).then(
-        (cached) =>
-          cached ||
-          fetch(event.request).then((res) => {
-            if (res.ok) {
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request)
+          .then((res) => {
+            if (res && res.ok && res.type === "basic") {
               const clone = res.clone();
-              caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+              caches
+                .open(CACHE_NAME)
+                .then((cache) => cache.put(event.request, clone))
+                .catch(() => undefined);
             }
             return res;
           })
-      )
+          .catch(() => new Response("", { status: 503, statusText: "Offline" }));
+      })
     );
   }
 });

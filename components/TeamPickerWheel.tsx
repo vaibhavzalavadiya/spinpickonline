@@ -7,7 +7,7 @@ import AdSenseDisplay from "@/components/AdSenseDisplay";
 import Toast from "@/components/Toast";
 import BulkAddModal from "@/components/BulkAddModal";
 import ToolShareBar from "@/components/ToolShareBar";
-import { trackEvent } from "@/lib/analytics";
+import { trackEvent, getEntryCountBucket } from "@/lib/analytics";
 import {
   FOOTBALL_MATCH_FORMATS,
   FootballMatchFormat,
@@ -21,6 +21,9 @@ import {
   decodeWheelFromShare,
   shuffleArraySecure,
   copyToClipboard,
+  safeLocalStorageGet,
+  safeLocalStorageSet,
+  safeLocalStorageRemove,
 } from "@/lib/wheel-utils";
 import {
   FiShuffle,
@@ -90,6 +93,8 @@ const TEAM_PICKER_TEXT = {
     shuffle: "Shuffle",
     sortAz: "Sort A-Z",
     reset: "Reset",
+    clearBtn: "Clear All",
+    clearedMsg: "All entries cleared!",
     addNewEntry: "Add New Entry",
     importCsv: "Import CSV",
     importCsvAria: "Import player roster CSV",
@@ -142,6 +147,8 @@ const TEAM_PICKER_TEXT = {
     shuffle: "Mezclar",
     sortAz: "Ordenar A-Z",
     reset: "Restablecer",
+    clearBtn: "Vaciar",
+    clearedMsg: "¡Lista vaciada!",
     addNewEntry: "Añadir participante",
     importCsv: "Importar CSV",
     importCsvAria: "Importar lista de participantes CSV",
@@ -228,6 +235,7 @@ export default function TeamPickerWheel({
   const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
   const [copiedTeams, setCopiedTeams] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
+  const newEntryInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     trackEvent("tool_open", { tool_type: toolType, language: locale });
@@ -295,9 +303,9 @@ export default function TeamPickerWheel({
     }
 
     if (storageKey) {
-      try {
-        const saved = localStorage.getItem(storageKey);
-        if (saved) {
+      const saved = safeLocalStorageGet(storageKey);
+      if (saved) {
+        try {
           const parsed = JSON.parse(saved) as {
             entries?: WheelEntry[];
             numTeams?: number;
@@ -316,34 +324,45 @@ export default function TeamPickerWheel({
           if (parsed.matchFormat) {
             setMatchFormat(parsed.matchFormat);
           }
+        } catch {
+          // ignore invalid localStorage data
         }
-      } catch {
-        // ignore invalid localStorage data
       }
     }
   }, [storageKey, toolType]);
 
   useEffect(() => {
-    if (!storageKey || typeof window === "undefined") return;
-    try {
-      localStorage.setItem(
+    if (!storageKey || typeof window === "undefined" || entries.length === 0) return;
+    const tId = setTimeout(() => {
+      safeLocalStorageSet(
         storageKey,
         JSON.stringify({ entries, numTeams, assignCaptains, matchFormat })
       );
-    } catch {
-      // ignore storage quota errors
-    }
+    }, 250);
+    return () => clearTimeout(tId);
   }, [storageKey, entries, numTeams, assignCaptains, matchFormat]);
 
   const addEntry = () => {
     const trimmed = newEntry.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setToast({ message: t.needOneName, type: "info" });
+      newEntryInputRef.current?.focus();
+      return;
+    }
     const colors = generateDefaultColors(entries.length + 1);
     setEntries([
       ...entries,
       { id: generateEntryId(), label: trimmed, color: colors[entries.length % colors.length] },
     ]);
     setNewEntry("");
+  };
+
+  const clearAllEntries = () => {
+    setEntries([]);
+    setTeams([]);
+    setRosterWarning(null);
+    if (storageKey) safeLocalStorageRemove(storageKey);
+    setToast({ message: t.clearedMsg, type: "info" });
   };
 
   const handleBulkAdd = (newLabels: string[]) => {
@@ -508,15 +527,15 @@ export default function TeamPickerWheel({
       setActiveTab("teams");
       trackEvent("wheel_spin", {
         tool_type: toolType,
-        entry_count: entries.length,
+        entry_count_bucket: getEntryCountBucket(entries.length),
         category: showFootballFormats ? matchFormat : "general",
-        language: locale,
+        locale,
       });
       trackEvent("team_generate", {
         tool_type: toolType,
-        entry_count: entries.length,
+        entry_count_bucket: getEntryCountBucket(entries.length),
         category: showFootballFormats ? matchFormat : "general",
-        language: locale,
+        locale,
       });
       setToast({ message: t.teamsGenerated(numTeams), type: "success" });
     }, 2400);
@@ -603,7 +622,7 @@ export default function TeamPickerWheel({
 
   return (
     <div className="w-full mx-auto">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.6fr_1fr] gap-5 md:gap-10 lg:gap-16 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-5 sm:gap-6 lg:gap-12 items-start">
         <div className="flex flex-col items-center justify-start">
           <div className="relative w-full max-w-3xl">
             <Wheel
@@ -622,7 +641,7 @@ export default function TeamPickerWheel({
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-100 overflow-hidden sticky top-4">
+        <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-100 overflow-hidden lg:sticky lg:top-24">
           <div className="flex border-b-2 border-gray-100 bg-linear-to-r from-blue-50 to-purple-50">
             <button
               type="button"
@@ -678,18 +697,24 @@ export default function TeamPickerWheel({
                 )}
 
                 <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={shuffleEntries} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all font-medium border border-blue-200">
+                  <button type="button" onClick={shuffleEntries} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-linear-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all font-medium border border-blue-200">
                     <FiShuffle className="text-base" />
-                    <span className="sm:text-sm text-xs">{t.shuffle}</span>
+                    <span>{t.shuffle}</span>
                   </button>
-                  <button type="button" onClick={sortEntries} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-purple-50 to-purple-100 text-purple-700 rounded-lg hover:from-purple-100 hover:to-purple-200 transition-all font-medium border border-purple-200">
+                  <button type="button" onClick={sortEntries} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-linear-to-r from-purple-50 to-purple-100 text-purple-700 rounded-lg hover:from-purple-100 hover:to-purple-200 transition-all font-medium border border-purple-200">
                     <FiList className="text-base" />
-                    <span className="sm:text-sm text-xs">{t.sortAz}</span>
+                    <span>{t.sortAz}</span>
                   </button>
-                  <button type="button" onClick={resetToDefault} className="flex cursor-pointer items-center gap-2 sm:px-4 px-3 py-2.5 text-sm bg-linear-to-r from-gray-50 to-gray-100 text-gray-700 rounded-lg hover:from-gray-100 hover:to-gray-200 transition-all font-medium border border-gray-200">
+                  <button type="button" onClick={resetToDefault} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-linear-to-r from-gray-50 to-gray-100 text-gray-700 rounded-lg hover:from-gray-100 hover:to-gray-200 transition-all font-medium border border-gray-200">
                     <FiRotateCcw className="text-base" />
-                    <span className="sm:text-sm text-xs hidden sm:inline">{t.reset}</span>
+                    <span>{t.reset}</span>
                   </button>
+                  {entries.length > 0 && (
+                    <button type="button" onClick={clearAllEntries} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-all font-medium border border-red-200">
+                      <FiTrash2 className="text-sm" />
+                      <span>{t.clearBtn}</span>
+                    </button>
+                  )}
                 </div>
 
                 <div className="bg-linear-to-r from-blue-50 to-purple-50 sm:p-4 p-3 rounded-xl border-2 border-blue-100">
@@ -727,6 +752,7 @@ export default function TeamPickerWheel({
                   </div>
                   <div className="flex gap-2">
                     <input
+                      ref={newEntryInputRef}
                       id="team-new-entry"
                       type="text"
                       value={newEntry}
@@ -735,7 +761,7 @@ export default function TeamPickerWheel({
                       placeholder={t.typeNamePlaceholder}
                       className="flex-1 w-full sm:px-4 px-3 py-2 text-sm border-2 border-gray-200 rounded-lg focus:border-blue-400 transition-all bg-white"
                     />
-                    <button type="button" onClick={addEntry} className="sm:px-6 px-3 py-2 sm:py-3 cursor-pointer bg-linear-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm font-semibold shadow-md hover:shadow-lg">{t.addBtn}</button>
+                    <button type="button" onClick={addEntry} className="min-h-[44px] sm:px-6 px-4 py-2 cursor-pointer bg-linear-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm font-semibold shadow-md hover:shadow-lg">{t.addBtn}</button>
                   </div>
                 </div>
 
@@ -754,8 +780,8 @@ export default function TeamPickerWheel({
                           <div className="flex items-center gap-2 flex-1">
                             <input type="color" value={entry.color} onChange={(e) => updateEntryColor(index, e.target.value)} className="w-7 h-7 rounded-sm border border-gray-300 cursor-pointer px-0.5 flex-shrink-0" aria-label={`Color for ${entry.label}`} />
                             <input type="text" value={editValue} onChange={(e) => setEditValue(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") saveEdit(); if (e.key === "Escape") cancelEdit(); }} className="flex-1 px-3 py-2 text-sm border-2 border-blue-300 rounded-lg w-full" aria-label={`Edit ${entry.label}`} autoFocus />
-                            <button type="button" onClick={saveEdit} className="min-w-[36px] min-h-[36px] p-2 cursor-pointer bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors" aria-label="Save"><FiCheckCircle className="text-base" /></button>
-                            <button type="button" onClick={cancelEdit} className="min-w-[36px] min-h-[36px] p-2 cursor-pointer bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors" aria-label="Cancel"><FiX className="text-base" /></button>
+                            <button type="button" onClick={saveEdit} className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center flex-shrink-0 p-2 cursor-pointer bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors" aria-label="Save"><FiCheckCircle className="text-base" /></button>
+                            <button type="button" onClick={cancelEdit} className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center flex-shrink-0 p-2 cursor-pointer bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors" aria-label="Cancel"><FiX className="text-base" /></button>
                           </div>
                         ) : (
                           <>
@@ -763,9 +789,9 @@ export default function TeamPickerWheel({
                               <input type="color" value={entry.color} onChange={(e) => updateEntryColor(index, e.target.value)} className="w-6 h-6 rounded-sm border border-gray-300 cursor-pointer px-0.5 flex-shrink-0" aria-label={`Color for ${entry.label}`} />
                               <span className="text-sm text-gray-900 font-medium truncate">{entry.label}</span>
                             </div>
-                            <div className="flex gap-1">
-                              <button type="button" onClick={() => startEdit(index)} className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-2 rounded-lg cursor-pointer text-blue-600 hover:text-blue-700 hover:bg-blue-50" aria-label={`Edit ${entry.label}`}><FiEdit2 className="text-sm" /></button>
-                              <button type="button" onClick={() => removeEntry(entry.id)} className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-2 rounded-lg cursor-pointer text-red-600 hover:text-red-700 hover:bg-red-50" aria-label={`Remove ${entry.label}`}><FiTrash2 className="text-sm" /></button>
+                            <div className="flex gap-0.5 sm:gap-1 flex-shrink-0">
+                              <button type="button" onClick={() => startEdit(index)} className="min-w-[32px] sm:min-w-[40px] min-h-[32px] sm:min-h-[40px] inline-flex items-center justify-center p-1 sm:p-2 rounded-lg cursor-pointer text-blue-600 hover:text-blue-700 hover:bg-blue-50" aria-label={`Edit ${entry.label}`}><FiEdit2 className="text-sm" /></button>
+                              <button type="button" onClick={() => removeEntry(entry.id)} className="min-w-[32px] sm:min-w-[40px] min-h-[32px] sm:min-h-[40px] inline-flex items-center justify-center p-1 sm:p-2 rounded-lg cursor-pointer text-red-600 hover:text-red-700 hover:bg-red-50" aria-label={`Remove ${entry.label}`}><FiTrash2 className="text-sm" /></button>
                             </div>
                           </>
                         )}
@@ -829,7 +855,7 @@ export default function TeamPickerWheel({
                   </label>
                 </div>
 
-                <button type="button" onClick={generateTeams} disabled={entries.length < numTeams || isSpinning} className="w-full cursor-pointer lg:text-lg text-sm lg:px-6 lg:py-3 px-4 py-2.5 bg-linear-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3">
+                <button type="button" onClick={generateTeams} disabled={entries.length < numTeams || isSpinning} className="w-full min-h-[46px] cursor-pointer lg:text-lg text-sm lg:px-6 lg:py-3 px-4 py-2.5 bg-linear-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3">
                   {isSpinning ? (
                     <>
                       <MdOutlineCasino className="text-2xl animate-spin" />
@@ -842,6 +868,11 @@ export default function TeamPickerWheel({
                     </>
                   )}
                 </button>
+                {entries.length < numTeams && (
+                  <p role="alert" className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center">
+                    {t.needMinPlayers(numTeams)} ({entries.length}/{numTeams})
+                  </p>
+                )}
               </div>
             ) : (
               <div className="space-y-4">

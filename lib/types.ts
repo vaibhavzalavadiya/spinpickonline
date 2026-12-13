@@ -25,6 +25,24 @@ export interface SavedWheel {
   updatedAt: string;
 }
 
+export type SpinSpeedPreset = "fast" | "normal" | "dramatic";
+
+export interface WheelCustomizationPrefs {
+  spinSpeed: SpinSpeedPreset;
+  confettiEnabled: boolean;
+  autoRemoveWinner: boolean;
+  paletteId?: string;
+}
+
+export interface RecentWheelEntry {
+  storageKey: string;
+  name: string;
+  path: string;
+  entryCount: number;
+  previewColors: string[];
+  updatedAt: string;
+}
+
 export interface SharedWheel {
   id: string;
   entries: WheelEntry[];

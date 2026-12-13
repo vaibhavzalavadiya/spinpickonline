@@ -351,7 +351,7 @@ export default function SpanishGiveawayWheel() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border-2 border-amber-100 p-4 space-y-4 lg:sticky top-4">
+        <div className="bg-white rounded-2xl shadow-lg border-2 border-amber-100 p-4 space-y-4 lg:sticky lg:top-24">
           {duplicates.length > 0 && (
             <div className="rounded-xl border border-amber-300 bg-amber-50 p-2.5 flex items-center justify-between gap-2 text-xs text-amber-900">
               <span className="flex items-center gap-1.5">

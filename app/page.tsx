@@ -83,8 +83,8 @@ export default function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8 lg:gap-10 relative">
             <div className="hidden md:block absolute top-12 left-1/6 right-1/6 h-0.5 bg-linear-to-r from-transparent via-blue-300 to-transparent"></div>
 
-            <div className="relative text-center group">
-              <div className="mx-auto flex h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600 shadow-xl group-hover:shadow-2xl group-hover:scale-110 transition-all duration-300">
+            <div className="relative text-center">
+              <div className="mx-auto flex h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full bg-linear-to-br from-blue-500 to-blue-600 shadow-lg">
                 <span className="text-xl sm:text-3xl md:text-4xl font-bold text-white">1</span>
               </div>
               <div className="mt-3 sm:mt-6">
@@ -93,8 +93,8 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="relative text-center group">
-              <div className="mx-auto flex h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full bg-linear-to-br from-purple-500 to-purple-600 shadow-xl group-hover:shadow-2xl group-hover:scale-110 transition-all duration-300">
+            <div className="relative text-center">
+              <div className="mx-auto flex h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full bg-linear-to-br from-purple-500 to-purple-600 shadow-lg">
                 <span className="text-xl sm:text-3xl md:text-4xl font-bold text-white">2</span>
               </div>
               <div className="mt-3 sm:mt-6">
@@ -103,8 +103,8 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="relative text-center group">
-              <div className="mx-auto flex h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full bg-linear-to-br from-pink-500 to-pink-600 shadow-xl group-hover:shadow-2xl group-hover:scale-110 transition-all duration-300">
+            <div className="relative text-center">
+              <div className="mx-auto flex h-12 w-12 sm:h-20 sm:w-20 md:h-24 md:w-24 items-center justify-center rounded-full bg-linear-to-br from-pink-500 to-pink-600 shadow-lg">
                 <span className="text-xl sm:text-3xl md:text-4xl font-bold text-white">3</span>
               </div>
               <div className="mt-3 sm:mt-6">
@@ -201,32 +201,32 @@ export default function Home() {
             </p>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 xl:gap-8">
-            <div className="group text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-blue-50 via-blue-50 to-blue-100/50 hover:shadow-xl active:scale-95 sm:hover:scale-105 transition-all duration-300 border border-blue-100">
-              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-blue-500 to-blue-600 text-white mb-4 shadow-lg group-hover:shadow-xl group-hover:rotate-6 transition-all">
+            <div className="text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-blue-50 via-blue-50 to-blue-100/50 border border-blue-100">
+              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-blue-500 to-blue-600 text-white mb-4 shadow-md">
                 <FiUsers className="w-6 h-6 md:w-9 md:h-9" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-2.5">100% Free Spinner</h3>
               <p className="text-sm text-gray-600 leading-relaxed line-clamp-5">No signup, no credit card, unlimited spins forever! Free random picker wheel and spinner wheel for everyone.</p>
             </div>
 
-            <div className="group text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-purple-50 via-purple-50 to-purple-100/50 hover:shadow-xl active:scale-95 sm:hover:scale-105 transition-all duration-300 border border-purple-100">
-              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-purple-500 to-purple-600 text-white mb-4 shadow-lg group-hover:shadow-xl group-hover:rotate-6 transition-all">
+            <div className="text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-purple-50 via-purple-50 to-purple-100/50 border border-purple-100">
+              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-purple-500 to-purple-600 text-white mb-4 shadow-md">
                 <FiShield className="w-6 h-6 md:w-9 md:h-9" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-2.5">Truly Fair RNG</h3>
               <p className="text-sm text-gray-600 leading-relaxed line-clamp-5">Cryptographically secure random number generator (RNG). Our randomizer ensures 100% unbiased, transparent results for every spin.</p>
             </div>
 
-            <div className="group text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-green-50 via-green-50 to-green-100/50 hover:shadow-xl active:scale-95 sm:hover:scale-105 transition-all duration-300 border border-green-100">
-              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-green-500 to-green-600 text-white mb-4 shadow-lg group-hover:shadow-xl group-hover:rotate-6 transition-all">
+            <div className="text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-green-50 via-green-50 to-green-100/50 border border-green-100">
+              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-green-500 to-green-600 text-white mb-4 shadow-md">
                 <FiSmartphone className="w-6 h-6 md:w-9 md:h-9" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-2.5">Mobile Spinner Wheel</h3>
               <p className="text-sm text-gray-600 leading-relaxed line-clamp-5">Touch-optimized wheel spinner and picker wheel for phones, tablets, and desktop. No app download needed!</p>
             </div>
 
-            <div className="group text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-pink-50 via-pink-50 to-pink-100/50 hover:shadow-xl active:scale-95 sm:hover:scale-105 transition-all duration-300 border border-pink-100">
-              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-pink-500 to-pink-600 text-white mb-4 shadow-lg group-hover:shadow-xl group-hover:rotate-6 transition-all">
+            <div className="text-center p-4 md:p-5 md:rounded-2xl rounded-xl bg-linear-to-br from-pink-50 via-pink-50 to-pink-100/50 border border-pink-100">
+              <div className="inline-flex items-center justify-center w-14 h-14 md:w-18 md:h-18 rounded-2xl bg-linear-to-br from-pink-500 to-pink-600 text-white mb-4 shadow-md">
                 <FiShare2 className="w-6 h-6 md:w-9 md:h-9" />
               </div>
               <h3 className="text-base sm:text-lg font-bold text-gray-900 mb-2.5">Shareable Wheels</h3>

@@ -120,7 +120,7 @@ export default function EmbedWheelPage() {
           type="button"
           onClick={handleSpin}
           disabled={entries.length === 0 || isSpinning}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-bold shadow-md hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+          className="min-h-[44px] px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-bold shadow-md hover:from-blue-700 hover:to-purple-700 disabled:opacity-50 flex items-center gap-2 cursor-pointer"
         >
           <FiDisc className={isSpinning ? "animate-spin" : ""} />
           <span>{isSpinning ? "Spinning..." : "Spin"}</span>
@@ -129,7 +129,7 @@ export default function EmbedWheelPage() {
         <button
           type="button"
           onClick={toggleMute}
-          className={`min-w-[38px] min-h-[38px] inline-flex items-center justify-center rounded-xl border cursor-pointer transition-colors ${
+          className={`min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border cursor-pointer transition-colors ${
             darkMode
               ? "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
               : "bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200"
@@ -143,7 +143,7 @@ export default function EmbedWheelPage() {
           <button
             type="button"
             onClick={() => setResult(null)}
-            className={`min-w-[38px] min-h-[38px] px-3 rounded-xl border text-xs font-semibold flex items-center gap-1 cursor-pointer ${
+            className={`min-h-[44px] px-3.5 rounded-xl border text-xs font-semibold flex items-center gap-1 cursor-pointer ${
               darkMode
                 ? "bg-slate-800 border-slate-700 text-slate-200 hover:bg-slate-700"
                 : "bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200"

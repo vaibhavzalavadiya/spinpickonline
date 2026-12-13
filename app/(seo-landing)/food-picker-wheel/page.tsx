@@ -62,7 +62,7 @@ export default function FoodPickerWheelPage() {
                             Stop arguing over where to eat. Enter your restaurant options and spin the food picker wheel to instantly decide your next meal!
                         </p>
                     </div>
-                    <HomeWheel defaultEntries={FOOD_ENTRIES} storageKey="foodPickerWheelState" />
+                    <HomeWheel defaultEntries={FOOD_ENTRIES} storageKey="foodPickerWheelState" shareTargetPath="/food-picker-wheel" toolType="food_picker_wheel" />
                 </div>
             </section>
 
@@ -79,7 +79,7 @@ export default function FoodPickerWheelPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 md:gap-6 gap-4">
-                        <div className="bg-gradient-to-br from-orange-50 to-amber-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-orange-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-orange-50 to-amber-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-orange-200">
                             <div className="bg-orange-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoFlashOutline className="text-xl text-orange-600" />
                             </div>
@@ -87,7 +87,7 @@ export default function FoodPickerWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Stop debating and get an answer in seconds. Spin once, eat happy.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200">
                             <div className="bg-green-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoShuffleOutline className="text-xl text-green-600" />
                             </div>
@@ -95,7 +95,7 @@ export default function FoodPickerWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Cryptographically fair selection. Every restaurant gets an equal chance.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200">
                             <div className="bg-purple-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoSparklesOutline className="text-xl text-purple-600" />
                             </div>
@@ -103,7 +103,7 @@ export default function FoodPickerWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Share your screen and spin together. The whole group accepts the result!</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-blue-50 to-sky-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-blue-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-blue-50 to-sky-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-blue-200">
                             <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <FiList className="text-xl text-blue-600" />
                             </div>

@@ -226,7 +226,7 @@ export default function SpanishFootballWheel() {
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-lg border-2 border-emerald-100 p-4 space-y-3.5 lg:sticky top-4">
+        <div className="bg-white rounded-2xl shadow-lg border-2 border-emerald-100 p-4 space-y-3.5 lg:sticky lg:top-24">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-extrabold text-gray-900">
               {currentPreset.label} ({entries.length})

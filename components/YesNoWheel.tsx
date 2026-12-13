@@ -4,6 +4,8 @@ import { useState, useMemo, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Wheel from "@/components/Wheel";
 import AdSenseDisplay from "@/components/AdSenseDisplay";
+import ResultModal from "@/components/ResultModal";
+import Confetti from "@/components/Confetti";
 import dynamic from "next/dynamic";
 import Toast from "@/components/Toast";
 import { useSoundEffects } from "@/lib/useSoundEffects";
@@ -14,9 +16,13 @@ import { FiSettings, FiRotateCcw, FiShare2, FiVolume2, FiVolumeX } from "react-i
 import { MdOutlineCasino } from "react-icons/md";
 import { IoTrophyOutline } from "react-icons/io5";
 
-const ResultModal = dynamic(() => import("@/components/ResultModal"), { ssr: false });
-const Confetti = dynamic(() => import("@/components/Confetti"), { ssr: false });
-const ShareModal = dynamic(() => import("@/components/ShareModal"), { ssr: false });
+const ShareModal = dynamic(
+  () =>
+    import("@/components/ShareModal").catch(
+      () => new Promise<typeof import("@/components/ShareModal")>((res) => setTimeout(res, 300)).then(() => import("@/components/ShareModal"))
+    ),
+  { ssr: false }
+);
 
 type Mode = "yes-no" | "yes-no-maybe";
 type SeriesTarget = 1 | 2 | 3; // 1 = Free Spin, 2 = Best of 3, 3 = Best of 5
@@ -181,14 +187,14 @@ export default function YesNoWheel() {
                 <button
                   type="button"
                   onClick={resetCounts}
-                  className="min-h-[36px] px-2.5 py-1 text-gray-600 cursor-pointer hover:text-blue-700 text-xs font-semibold flex items-center gap-1 transition-colors rounded-lg hover:bg-blue-50"
+                  className="min-h-[44px] px-3 py-1.5 text-gray-600 cursor-pointer hover:text-blue-700 text-xs font-semibold inline-flex items-center gap-1 transition-colors rounded-lg hover:bg-blue-50"
                 >
                   <FiRotateCcw /> Reset
                 </button>
                 <button
                   type="button"
                   onClick={toggleMute}
-                  className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center cursor-pointer text-gray-600 hover:text-blue-700 transition-colors rounded-lg hover:bg-blue-50"
+                  className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center cursor-pointer text-gray-600 hover:text-blue-700 transition-colors rounded-lg hover:bg-blue-50"
                   aria-label={isMuted ? "Unmute sounds" : "Mute sounds"}
                   title={isMuted ? "Turn on sounds" : "Mute sounds"}
                 >
@@ -312,7 +318,7 @@ export default function YesNoWheel() {
                   <button
                     type="button"
                     onClick={() => { setMode("yes-no-maybe"); playClick(); }}
-                    className={`py-3 cursor-pointer px-2 rounded-xl sm:text-sm text-[13px] font-bold transition-all border-2 relative overflow-hidden ${
+                    className={`min-h-[44px] py-3 cursor-pointer px-2 rounded-xl sm:text-sm text-[13px] font-bold transition-all border-2 relative overflow-hidden ${
                       mode === "yes-no-maybe"
                         ? "bg-gray-900 text-white border-gray-900 shadow-lg"
                         : "bg-white text-gray-700 border-gray-200 hover:border-gray-300 hover:bg-gray-50"
@@ -335,7 +341,7 @@ export default function YesNoWheel() {
                       key={num}
                       type="button"
                       onClick={() => { setSets(num); playClick(); }}
-                      className={`flex-1 cursor-pointer sm:py-2.5 py-2 sm:text-sm text-[13px] rounded-lg font-bold transition-all border-2 ${
+                      className={`flex-1 min-h-[44px] cursor-pointer py-2 sm:text-sm text-[13px] rounded-lg font-bold transition-all border-2 ${
                         sets === num
                           ? "bg-blue-600 text-white border-blue-600 shadow-md"
                           : "bg-white text-gray-700 border-gray-200 hover:border-blue-300 hover:text-blue-700"
@@ -352,7 +358,7 @@ export default function YesNoWheel() {
                 type="button"
                 onClick={handleSpin}
                 disabled={isSpinning}
-                className="w-full cursor-pointer md:py-4 py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black lg:text-base text-sm md:text-lg rounded-xl shadow-lg hover:shadow-xl transform hover:scale-[1.01] active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group"
+                className="w-full min-h-[48px] cursor-pointer md:py-4 py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black lg:text-base text-sm md:text-lg rounded-xl shadow-lg hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group"
               >
                 {isSpinning ? (
                   <>
@@ -371,7 +377,7 @@ export default function YesNoWheel() {
               <button
                 type="button"
                 onClick={shareWheel}
-                className="w-full cursor-pointer px-4 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-2 text-sm"
+                className="w-full min-h-[44px] cursor-pointer px-4 py-2.5 bg-white border-2 border-gray-200 text-gray-700 font-semibold rounded-xl hover:bg-gray-50 hover:border-gray-300 transition-all flex items-center justify-center gap-2 text-sm"
               >
                 <FiShare2 className="text-lg" />
                 <span>Share &amp; Embed Wheel</span>
@@ -409,6 +415,8 @@ export default function YesNoWheel() {
           onClose={() => setShowModal(false)}
           onContinue={() => { setShowModal(false); handleSpin(); }}
           onRemove={() => setShowModal(false)}
+          shareWheelUrl={shareUrl || undefined}
+          toolType="yes_no_wheel"
         />
       )}
 

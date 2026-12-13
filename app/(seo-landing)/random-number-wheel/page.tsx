@@ -90,6 +90,8 @@ export default function RandomNumberWheelPage() {
                         defaultEntries={NUMBER_ENTRIES}
                         storageKey="randomNumberWheelState"
                         presetModes={NUMBER_PRESET_MODES}
+                        shareTargetPath="/random-number-wheel"
+                        toolType="random_number_wheel"
                     />
                 </div>
             </section>
@@ -107,7 +109,7 @@ export default function RandomNumberWheelPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 md:gap-6 gap-4">
-                        <div className="bg-gradient-to-br from-indigo-50 to-blue-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-indigo-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-indigo-50 to-blue-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-indigo-200">
                             <div className="bg-indigo-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoDiceOutline className="text-xl text-indigo-600" />
                             </div>
@@ -115,7 +117,7 @@ export default function RandomNumberWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Watch the wheel spin and build suspense. Much more engaging than clicking a button for a number.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200">
                             <div className="bg-green-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoShieldCheckmarkOutline className="text-xl text-green-600" />
                             </div>
@@ -123,7 +125,7 @@ export default function RandomNumberWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Uses cryptographically secure randomization. Each number has exactly equal probability.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200">
                             <div className="bg-purple-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoCalculatorOutline className="text-xl text-purple-600" />
                             </div>
@@ -131,7 +133,7 @@ export default function RandomNumberWheelPage() {
                             <p className="md:text-base text-sm text-gray-600">Add any numbers you want: 1-10, 1-100, or specific numbers for your use case.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-orange-50 to-amber-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-orange-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-orange-50 to-amber-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-orange-200">
                             <div className="bg-orange-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoSparklesOutline className="text-xl text-orange-600" />
                             </div>

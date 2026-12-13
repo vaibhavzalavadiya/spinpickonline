@@ -16,6 +16,10 @@ interface WheelPageTemplateProps {
     disableStorage?: boolean;
     presetModes?: WheelPresetMode[];
     shareTargetPath?: string;
+    showWheelNameInput?: boolean;
+    showClearAll?: boolean;
+    defaultOpenCustomize?: boolean;
+    toolType?: string;
     children?: React.ReactNode;
 }
 
@@ -32,6 +36,10 @@ export function WheelPageTemplate({
     disableStorage,
     presetModes,
     shareTargetPath,
+    showWheelNameInput,
+    showClearAll,
+    defaultOpenCustomize,
+    toolType,
     children,
 }: WheelPageTemplateProps) {
     return (
@@ -50,6 +58,10 @@ export function WheelPageTemplate({
                             disableStorage={disableStorage}
                             presetModes={presetModes}
                             shareTargetPath={shareTargetPath}
+                            showWheelNameInput={showWheelNameInput}
+                            showClearAll={showClearAll}
+                            defaultOpenCustomize={defaultOpenCustomize}
+                            toolType={toolType}
                         />
                     </div>
                 </section>

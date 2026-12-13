@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { FiAlertTriangle, FiX } from "react-icons/fi";
+import { useEffect, useRef } from "react";
+import { FiAlertTriangle } from "react-icons/fi";
 
 interface ConfirmationModalProps {
     isOpen: boolean;
@@ -24,20 +24,26 @@ export default function ConfirmationModal({
     onCancel,
     type = "warning",
 }: ConfirmationModalProps) {
-    // Close on Escape key
+    const previousFocusRef = useRef<HTMLElement | null>(null);
+
+    // Close on Escape key & restore focus/scroll cleanly
     useEffect(() => {
         const handleEscape = (e: KeyboardEvent) => {
             if (e.key === "Escape") onCancel();
         };
 
         if (isOpen) {
+            previousFocusRef.current = document.activeElement as HTMLElement | null;
             document.addEventListener("keydown", handleEscape);
             document.body.style.overflow = "hidden";
         }
 
         return () => {
             document.removeEventListener("keydown", handleEscape);
-            document.body.style.overflow = "auto";
+            if (isOpen) {
+                document.body.style.overflow = "";
+                previousFocusRef.current?.focus?.();
+            }
         };
     }, [isOpen, onCancel]);
 
@@ -61,7 +67,12 @@ export default function ConfirmationModal({
                 className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 animate-fade-in"
                 onClick={onCancel}
             />
-            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none">
+            <div
+                className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="confirmation-modal-title"
+            >
                 <div
                     className="bg-white sm:rounded-2xl rounded-xl shadow-2xl max-w-sm w-full pointer-events-auto animate-scale-in overflow-hidden"
                     onClick={(e) => e.stopPropagation()}
@@ -71,19 +82,21 @@ export default function ConfirmationModal({
                             <FiAlertTriangle className="sm:text-3xl text-2xl" />
                         </div>
 
-                        <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
+                        <h3 id="confirmation-modal-title" className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
                         <p className="text-gray-600 sm:mb-8 mb-5 sm:text-base text-sm">{message}</p>
 
                         <div className="flex gap-3">
                             <button
+                                type="button"
                                 onClick={onCancel}
-                                className="flex-1 px-4 py-2.5 sm:text-base text-sm bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all cursor-pointer"
+                                className="flex-1 min-h-[44px] px-4 py-2.5 sm:text-base text-sm bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all cursor-pointer"
                             >
                                 {cancelLabel}
                             </button>
                             <button
+                                type="button"
                                 onClick={onConfirm}
-                                className={`flex-1 px-4 py-2.5 sm:text-base text-sm text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer ${buttonStyles[type]}`}
+                                className={`flex-1 min-h-[44px] px-4 py-2.5 sm:text-base text-sm text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer ${buttonStyles[type]}`}
                             >
                                 {confirmLabel}
                             </button>

@@ -88,6 +88,38 @@ export interface WheelUILabels {
   bulkDetectedCount: (count: number) => string;
   bulkAddEntriesBtn: string;
   closeLabel: string;
+  // Shared recipient & copy loop
+  sharedBannerTitle: string;
+  sharedBannerHint: string;
+  makeCopyBtn: string;
+  copiedOwnWheelToast: string;
+  // Customization drawer
+  customizeBtn: string;
+  paletteLabel: string;
+  spinSpeedLabel: string;
+  speedFast: string;
+  speedNormal: string;
+  speedDramatic: string;
+  confettiLabel: string;
+  autoRemoveLabel: string;
+  customizationAppliedToast: string;
+  // Large list & validation feedback
+  filterEntriesPlaceholder: string;
+  showAllBtn: string;
+  showingSubsetNotice: (shown: number, total: number) => string;
+  // Returning visitors
+  recentWheelsLabel: string;
+  continueLastWheel: string;
+  // Result & Share Modal enhancements
+  downloadResultImgBtn: string;
+  includeWheelLinkLabel: string;
+  shareTelegramBtn: string;
+  shareEmailBtn: string;
+  qrCodeHeading: string;
+  downloadQrBtn: string;
+  qrTooLongHint: string;
+  manualCopyFallback: string;
+  embedHeightLabel: string;
 }
 
 export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
@@ -175,6 +207,33 @@ export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
     bulkDetectedCount: (c) => `${c} ${c === 1 ? "entry" : "entries"} detected`,
     bulkAddEntriesBtn: "Add Entries",
     closeLabel: "Close",
+    sharedBannerTitle: "Shared wheel preview",
+    sharedBannerHint: "Your own saved list is protected. Spin freely or make your own editable copy.",
+    makeCopyBtn: "Make a Copy",
+    copiedOwnWheelToast: "Created your own independent copy!",
+    customizeBtn: "Customize",
+    paletteLabel: "Color Palette",
+    spinSpeedLabel: "Spin Speed",
+    speedFast: "Fast (1.8s)",
+    speedNormal: "Normal (3s)",
+    speedDramatic: "Dramatic (5s)",
+    confettiLabel: "Confetti celebration",
+    autoRemoveLabel: "Auto-remove winner after spin",
+    customizationAppliedToast: "Wheel style updated!",
+    filterEntriesPlaceholder: "Filter entries...",
+    showAllBtn: "Show all",
+    showingSubsetNotice: (shown, total) => `Showing ${shown} of ${total} entries`,
+    recentWheelsLabel: "Recent:",
+    continueLastWheel: "Continue",
+    downloadResultImgBtn: "Save Image",
+    includeWheelLinkLabel: "Include wheel link",
+    shareTelegramBtn: "Telegram",
+    shareEmailBtn: "Email",
+    qrCodeHeading: "QR Code (100% Private Local)",
+    downloadQrBtn: "Download QR PNG",
+    qrTooLongHint: "Wheel link is too long for a scannable QR code — share the URL directly above.",
+    manualCopyFallback: "Clipboard blocked by browser — text selected, press Ctrl+C / Cmd+C to copy.",
+    embedHeightLabel: "Iframe height (px)",
   },
   es: {
     entriesTab: "Opciones",
@@ -260,6 +319,33 @@ export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
     bulkDetectedCount: (c) => `${c} ${c === 1 ? "opción detectada" : "opciones detectadas"}`,
     bulkAddEntriesBtn: "Añadir opciones",
     closeLabel: "Cerrar",
+    sharedBannerTitle: "Vista de ruleta compartida",
+    sharedBannerHint: "Tu lista guardada sigue intacta. Gira libremente o haz tu propia copia editable.",
+    makeCopyBtn: "Hacer una copia",
+    copiedOwnWheelToast: "¡Copia independiente creada!",
+    customizeBtn: "Personalizar",
+    paletteLabel: "Paleta de colores",
+    spinSpeedLabel: "Velocidad",
+    speedFast: "Rápida",
+    speedNormal: "Normal",
+    speedDramatic: "Dramática",
+    confettiLabel: "Confeti al ganar",
+    autoRemoveLabel: "Eliminar ganador tras girar",
+    customizationAppliedToast: "¡Estilo de ruleta actualizado!",
+    filterEntriesPlaceholder: "Buscar opción...",
+    showAllBtn: "Ver todo",
+    showingSubsetNotice: (shown, total) => `Mostrando ${shown} de ${total} opciones`,
+    recentWheelsLabel: "Recientes:",
+    continueLastWheel: "Continuar",
+    downloadResultImgBtn: "Imagen PNG",
+    includeWheelLinkLabel: "Incluir enlace de la ruleta",
+    shareTelegramBtn: "Telegram",
+    shareEmailBtn: "Correo",
+    qrCodeHeading: "Código QR (generado localmente)",
+    downloadQrBtn: "Descargar QR PNG",
+    qrTooLongHint: "El enlace es demasiado largo para un código QR — comparte el enlace directo arriba.",
+    manualCopyFallback: "Portapapeles bloqueado — texto seleccionado, pulsa Ctrl+C / Cmd+C.",
+    embedHeightLabel: "Altura del iframe (px)",
   },
   pt: {
     entriesTab: "Opções",
@@ -345,6 +431,33 @@ export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
     bulkDetectedCount: (c) => `${c} ${c === 1 ? "item detectado" : "itens detectados"}`,
     bulkAddEntriesBtn: "Adicionar opções",
     closeLabel: "Fechar",
+    sharedBannerTitle: "Visualização compartilhada",
+    sharedBannerHint: "Sua lista salva continua protegida. Gire à vontade ou faça sua própria cópia.",
+    makeCopyBtn: "Fazer uma cópia",
+    copiedOwnWheelToast: "Cópia independente criada!",
+    customizeBtn: "Personalizar",
+    paletteLabel: "Paleta de cores",
+    spinSpeedLabel: "Velocidade",
+    speedFast: "Rápida",
+    speedNormal: "Normal",
+    speedDramatic: "Dramática",
+    confettiLabel: "Confete ao vencer",
+    autoRemoveLabel: "Remover vencedor após girar",
+    customizationAppliedToast: "Estilo da roleta atualizado!",
+    filterEntriesPlaceholder: "Filtrar opções...",
+    showAllBtn: "Mostrar tudo",
+    showingSubsetNotice: (shown, total) => `Mostrando ${shown} de ${total} itens`,
+    recentWheelsLabel: "Recentes:",
+    continueLastWheel: "Continuar",
+    downloadResultImgBtn: "Imagem PNG",
+    includeWheelLinkLabel: "Incluir link da roleta",
+    shareTelegramBtn: "Telegram",
+    shareEmailBtn: "E-mail",
+    qrCodeHeading: "QR Code (gerado localmente)",
+    downloadQrBtn: "Baixar QR PNG",
+    qrTooLongHint: "Link muito longo para QR Code — copie o link direto acima.",
+    manualCopyFallback: "Cópia automática bloqueada — pressione Ctrl+C / Cmd+C.",
+    embedHeightLabel: "Altura do iframe (px)",
   },
   fr: {
     entriesTab: "Options",
@@ -430,6 +543,33 @@ export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
     bulkDetectedCount: (c) => `${c} ${c <= 1 ? "élément détecté" : "éléments détectés"}`,
     bulkAddEntriesBtn: "Ajouter les options",
     closeLabel: "Fermer",
+    sharedBannerTitle: "Aperçu de roue partagée",
+    sharedBannerHint: "Votre propre liste reste intacte. Lancez librement ou créez votre copie.",
+    makeCopyBtn: "Faire une copie",
+    copiedOwnWheelToast: "Copie indépendante créée !",
+    customizeBtn: "Personnaliser",
+    paletteLabel: "Palette de couleurs",
+    spinSpeedLabel: "Vitesse",
+    speedFast: "Rapide",
+    speedNormal: "Normale",
+    speedDramatic: "Dramatique",
+    confettiLabel: "Confettis",
+    autoRemoveLabel: "Retirer le gagnant après tirage",
+    customizationAppliedToast: "Style mis à jour !",
+    filterEntriesPlaceholder: "Filtrer les options...",
+    showAllBtn: "Tout afficher",
+    showingSubsetNotice: (shown, total) => `Affichage de ${shown} sur ${total}`,
+    recentWheelsLabel: "Récent :",
+    continueLastWheel: "Continuer",
+    downloadResultImgBtn: "Image PNG",
+    includeWheelLinkLabel: "Inclure le lien de la roue",
+    shareTelegramBtn: "Telegram",
+    shareEmailBtn: "E-mail",
+    qrCodeHeading: "Code QR (généré localement)",
+    downloadQrBtn: "Télécharger QR PNG",
+    qrTooLongHint: "Lien trop long pour un QR Code — copiez le lien ci-dessus.",
+    manualCopyFallback: "Presse-papiers bloqué — appuyez sur Ctrl+C / Cmd+C.",
+    embedHeightLabel: "Hauteur de l'iframe (px)",
   },
   de: {
     entriesTab: "Einträge",
@@ -515,6 +655,33 @@ export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
     bulkDetectedCount: (c) => `${c} ${c === 1 ? "Eintrag" : "Einträge"} erkannt`,
     bulkAddEntriesBtn: "Einträge hinzufügen",
     closeLabel: "Schließen",
+    sharedBannerTitle: "Geteilte Glücksrad-Vorschau",
+    sharedBannerHint: "Deine gespeicherte Liste bleibt geschützt. Drehe frei oder erstelle eine Kopie.",
+    makeCopyBtn: "Kopie erstellen",
+    copiedOwnWheelToast: "Eigene Kopie erstellt!",
+    customizeBtn: "Anpassen",
+    paletteLabel: "Farbpalette",
+    spinSpeedLabel: "Drehgeschwindigkeit",
+    speedFast: "Schnell",
+    speedNormal: "Normal",
+    speedDramatic: "Spannend",
+    confettiLabel: "Konfetti anzeigen",
+    autoRemoveLabel: "Gewinner nach Drehung entfernen",
+    customizationAppliedToast: "Stil aktualisiert!",
+    filterEntriesPlaceholder: "Einträge filtern...",
+    showAllBtn: "Alle anzeigen",
+    showingSubsetNotice: (shown, total) => `${shown} von ${total} Einträgen angezeigt`,
+    recentWheelsLabel: "Zuletzt:",
+    continueLastWheel: "Fortsetzen",
+    downloadResultImgBtn: "Bild PNG",
+    includeWheelLinkLabel: "Glücksrad-Link beifügen",
+    shareTelegramBtn: "Telegram",
+    shareEmailBtn: "E-Mail",
+    qrCodeHeading: "QR-Code (lokal & privat)",
+    downloadQrBtn: "QR-Code PNG laden",
+    qrTooLongHint: "Link zu lang für QR-Code — bitte Link oben direkt kopieren.",
+    manualCopyFallback: "Zwischenablage blockiert — Text markiert, Strg+C / Cmd+C drücken.",
+    embedHeightLabel: "Iframe-Höhe (px)",
   },
   id: {
     entriesTab: "Pilihan",
@@ -600,5 +767,32 @@ export const WHEEL_UI_LOCALES: Record<SupportedLocale, WheelUILabels> = {
     bulkDetectedCount: (c) => `${c} pilihan terdeteksi`,
     bulkAddEntriesBtn: "Tambahkan Semua",
     closeLabel: "Tutup",
+    sharedBannerTitle: "Pratinjau roda bersama",
+    sharedBannerHint: "Daftar tersimpan Anda tetap aman. Putar langsung atau buat salinan Anda.",
+    makeCopyBtn: "Buat Salinan",
+    copiedOwnWheelToast: "Salinan mandiri dibuat!",
+    customizeBtn: "Sesuaikan",
+    paletteLabel: "Palet Warna",
+    spinSpeedLabel: "Kecepatan Putar",
+    speedFast: "Cepat",
+    speedNormal: "Normal",
+    speedDramatic: "Dramatis",
+    confettiLabel: "Konfeti kemenangan",
+    autoRemoveLabel: "Hapus pemenang otomatis",
+    customizationAppliedToast: "Tampilan diperbarui!",
+    filterEntriesPlaceholder: "Cari pilihan...",
+    showAllBtn: "Lihat semua",
+    showingSubsetNotice: (shown, total) => `Menampilkan ${shown} dari ${total} pilihan`,
+    recentWheelsLabel: "Terbaru:",
+    continueLastWheel: "Lanjutkan",
+    downloadResultImgBtn: "Gambar PNG",
+    includeWheelLinkLabel: "Sertakan tautan roda",
+    shareTelegramBtn: "Telegram",
+    shareEmailBtn: "Email",
+    qrCodeHeading: "Kode QR (lokal & pribadi)",
+    downloadQrBtn: "Unduh QR PNG",
+    qrTooLongHint: "Tautan terlalu panjang untuk QR — salin tautan di atas.",
+    manualCopyFallback: "Papan klip diblokir — teks dipilih, tekan Ctrl+C / Cmd+C.",
+    embedHeightLabel: "Tinggi iframe (px)",
   },
 };

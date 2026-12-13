@@ -108,6 +108,8 @@ export default function NamePickerPage() {
                     "Winner Selection",
                     "Volunteer Picking"
                 ]}
+                shareTargetPath="/name-picker"
+                toolType="name_picker"
             />
 
             {/* What is Section */}
@@ -236,7 +238,7 @@ export default function NamePickerPage() {
                             { icon: "🎪", title: "Event Name Wheel", desc: "Raffle drawings, prize wheels, and game show spinner needs" },
                             { icon: "💼", title: "Work Name Selector", desc: "Random assignment of tasks, presentations, or volunteer roles" }
                         ].map((item, idx) => (
-                            <div key={idx} className="bg-white md:p-5 p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all">
+                            <div key={idx} className="bg-white md:p-5 p-4 rounded-xl border-2 border-gray-200">
                                 <div className="text-3xl mb-3">{item.icon}</div>
                                 <h3 className="font-semibold text-gray-900 mb-2">{item.title}</h3>
                                 <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>

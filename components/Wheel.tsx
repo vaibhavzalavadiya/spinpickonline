@@ -2,8 +2,17 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WheelEntry } from "@/lib/types";
-import { getEntryWeight, getSecureRandom, pickWeightedEntryIndex } from "@/lib/wheel-utils";
+import { getSecureRandom, pickWeightedEntryIndex } from "@/lib/wheel-utils";
+import {
+  buildWheelSegments,
+  findSegmentIndexAtRotation,
+  getContrastTextColor,
+  SegmentGeometry,
+} from "@/lib/wheel-geometry";
 import { FiPlay } from "react-icons/fi";
+
+export { buildWheelSegments, findSegmentIndexAtRotation, getContrastTextColor };
+export type { SegmentGeometry };
 
 interface WheelProps {
   entries: WheelEntry[];
@@ -14,83 +23,270 @@ interface WheelProps {
   showButton?: boolean;
   onSegmentTick?: () => void;
   darkMode?: boolean;
-}
-
-interface SegmentGeometry {
-  entry: WheelEntry;
-  startAngle: number; // relative to wheel rotation 0 (radians in [0, 2π))
-  endAngle: number;
-  arcAngle: number;
-  weight: number;
-}
-
-function getContrastTextColor(hexColor: string): string {
-  const clean = hexColor.replace("#", "");
-  if (clean.length !== 6) return "#0f172a";
-  const r = parseInt(clean.slice(0, 2), 16);
-  const g = parseInt(clean.slice(2, 4), 16);
-  const b = parseInt(clean.slice(4, 6), 16);
-  if ([r, g, b].some(Number.isNaN)) return "#0f172a";
-  // Relative YIQ luminance check for crisp label readability
-  const yiq = (r * 299 + g * 587 + b * 114) / 1000;
-  return yiq < 135 ? "#ffffff" : "#0f172a";
-}
-
-function buildSegments(entries: WheelEntry[]): SegmentGeometry[] {
-  if (entries.length === 0) return [];
-  const totalWeight = entries.reduce((sum, entry) => sum + getEntryWeight(entry), 0);
-  let cursor = 0;
-  return entries.map((entry) => {
-    const weight = getEntryWeight(entry);
-    const arcAngle = (weight / totalWeight) * 2 * Math.PI;
-    const startAngle = cursor;
-    cursor += arcAngle;
-    return {
-      entry,
-      startAngle,
-      endAngle: cursor,
-      arcAngle,
-      weight,
-    };
-  });
-}
-
-function findSegmentIndexAtRotation(segments: SegmentGeometry[], rot: number): number {
-  if (segments.length === 0) return 0;
-  let normalized = (-rot) % (2 * Math.PI);
-  if (normalized < 0) normalized += 2 * Math.PI;
-
-  for (let i = 0; i < segments.length; i++) {
-    if (normalized >= segments[i].startAngle && normalized < segments[i].endAngle) {
-      return i;
-    }
-  }
-  return segments.length - 1;
+  spinDurationMs?: number;
+  pointerColor?: string;
 }
 
 export default function Wheel({
   entries,
   onResult,
   isSpinning,
+  result,
   onSpinRequest,
   onSegmentTick,
   darkMode = false,
+  spinDurationMs = 3000,
+  pointerColor = "#2563eb",
 }: WheelProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [rotation, setRotation] = useState(0);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const rotationRef = useRef(0);
   const animationRef = useRef<number | undefined>(undefined);
   const spinTriggerRef = useRef<boolean>(isSpinning);
-  const [canvasSize, setCanvasSize] = useState({ width: 500, height: 500 });
+  const [canvasSize, setCanvasSize] = useState({ width: 450, height: 450 });
+  const prevMeasuredRef = useRef({ width: 450, height: 450 });
   const prevSegmentRef = useRef<number>(-1);
 
-  const segments = useMemo(() => buildSegments(entries), [entries]);
+  const segments = useMemo(() => buildWheelSegments(entries), [entries]);
+
+  const drawCompositeFrame = useCallback(
+    (rot: number) => {
+      const canvas = canvasRef.current;
+      const offscreen = offscreenCanvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+      const displayWidth = canvasSize.width;
+      const displayHeight = canvasSize.height;
+      const targetPixelW = Math.round(displayWidth * dpr);
+      const targetPixelH = Math.round(displayHeight * dpr);
+
+      if (canvas.width !== targetPixelW || canvas.height !== targetPixelH) {
+        canvas.width = targetPixelW;
+        canvas.height = targetPixelH;
+      }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, displayWidth, displayHeight);
+
+      const size = Math.min(displayWidth, displayHeight);
+      const centerX = displayWidth / 2;
+      const centerY = displayHeight / 2;
+      const radius = Math.max(size / 2 - 10, 10);
+      if (radius < 20) return;
+
+      // Blit pre-rendered wheel bitmap rotated smoothly on GPU in <0.4ms
+      if (offscreen && offscreen.width > 0 && offscreen.height > 0) {
+        ctx.save();
+        ctx.translate(centerX, centerY);
+        ctx.rotate(rot);
+        ctx.drawImage(offscreen, -size / 2, -size / 2, size, size);
+        ctx.restore();
+      }
+
+      // Static Center Hub
+      const hubGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 44);
+      hubGradient.addColorStop(0, darkMode ? "#1e293b" : "#f7fafc");
+      hubGradient.addColorStop(0.6, darkMode ? "#0f172a" : "#e2e8f0");
+      hubGradient.addColorStop(1, darkMode ? "#334155" : "#cbd5e0");
+
+      ctx.beginPath();
+      ctx.arc(centerX, centerY, 44, 0, 2 * Math.PI);
+      ctx.fillStyle = hubGradient;
+      ctx.fill();
+
+      // Static Top Pointer Arrow
+      const arrowSize = 28;
+      const arrowY = Math.max(centerY - radius - 2, 6);
+      ctx.save();
+      ctx.translate(centerX, arrowY);
+      ctx.shadowColor = "rgba(0, 0, 0, 0.3)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(0, arrowSize + 2);
+      ctx.lineTo(-arrowSize / 2, 0);
+      ctx.lineTo(arrowSize / 2, 0);
+      ctx.closePath();
+      ctx.fillStyle = pointerColor;
+      ctx.fill();
+      ctx.restore();
+    },
+    [canvasSize.width, canvasSize.height, darkMode, pointerColor]
+  );
+
+  // Pre-render wheel rim + slices + labels ONLY when segments, dimensions, or theme change (NOT per frame!)
+  useEffect(() => {
+    if (segments.length === 0 || typeof document === "undefined") return;
+
+    const dpr = typeof window !== "undefined" ? Math.min(window.devicePixelRatio || 1, 2) : 1;
+    const size = Math.min(canvasSize.width, canvasSize.height);
+    const radius = Math.max(size / 2 - 10, 10);
+    if (radius < 20) return;
+
+    if (!offscreenCanvasRef.current) {
+      offscreenCanvasRef.current = document.createElement("canvas");
+    }
+    const offscreen = offscreenCanvasRef.current;
+    offscreen.width = Math.round(size * dpr);
+    offscreen.height = Math.round(size * dpr);
+
+    const octx = offscreen.getContext("2d");
+    if (!octx) return;
+
+    octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    octx.clearRect(0, 0, size, size);
+
+    const centerX = size / 2;
+    const centerY = size / 2;
+
+    // Outer rim
+    octx.beginPath();
+    octx.arc(centerX, centerY, radius + 6, 0, 2 * Math.PI);
+    octx.fillStyle = darkMode ? "#1e293b" : "#4a5568";
+    octx.fill();
+
+    octx.beginPath();
+    octx.arc(centerX, centerY, radius + 3, 0, 2 * Math.PI);
+    octx.fillStyle = darkMode ? "#334155" : "#718096";
+    octx.fill();
+
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
+    const isLargeList = segments.length > 40;
+    const isUltraDense = segments.length > 100;
+    const labelStep = isUltraDense ? Math.ceil(segments.length / 72) : 1;
+
+    const fontSize = isMobile
+      ? segments.length > 16
+        ? Math.max(7.5, radius / 16)
+        : segments.length > 8
+          ? Math.max(8.5, radius / 14)
+          : Math.max(10, radius / 12)
+      : segments.length > 16
+        ? Math.max(8, radius / 15)
+        : segments.length > 8
+          ? Math.max(9, radius / 13)
+          : Math.max(10, radius / 11);
+
+    octx.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
+    octx.textAlign = "center";
+    octx.textBaseline = "middle";
+
+    const maxLength = segments.length > 16 ? 7 : segments.length > 12 ? 8 : segments.length > 8 ? 10 : 12;
+    const textRadius = radius * 0.65;
+
+    for (let i = 0; i < segments.length; i++) {
+      const seg = segments[i];
+      const startAngle = seg.startAngle - Math.PI / 2;
+      const endAngle = seg.endAngle - Math.PI / 2;
+
+      octx.beginPath();
+      octx.moveTo(centerX, centerY);
+      octx.arc(centerX, centerY, radius, startAngle, endAngle);
+      octx.closePath();
+
+      if (isLargeList) {
+        octx.fillStyle = seg.entry.color;
+      } else {
+        const gradient = octx.createRadialGradient(centerX, centerY, radius * 0.2, centerX, centerY, radius);
+        gradient.addColorStop(0, seg.entry.color);
+        const edgeColor =
+          seg.entry.color.startsWith("#") && seg.entry.color.length === 7
+            ? seg.entry.color + "CC"
+            : seg.entry.color;
+        gradient.addColorStop(1, edgeColor);
+        octx.fillStyle = gradient;
+      }
+      octx.fill();
+
+      if (!isUltraDense || i % labelStep === 0) {
+        octx.strokeStyle = darkMode ? "#0f172a" : "#ffffff";
+        octx.lineWidth = isUltraDense ? 0.75 : isLargeList ? 1.5 : 2.5;
+        octx.stroke();
+      }
+
+      if (i % labelStep === 0) {
+        octx.save();
+        octx.translate(centerX, centerY);
+        const middleAngle = startAngle + seg.arcAngle / 2;
+        octx.rotate(middleAngle);
+
+        const textColor = getContrastTextColor(seg.entry.color);
+        octx.fillStyle = textColor;
+
+        const displayLabel = seg.weight > 1 ? `${seg.entry.label} (${seg.weight}x)` : seg.entry.label;
+        const text =
+          displayLabel.length > maxLength ? displayLabel.substring(0, maxLength - 2) + "..." : displayLabel;
+
+        if (!isLargeList) {
+          octx.shadowColor = textColor === "#ffffff" ? "rgba(0, 0, 0, 0.55)" : "rgba(255, 255, 255, 0.7)";
+          octx.shadowBlur = 3;
+        }
+        octx.fillText(text, textRadius, 0);
+        if (!isLargeList) {
+          octx.shadowBlur = 0;
+        }
+        octx.restore();
+      }
+    }
+
+    drawCompositeFrame(rotationRef.current);
+  }, [segments, canvasSize.width, canvasSize.height, darkMode, drawCompositeFrame]);
+
+  // Safe ResizeObserver with explicit dimension comparison and rAF scheduling (prevents RO loop errors)
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof window === "undefined") return;
+
+    let rafId = 0;
+    const measureAndUpdate = () => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const nextW = Math.round(rect.width);
+      const nextH = Math.round(rect.height);
+      if (
+        nextW > 20 &&
+        nextH > 20 &&
+        (Math.abs(prevMeasuredRef.current.width - nextW) > 1 ||
+          Math.abs(prevMeasuredRef.current.height - nextH) > 1)
+      ) {
+        prevMeasuredRef.current = { width: nextW, height: nextH };
+        setCanvasSize({ width: nextW, height: nextH });
+      }
+    };
+
+    measureAndUpdate();
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(measureAndUpdate);
+      });
+      ro.observe(el);
+      return () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        ro.disconnect();
+      };
+    }
+
+    window.addEventListener("resize", measureAndUpdate);
+    return () => window.removeEventListener("resize", measureAndUpdate);
+  }, []);
 
   const startSpinAnimation = useCallback(() => {
     if (segments.length === 0) return;
     if (animationRef.current) {
       cancelAnimationFrame(animationRef.current);
     }
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     // Cryptographically fair weighted selection via Web Crypto API
     const selectedIndex = pickWeightedEntryIndex(entries);
@@ -105,19 +301,26 @@ export default function Wheel({
     let deltaToTarget = desiredFinalMod - currentMod;
     if (deltaToTarget > 0) deltaToTarget -= 2 * Math.PI;
 
-    const extraSpins = 5;
+    const extraSpins = prefersReducedMotion ? 0 : 5;
+    const effectiveDuration = prefersReducedMotion ? 320 : spinDurationMs;
     const totalRotation = deltaToTarget - extraSpins * 2 * Math.PI;
-    const startTime = Date.now();
-    const duration = 3000;
+    const startTime = performance.now();
 
-    const animate = () => {
-      const elapsed = Date.now() - startTime;
-      const progress = Math.min(elapsed / duration, 1);
+    const animate = (now: number) => {
+      const elapsed = Math.max(0, now - startTime);
+      const progress = Math.min(elapsed / effectiveDuration, 1);
       const easeOut = 1 - Math.pow(1 - progress, 3);
 
       const nextRotation = startRotation + totalRotation * easeOut;
       rotationRef.current = nextRotation;
-      setRotation(nextRotation);
+      drawCompositeFrame(nextRotation);
+
+      // Tick only on segment boundary change without React state overhead
+      const currentSegmentIdx = findSegmentIndexAtRotation(segments, nextRotation);
+      if (prevSegmentRef.current !== -1 && prevSegmentRef.current !== currentSegmentIdx) {
+        onSegmentTick?.();
+      }
+      prevSegmentRef.current = currentSegmentIdx;
 
       if (progress < 1) {
         animationRef.current = requestAnimationFrame(animate);
@@ -127,18 +330,8 @@ export default function Wheel({
       }
     };
 
-    animate();
-  }, [entries, onResult, segments]);
-
-  // Fire tick when crossing segment boundary under top pointer
-  useEffect(() => {
-    if (segments.length === 0) return;
-    const index = findSegmentIndexAtRotation(segments, rotation);
-    if (prevSegmentRef.current !== -1 && prevSegmentRef.current !== index && isSpinning) {
-      onSegmentTick?.();
-    }
-    prevSegmentRef.current = index;
-  }, [rotation, segments, isSpinning, onSegmentTick]);
+    animationRef.current = requestAnimationFrame(animate);
+  }, [entries, segments, spinDurationMs, drawCompositeFrame, onSegmentTick, onResult]);
 
   // Trigger spin when isSpinning transitions false -> true
   useEffect(() => {
@@ -150,155 +343,6 @@ export default function Wheel({
       spinTriggerRef.current = false;
     }
   }, [isSpinning, segments.length, startSpinAnimation]);
-
-  // Handle canvas resize
-  useEffect(() => {
-    const handleResize = () => {
-      if (canvasRef.current) {
-        const rect = canvasRef.current.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          setCanvasSize({ width: rect.width, height: rect.height });
-        }
-      }
-    };
-
-    if (typeof window !== "undefined") {
-      window.addEventListener("resize", handleResize);
-      handleResize();
-      return () => window.removeEventListener("resize", handleResize);
-    }
-  }, []);
-
-  // Draw wheel segments on canvas
-  useEffect(() => {
-    if (!canvasRef.current || segments.length === 0) return;
-
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
-    const displayWidth = canvasSize.width;
-    const displayHeight = canvasSize.height;
-    canvas.width = displayWidth * dpr;
-    canvas.height = displayHeight * dpr;
-    ctx.scale(dpr, dpr);
-
-    const size = Math.min(displayWidth, displayHeight);
-    const centerX = size / 2;
-    const centerY = size / 2;
-    const radius = Math.max(size / 2 - 10, 10);
-
-    ctx.clearRect(0, 0, displayWidth, displayHeight);
-    if (radius < 20) return;
-
-    // Outer rim
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, radius + 6, 0, 2 * Math.PI);
-    ctx.fillStyle = darkMode ? "#1e293b" : "#4a5568";
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, radius + 3, 0, 2 * Math.PI);
-    ctx.fillStyle = darkMode ? "#334155" : "#718096";
-    ctx.fill();
-
-    const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
-
-    segments.forEach((seg) => {
-      const startAngle = seg.startAngle + rotation - Math.PI / 2;
-      const endAngle = seg.endAngle + rotation - Math.PI / 2;
-
-      ctx.beginPath();
-      ctx.moveTo(centerX, centerY);
-      ctx.arc(centerX, centerY, radius, startAngle, endAngle);
-      ctx.closePath();
-
-      const gradient = ctx.createRadialGradient(centerX, centerY, radius * 0.2, centerX, centerY, radius);
-      gradient.addColorStop(0, seg.entry.color);
-
-      let edgeColor = seg.entry.color;
-      if (seg.entry.color.startsWith("#") && seg.entry.color.length === 7) {
-        edgeColor = seg.entry.color + "CC";
-      }
-      gradient.addColorStop(1, edgeColor);
-
-      ctx.fillStyle = gradient;
-      ctx.fill();
-      ctx.strokeStyle = darkMode ? "#0f172a" : "#ffffff";
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
-
-      // Label text inside slice
-      ctx.save();
-      ctx.translate(centerX, centerY);
-      const middleAngle = startAngle + seg.arcAngle / 2;
-      ctx.rotate(middleAngle);
-
-      const fontSize = isMobile
-        ? segments.length > 8
-          ? Math.max(8, radius / 14)
-          : Math.max(10, radius / 12)
-        : segments.length > 8
-          ? Math.max(8, radius / 13)
-          : Math.max(9, radius / 11);
-
-      const textColor = getContrastTextColor(seg.entry.color);
-      ctx.font = `bold ${fontSize}px Inter, Arial, sans-serif`;
-      ctx.fillStyle = textColor;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-
-      const textRadius = radius * 0.65;
-      const maxLength = segments.length > 12 ? 8 : segments.length > 8 ? 10 : 12;
-      const displayLabel = seg.weight > 1 ? `${seg.entry.label} (${seg.weight}x)` : seg.entry.label;
-      const text =
-        displayLabel.length > maxLength ? displayLabel.substring(0, maxLength - 2) + "..." : displayLabel;
-
-      ctx.shadowColor = textColor === "#ffffff" ? "rgba(0, 0, 0, 0.55)" : "rgba(255, 255, 255, 0.7)";
-      ctx.shadowBlur = 4;
-      ctx.shadowOffsetX = 0;
-      ctx.shadowOffsetY = 0;
-
-      ctx.fillText(text, textRadius, 0);
-      ctx.shadowBlur = 0;
-      ctx.restore();
-    });
-
-    // Center hub
-    const hubGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, 45);
-    hubGradient.addColorStop(0, darkMode ? "#1e293b" : "#f7fafc");
-    hubGradient.addColorStop(0.6, darkMode ? "#0f172a" : "#e2e8f0");
-    hubGradient.addColorStop(1, darkMode ? "#334155" : "#cbd5e0");
-
-    ctx.beginPath();
-    ctx.arc(centerX, centerY, 45, 0, 2 * Math.PI);
-    ctx.fillStyle = hubGradient;
-    ctx.fill();
-
-    // Top pointer arrow
-    const arrowSize = 28;
-    const arrowY = 8;
-    ctx.save();
-    ctx.translate(centerX, arrowY);
-    ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
-    ctx.shadowBlur = 6;
-    ctx.shadowOffsetY = 3;
-
-    const arrowGradient = ctx.createLinearGradient(-arrowSize / 2, 0, arrowSize / 2, 0);
-    arrowGradient.addColorStop(0, "#2563eb");
-    arrowGradient.addColorStop(0.5, "#3b82f6");
-    arrowGradient.addColorStop(1, "#2563eb");
-
-    ctx.beginPath();
-    ctx.moveTo(0, arrowSize + 2);
-    ctx.lineTo(-arrowSize / 2, 0);
-    ctx.lineTo(arrowSize / 2, 0);
-    ctx.closePath();
-    ctx.fillStyle = arrowGradient;
-    ctx.fill();
-    ctx.restore();
-  }, [segments, rotation, isSpinning, canvasSize, darkMode]);
 
   const handleSpin = () => {
     if (entries.length === 0 || isSpinning) return;
@@ -319,14 +363,28 @@ export default function Wheel({
 
   return (
     <div className="flex flex-col items-center w-full">
-      <div className="relative w-full max-w-[340px] sm:max-w-[400px] md:max-w-[450px] aspect-square">
+      <div
+        ref={containerRef}
+        className="relative w-full max-w-[340px] sm:max-w-[400px] md:max-w-[450px] aspect-square"
+      >
         <canvas
           ref={canvasRef}
-          className="w-full h-full"
-          role="img"
-          aria-label={`Interactive random picker wheel with ${entries.length} options`}
+          onClick={handleSpin}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleSpin();
+            }
+          }}
+          tabIndex={entries.length > 0 ? 0 : -1}
+          role="button"
+          aria-disabled={isSpinning || entries.length === 0}
+          aria-label={`Spin interactive wheel with ${entries.length} options`}
+          className={`w-full h-full select-none rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/60 ${
+            isSpinning || entries.length === 0 ? "cursor-default" : "cursor-pointer"
+          }`}
         >
-          Interactive random picker wheel with {entries.length} options: {entries.map((e) => e.label).join(", ")}
+          Interactive random picker wheel with {entries.length} options
         </canvas>
 
         <button
@@ -346,6 +404,11 @@ export default function Wheel({
             <FiPlay className={`text-4xl ml-1 ${darkMode ? "text-blue-400" : "text-blue-600"}`} />
           )}
         </button>
+
+        {/* Screen reader announcement region */}
+        <span className="sr-only" role="status" aria-live="polite">
+          {isSpinning ? "Spinning wheel" : result ? `Selected result: ${result}` : ""}
+        </span>
       </div>
     </div>
   );

@@ -86,7 +86,7 @@ export default function ShareableWheelsPage() {
         },
         {
             question: "Do shared spinner wheels expire?",
-            answer: "No! Your shared wheel links are permanent and will work indefinitely. Whether you share it today or months from now, the link will always open your custom random picker wheel exactly as you designed it."
+            answer: "Shared links encode your wheel configuration directly inside the URL parameter without relying on external server storage. As long as you keep the complete link, recipients can open that wheel configuration anytime without an account."
         },
         {
             question: "Is creating and sharing wheels really free?",
@@ -111,12 +111,15 @@ export default function ShareableWheelsPage() {
             <WheelPageTemplate
                 title="Shareable Wheels"
                 h1="Shareable Spin Wheels"
-                description="Pick a ready-made preset or add your own entries, then copy a permanent share link or responsive iframe embed."
+                description="Pick a ready-made preset or add your own entries, name your wheel, then share a link, local QR code, or responsive iframe embed."
                 ctaText="Create & Share"
                 defaultEntries={SHAREABLE_PRESET_MODES[0].entries}
                 storageKey="shareableWheelState"
                 presetModes={SHAREABLE_PRESET_MODES}
                 shareTargetPath="/shareable-wheels"
+                showWheelNameInput
+                showClearAll
+                toolType="shareable_wheels"
                 benefits={[
                     "Unique Share Links",
                     "Social Media Sharing",
@@ -261,7 +264,7 @@ export default function ShareableWheelsPage() {
                             { icon: "🎮", title: "Gaming Communities", desc: "Share custom randomizer wheels for game night, character selection, map picks, or tournament bracket randomization" },
                             { icon: "👨‍👩‍👧‍👦", title: "Families & Friend Groups", desc: "Create shared decision wheels for choosing restaurants, movie nights, chore assignments, or travel destination picks" }
                         ].map((item, idx) => (
-                            <div key={idx} className="bg-white md:p-5 p-4 rounded-xl border-2 border-gray-200 hover:border-blue-400 hover:shadow-lg transition-all">
+                            <div key={idx} className="bg-white md:p-5 p-4 rounded-xl border-2 border-gray-200">
                                 <div className="text-3xl mb-3">{item.icon}</div>
                                 <h3 className="font-semibold text-gray-900 mb-2">{item.title}</h3>
                                 <p className="text-sm text-gray-600 leading-relaxed">{item.desc}</p>
@@ -320,7 +323,7 @@ export default function ShareableWheelsPage() {
                         <div className="bg-white md:p-6 md:rounded-xl p-4 rounded-lg border-2 border-gray-200">
                             <h3 className="sm:text-xl text-lg font-semibold text-gray-900 sm:mb-3 mb-2">Do shared spinner wheels expire?</h3>
                             <p className="text-gray-700 leading-relaxed md:text-base text-sm">
-                                No! Your shared wheel links are permanent and will work indefinitely. Whether you share it today or months from now, the link will always open your custom random picker wheel exactly as you designed it.
+                                Shared links encode your entries, title, colors, and weights directly into the URL itself rather than storing private entries on a server. Anyone opening the complete link can spin it or click Make a Copy to edit their own version independently.
                             </p>
                         </div>
 
@@ -365,12 +368,11 @@ export default function ShareableWheelsPage() {
                         </Link>
                     </div>
                     <div className="mt-8 pt-6 border-t border-gray-200 flex flex-wrap justify-center gap-2 text-xs">
-                        <Link href="/premier-league-team-wheel" className="px-3.5 py-1.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 font-semibold">2026/27 Premier League Wheel</Link>
-                        <Link href="/football-career-mode-challenge-wheel" className="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold">Career Mode Challenge Wheel</Link>
-                        <Link href="/random-football-team-generator" className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Football Team Generator</Link>
-                        <Link href="/christmas-gift-exchange-wheel" className="px-3.5 py-1.5 rounded-full bg-red-50 text-red-800 border border-red-200 hover:bg-red-100 font-semibold">Christmas Gift Exchange Wheel</Link>
-                        <Link href="/christmas-party-challenge-wheel" className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Christmas Party Wheel</Link>
-                        <Link href="/new-year-resolution-wheel" className="px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 font-semibold">2027 New Year Resolution Wheel</Link>
+                        <Link href="/wheel-of-names" className="px-3.5 py-1.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200 hover:bg-blue-100 font-semibold">Wheel of Names</Link>
+                        <Link href="/team-picker" className="px-3.5 py-1.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 hover:bg-indigo-100 font-semibold">Team Picker</Link>
+                        <Link href="/spin-wheel-for-giveaway" className="px-3.5 py-1.5 rounded-full bg-purple-50 text-purple-800 border border-purple-200 hover:bg-purple-100 font-semibold">Giveaway Wheel</Link>
+                        <Link href="/classroom-activities" className="px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 font-semibold">Classroom Activities</Link>
+                        <Link href="/embed" className="px-3.5 py-1.5 rounded-full bg-gray-100 text-gray-800 border border-gray-300 hover:bg-gray-200 font-semibold">Embed Wheel</Link>
                         <Link href="/ruleta-para-compartir" hrefLang="es" className="px-3.5 py-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 font-semibold">🇪🇸 Ruleta para Compartir (ES)</Link>
                     </div>
                 </div>

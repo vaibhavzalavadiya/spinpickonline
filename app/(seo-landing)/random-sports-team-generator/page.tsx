@@ -70,7 +70,7 @@ export default function RandomSportsTeamGeneratorPage() {
                         </h1>
                         <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">Generate random teams across any sport — NBA, NFL, football, cricket, or IPL. Perfect for fantasy drafts, video game matchups, and prediction contests. Free, instant, and completely fair.</p>
                     </div>
-                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="sportsTeamGenState" />
+                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="sportsTeamGenState" shareTargetPath="/random-sports-team-generator" toolType="random_sports_team_generator" />
                 </div>
             </section>
 
@@ -91,7 +91,7 @@ export default function RandomSportsTeamGeneratorPage() {
                             { num: "2", bg: "from-blue-50 to-indigo-50", border: "border-blue-200", numBg: "bg-blue-600", title: "Customize Your Wheel", desc: "Change segment colors, add team logos as emojis, or remove teams. Tailor it to your exact needs." },
                             { num: "3", bg: "from-amber-50 to-yellow-50", border: "border-amber-200", numBg: "bg-amber-600", title: "Spin & Pick", desc: "Press Spin and watch the wheel land on a randomly selected team. Completely fair — every team has equal probability." },
                         ].map((step) => (
-                            <div key={step.num} className={`relative bg-gradient-to-br ${step.bg} md:p-6 p-5 md:rounded-xl rounded-lg border-2 ${step.border} hover:shadow-lg transition-shadow`}>
+                            <div key={step.num} className={`relative bg-gradient-to-br ${step.bg} md:p-6 p-5 md:rounded-xl rounded-lg border-2 ${step.border}`}>
                                 <div className={`w-10 h-10 ${step.numBg} text-white rounded-full flex items-center justify-center font-bold text-lg mb-4`}>
                                     {step.num}
                                 </div>
@@ -123,7 +123,7 @@ export default function RandomSportsTeamGeneratorPage() {
                             { icon: <IoSettingsOutline className="text-xl text-rose-600" />, ibg: "bg-rose-100", title: "Fully Customizable", desc: "Change colors, reorder, add emojis, and remove winners after each spin to avoid duplicates." },
                             { icon: <IoTrophyOutline className="text-xl text-cyan-600" />, ibg: "bg-cyan-100", title: "Tournament Ready", desc: "Perfect for random draws, seeding assignments, pool allocation, and bracket generation." },
                         ].map((f, i) => (
-                            <div key={i} className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                            <div key={i} className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                                 <div className={`${f.ibg} w-10 h-10 rounded-lg flex items-center justify-center mb-3`}>{f.icon}</div>
                                 <h3 className="font-bold text-gray-900 mb-2">{f.title}</h3>
                                 <p className="md:text-base text-sm text-gray-600">{f.desc}</p>
@@ -146,7 +146,7 @@ export default function RandomSportsTeamGeneratorPage() {
                             { emoji: "🏀", title: "Basketball Pickup Games", desc: "Fairly split players into teams for pickup basketball at the park or gym. Everyone gets assigned randomly.", tag: "Basketball", tagColor: "bg-orange-50 text-orange-700" },
                             { emoji: "🏆", title: "Tournament Bracket Draws", desc: "Generate random first-round matchups, assign pool groups, and create seeding orders for any tournament format.", tag: "Tournaments", tagColor: "bg-purple-50 text-purple-700" },
                         ].map((c, i) => (
-                            <div key={i} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                            <div key={i} className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
                                 <h3 className="font-bold text-lg text-gray-900 mb-3 flex items-center gap-2">
                                     {c.emoji} {c.title}
                                 </h3>
@@ -223,7 +223,7 @@ export default function RandomSportsTeamGeneratorPage() {
                                 desc: "Neutral fans or newcomers to a sport spin the wheel to adopt a team for the season, playoffs, or a world championship tournament.",
                             },
                         ].map((item, i) => (
-                            <div key={i} className="bg-white p-5 rounded-xl border border-gray-200 hover:shadow-lg transition-all flex flex-col justify-between">
+                            <div key={i} className="bg-white p-5 rounded-xl border border-gray-200 flex flex-col justify-between">
                                 <div>
                                     <div className="flex items-center justify-between mb-3">
                                         <span className="text-2xl">{item.icon}</span>

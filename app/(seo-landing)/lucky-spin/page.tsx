@@ -66,7 +66,7 @@ export default function LuckySpinPage() {
                             Customizable and fun. Add your options, tap the <strong>lucky spin</strong>, and let fate decide your next move, prize, or winner!
                         </p>
                     </div>
-                    <HomeWheel defaultEntries={LUCKY_SPIN_ENTRIES} storageKey="luckySpinState" />
+                    <HomeWheel defaultEntries={LUCKY_SPIN_ENTRIES} storageKey="luckySpinState" shareTargetPath="/lucky-spin" toolType="lucky_spin" />
                 </div>
             </section>
 
@@ -88,7 +88,7 @@ export default function LuckySpinPage() {
                             { icon: <IoDiceOutline className="text-xl text-green-600" />, bg: "from-green-50 to-emerald-50", border: "border-green-200", ibg: "bg-green-100", title: "Random Choices", desc: "Can't decide where to eat? Let the lucky spin choose your next meal!" },
                             { icon: <IoSparklesOutline className="text-xl text-amber-600" />, bg: "from-amber-50 to-yellow-50", border: "border-amber-200", ibg: "bg-amber-100", title: "Customizable", desc: "Change text, colors, and options in seconds to match any theme or idea you have." },
                         ].map((c, i) => (
-                            <div key={i} className={`bg-gradient-to-br ${c.bg} md:p-5 p-4 md:rounded-xl rounded-lg border-2 ${c.border} hover:shadow-lg transition-shadow`}>
+                            <div key={i} className={`bg-gradient-to-br ${c.bg} md:p-5 p-4 md:rounded-xl rounded-lg border-2 ${c.border}`}>
                                 <div className={`${c.ibg} w-10 h-10 rounded-lg flex items-center justify-center mb-3`}>{c.icon}</div>
                                 <h3 className="font-bold text-gray-900 mb-2">{c.title}</h3>
                                 <p className="text-sm text-gray-600 leading-relaxed">{c.desc}</p>
@@ -109,7 +109,7 @@ export default function LuckySpinPage() {
                         <div className="bg-white md:p-6 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <h3 className="font-bold text-gray-900 mb-3 text-lg">More Than Just a Game</h3>
                             <p className="text-sm text-gray-700 leading-relaxed mb-3">
-                                The concept of a <strong>lucky spin</strong> goes beyond simple games. It taps into the psychology of anticipation and reward. When the wheel is spinning, the brain releases dopamine, making the experience thrilling whether you're deciding who pays for dinner, what movie to watch, or who wins a prize.
+                                The concept of a <strong>lucky spin</strong> goes beyond simple games. It taps into the psychology of anticipation and reward. When the wheel is spinning, the brain releases dopamine, making the experience thrilling whether you&apos;re deciding who pays for dinner, what movie to watch, or who wins a prize.
                             </p>
                             <p className="text-sm text-gray-700 leading-relaxed">
                                 Our tool brings that casino-style excitement right to your phone or computer, without any of the risks. You create the stakes, you create the options, and the cryptographically secure random number generator ensures the outcome is 100% fair.

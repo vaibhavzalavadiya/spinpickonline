@@ -50,6 +50,29 @@ const COLOR_PRESET_MODES = [
             { id: "n6", label: "Blaze Orange", color: "#ff6d00" },
         ],
     },
+    {
+        id: "earth",
+        label: "Earth Tones",
+        entries: [
+            { id: "e1", label: "Terracotta", color: "#b45309" },
+            { id: "e2", label: "Forest Green", color: "#166534" },
+            { id: "e3", label: "Warm Ochre", color: "#ca8a04" },
+            { id: "e4", label: "Burnt Clay", color: "#9a3412" },
+            { id: "e5", label: "Moss Olive", color: "#3f6212" },
+            { id: "e6", label: "Mahogany", color: "#7f1d1d" },
+        ],
+    },
+    {
+        id: "monochrome",
+        label: "Monochrome",
+        entries: [
+            { id: "m1", label: "Ice Mist", color: "#e2e8f0" },
+            { id: "m2", label: "Slate Silver", color: "#94a3b8" },
+            { id: "m3", label: "Cool Steel", color: "#64748b" },
+            { id: "m4", label: "Deep Graphite", color: "#334155" },
+            { id: "m5", label: "Obsidian Dark", color: "#0f172a" },
+        ],
+    },
 ];
 
 export default function ColorWheelSpinnerPage() {
@@ -126,6 +149,8 @@ export default function ColorWheelSpinnerPage() {
                         defaultEntries={COLOR_ENTRIES}
                         storageKey="colorWheelSpinnerState"
                         presetModes={COLOR_PRESET_MODES}
+                        shareTargetPath="/color-wheel-spinner"
+                        toolType="color_wheel_spinner"
                         showColorHexCopy
                     />
                 </div>
@@ -144,7 +169,7 @@ export default function ColorWheelSpinnerPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 md:gap-6 gap-4">
-                        <div className="bg-gradient-to-br from-red-50 to-rose-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-red-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-red-50 to-rose-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-red-200">
                             <div className="bg-red-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoColorPaletteOutline className="text-xl text-red-600" />
                             </div>
@@ -152,7 +177,7 @@ export default function ColorWheelSpinnerPage() {
                             <p className="md:text-base text-sm text-gray-600">Stuck on what color to use? Let randomness spark new ideas and push your artistic boundaries.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-blue-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-blue-200">
                             <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoSchoolOutline className="text-xl text-blue-600" />
                             </div>
@@ -160,7 +185,7 @@ export default function ColorWheelSpinnerPage() {
                             <p className="md:text-base text-sm text-gray-600">Assign team colors, pick art project palettes, or create colorful learning activities in seconds.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-green-50 to-emerald-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-green-200">
                             <div className="bg-green-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoSparklesOutline className="text-xl text-green-600" />
                             </div>
@@ -168,7 +193,7 @@ export default function ColorWheelSpinnerPage() {
                             <p className="md:text-base text-sm text-gray-600">Try &quot;draw using only random colors&quot; challenges. Great for social media content and art streams.</p>
                         </div>
 
-                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200 hover:shadow-lg transition-shadow">
+                        <div className="bg-gradient-to-br from-purple-50 to-violet-50 md:p-5 p-4 md:rounded-xl rounded-lg border-2 border-purple-200">
                             <div className="bg-purple-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoBrushOutline className="text-xl text-purple-600" />
                             </div>

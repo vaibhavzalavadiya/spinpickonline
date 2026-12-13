@@ -37,7 +37,7 @@ export default function RandomPickerWheelPage() {
               Spin the wheel to pick randomly from any list. Free, instant, no signup. Perfect for giveaways, classrooms, and decisions.
             </p>
           </div>
-          <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="randomPickerWheelState" />
+          <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="randomPickerWheelState" shareTargetPath="/random-picker-wheel" toolType="random_picker_wheel" />
         </div>
       </section>
 

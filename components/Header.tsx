@@ -8,7 +8,16 @@ import { FiMenu, FiX, FiChevronDown } from "react-icons/fi";
 import { IoSparkles } from "react-icons/io5";
 import dynamic from "next/dynamic";
 
-const SavedWheelsPanel = dynamic(() => import("@/components/SavedWheelsPanel"), { ssr: false });
+const SavedWheelsPanel = dynamic(
+  () =>
+    import("@/components/SavedWheelsPanel").catch(
+      () =>
+        new Promise<typeof import("@/components/SavedWheelsPanel")>((res) => setTimeout(res, 300)).then(
+          () => import("@/components/SavedWheelsPanel")
+        )
+    ),
+  { ssr: false }
+);
 
 export default function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -17,10 +26,22 @@ export default function Header() {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Lock body scroll when mobile menu is open
+  // Lock body scroll when mobile menu is open & close menus on Escape
   useEffect(() => {
-    document.body.style.overflow = mobileMenuOpen ? "hidden" : "auto";
-  }, [mobileMenuOpen]);
+    document.body.style.overflow = mobileMenuOpen ? "hidden" : "";
+    if (!mobileMenuOpen && !toolsDropdownOpen) return;
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMobileMenuOpen(false);
+        setToolsDropdownOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => {
+      window.removeEventListener("keydown", handleEscape);
+      document.body.style.overflow = "";
+    };
+  }, [mobileMenuOpen, toolsDropdownOpen]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -174,9 +195,10 @@ export default function Header() {
               </Link>
 
               <button
+                type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-1.5 rounded-lg cursor-pointer"
+                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-lg cursor-pointer hover:bg-gray-100"
               >
                 <FiMenu className="text-2xl text-gray-700" />
               </button>
@@ -219,9 +241,10 @@ export default function Header() {
           </Link>
 
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close menu"
-            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center p-1.5 rounded-lg cursor-pointer"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-lg cursor-pointer hover:bg-gray-100"
           >
             <FiX className="text-2xl text-gray-700" />
           </button>

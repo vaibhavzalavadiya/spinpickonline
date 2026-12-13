@@ -95,7 +95,13 @@ export default function WheelOfNamesPage() {
                             Free name wheel — spin and pick instantly. No signup, unlimited names.
                         </p>
                     </div>
-                    <HomeWheel defaultEntries={NAME_ENTRIES} storageKey="wheelOfNamesState" />
+                    <HomeWheel
+                        defaultEntries={NAME_ENTRIES}
+                        storageKey="wheelOfNamesState"
+                        shareTargetPath="/wheel-of-names"
+                        showClearAll
+                        toolType="wheel_of_names"
+                    />
                 </div>
             </section>
 
@@ -112,7 +118,7 @@ export default function WheelOfNamesPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 md:gap-6 gap-4 max-w-4xl mx-auto">
-                        <div className="relative bg-gradient-to-br from-purple-50 to-violet-50 md:p-6 p-5 md:rounded-xl rounded-lg border-2 border-purple-200 hover:shadow-lg transition-shadow">
+                        <div className="relative bg-gradient-to-br from-purple-50 to-violet-50 md:p-6 p-5 md:rounded-xl rounded-lg border-2 border-purple-200">
                             <div className="w-10 h-10 bg-purple-600 text-white rounded-full flex items-center justify-center font-bold text-lg mb-4">
                                 1
                             </div>
@@ -122,7 +128,7 @@ export default function WheelOfNamesPage() {
                             </p>
                         </div>
 
-                        <div className="relative bg-gradient-to-br from-blue-50 to-indigo-50 md:p-6 p-5 md:rounded-xl rounded-lg border-2 border-blue-200 hover:shadow-lg transition-shadow">
+                        <div className="relative bg-gradient-to-br from-blue-50 to-indigo-50 md:p-6 p-5 md:rounded-xl rounded-lg border-2 border-blue-200">
                             <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-lg mb-4">
                                 2
                             </div>
@@ -132,7 +138,7 @@ export default function WheelOfNamesPage() {
                             </p>
                         </div>
 
-                        <div className="relative bg-gradient-to-br from-green-50 to-emerald-50 md:p-6 p-5 md:rounded-xl rounded-lg border-2 border-green-200 hover:shadow-lg transition-shadow">
+                        <div className="relative bg-gradient-to-br from-green-50 to-emerald-50 md:p-6 p-5 md:rounded-xl rounded-lg border-2 border-green-200">
                             <div className="w-10 h-10 bg-green-600 text-white rounded-full flex items-center justify-center font-bold text-lg mb-4">
                                 3
                             </div>
@@ -158,7 +164,7 @@ export default function WheelOfNamesPage() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 md:gap-6 gap-4">
-                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <div className="bg-purple-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoInfiniteOutline className="text-xl text-purple-600" />
                             </div>
@@ -166,7 +172,7 @@ export default function WheelOfNamesPage() {
                             <p className="md:text-base text-sm text-gray-600">No limits on how many names you add. Whether it&apos;s 5 students or 500 contest entries, the wheel handles it.</p>
                         </div>
 
-                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <div className="bg-green-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <IoShieldCheckmarkOutline className="text-xl text-green-600" />
                             </div>
@@ -174,7 +180,7 @@ export default function WheelOfNamesPage() {
                             <p className="md:text-base text-sm text-gray-600">We use the Web Crypto API for true randomness — not basic Math.random(). Every name has an identical, unbiased chance.</p>
                         </div>
 
-                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <div className="bg-blue-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <FiZap className="text-xl text-blue-600" />
                             </div>
@@ -182,7 +188,7 @@ export default function WheelOfNamesPage() {
                             <p className="md:text-base text-sm text-gray-600">Open the page and start spinning immediately. No account, no download, no email. Works in your browser on any device.</p>
                         </div>
 
-                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <div className="bg-orange-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <FiShare2 className="text-xl text-orange-600" />
                             </div>
@@ -190,7 +196,7 @@ export default function WheelOfNamesPage() {
                             <p className="md:text-base text-sm text-gray-600">Generate a shareable link and send your name wheel to anyone. Perfect for remote teams, online classrooms, and streamed giveaways.</p>
                         </div>
 
-                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <div className="bg-pink-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <FiUsers className="text-xl text-pink-600" />
                             </div>
@@ -198,7 +204,7 @@ export default function WheelOfNamesPage() {
                             <p className="md:text-base text-sm text-gray-600">Remove each selected name after picking so no one is chosen twice. Great for drawing multiple winners from a single list.</p>
                         </div>
 
-                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 hover:shadow-md transition-shadow">
+                        <div className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <div className="bg-teal-100 w-10 h-10 rounded-lg flex items-center justify-center mb-3">
                                 <FiGift className="text-xl text-teal-600" />
                             </div>
@@ -338,7 +344,7 @@ export default function WheelOfNamesPage() {
                                 { emoji: "📱", title: "Use It on Mobile", tip: "The wheel of names is fully touch-optimized. You can run it from your phone during live events, class, or game nights without needing a laptop." },
                                 { emoji: "🎬", title: "Screen Record for Proof", tip: "When picking giveaway winners, screen-record the spin to share as proof of fair selection on your social media post or stream replay." },
                             ].map((tip) => (
-                                <div key={tip.title} className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 flex gap-4 hover:shadow-md transition-shadow">
+                                <div key={tip.title} className="bg-white md:p-5 p-4 md:rounded-xl rounded-lg border border-gray-200 flex gap-4">
                                     <span className="text-2xl flex-shrink-0">{tip.emoji}</span>
                                     <div>
                                         <h3 className="font-bold text-gray-900 mb-1">{tip.title}</h3>
