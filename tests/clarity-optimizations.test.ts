@@ -6,6 +6,7 @@ import {
   sanitizeAnalyticsParams,
 } from "../lib/analytics";
 import { generateQrCodeMatrix } from "../lib/qr-code";
+import { bytesToBase64Url } from "../lib/share-helpers";
 import {
   buildWheelSegments,
   findSegmentIndexAtRotation,
@@ -28,9 +29,15 @@ import {
   getWheelPrefs,
   saveWheelPrefs,
   DEFAULT_WHEEL_PREFS,
+  W3_SHARE_PREFIX,
+  W3_PERMANENT_PALETTES,
+  MAX_SHARE_TOKEN_LENGTH,
+  generateDefaultColors,
+  encodeLegacyV2ForBenchmark,
   decodeWheelFromShare,
   encodeWheelForShare,
   generateShareUrl,
+  generateEmbedUrl,
 } from "../lib/wheel-utils";
 import { WheelEntry } from "../lib/types";
 
@@ -305,4 +312,243 @@ function runClarityRegressionTests(): void {
   console.log("ALL CLARITY OPTIMIZATION TESTS PASSED: 5/5 suites green.");
 }
 
+function runW3BinaryCodecTestsAndBenchmarks(): void {
+  // Suite 6: Permanent Legacy Fixture & Multi-Version Backward Compatibility
+  const originalFiveNameUrl =
+    "https://www.spinpickonline.com/wheel?share=JTVCJTIydjIlMjIlMkMlMjIlMjIlMkMlNUIlMjJBbGljZSUyMiUyQyUyMjNiODJmNiUyMiUyQyUyMkJvYiUyMiUyQyUyMmVmNDQ0NCUyMiUyQyUyMkNoYXJsaWUlMjIlMkMlMjIxMGI5ODElMjIlMkMlMjJEaWFuYSUyMiUyQyUyMmY1OWUwYiUyMiUyQyUyMkV2ZSUyMiUyQyUyMjhiNWNmNiUyMiU1RCUyQyU1QiUyMkRpYW5hJTIyJTVEJTVE";
+  const legacyToken = new URL(originalFiveNameUrl).searchParams.get("share")!;
+  const legacyDecoded = decodeWheelFromShare(legacyToken);
+  assert.ok(legacyDecoded, "Original 5-name legacy share URL must decode");
+  assert.deepEqual(
+    legacyDecoded.entries.map((e) => [e.label, e.color]),
+    [
+      ["Alice", "#3b82f6"],
+      ["Bob", "#ef4444"],
+      ["Charlie", "#10b981"],
+      ["Diana", "#f59e0b"],
+      ["Eve", "#8b5cf6"],
+    ]
+  );
+  assert.deepEqual(legacyDecoded.results, ["Diana"]);
+
+  // Encode exact same 5-name wheel in new w3_ binary format
+  const w3FiveToken = encodeWheelForShare(legacyDecoded.entries, "", ["Diana"]);
+  assert.ok(w3FiveToken.startsWith(W3_SHARE_PREFIX), "New encoder must emit w3_ prefix");
+  assert.ok(w3FiveToken.length < 60, `Expected compact w3_ token < 60 chars, got ${w3FiveToken.length}`);
+  const w3FiveDecoded = decodeWheelFromShare(w3FiveToken);
+  assert.ok(w3FiveDecoded);
+  assert.deepEqual(
+    w3FiveDecoded.entries.map((e) => [e.label, e.color]),
+    legacyDecoded.entries.map((e) => [e.label, e.color])
+  );
+  assert.deepEqual(w3FiveDecoded.results, ["Diana"]);
+
+  // JSON v3 legacy compatibility (reason prefix MUST be w3_, never v3)
+  const jsonV3Payload = ["v3", "JSON v3 Wheel", ["Alpha", "ff0000", "Beta", "00ff00"], ["Beta"], [2, 1]];
+  const jsonV3Token = Buffer.from(JSON.stringify(jsonV3Payload), "utf8").toString("base64url");
+  const decodedJsonV3 = decodeWheelFromShare(jsonV3Token);
+  assert.ok(decodedJsonV3 && decodedJsonV3.wheelName === "JSON v3 Wheel");
+  assert.equal(decodedJsonV3.entries[0].weight, 2);
+  assert.equal(decodedJsonV3.entries[1].weight, undefined);
+  assert.deepEqual(decodedJsonV3.results, ["Beta"]);
+
+  // Immutable palettes & permanent IDs (every palette roundtrips cleanly)
+  assert.equal(Object.isFrozen(W3_PERMANENT_PALETTES), true, "W3_PERMANENT_PALETTES must stay frozen");
+  for (const [idStr, pal] of Object.entries(W3_PERMANENT_PALETTES)) {
+    assert.equal(Object.isFrozen(pal), true, `Palette ${idStr} must be frozen`);
+    const palEntries: WheelEntry[] = Array.from({ length: 12 }, (_, idx) => ({
+      id: `p-${idx}`,
+      label: `Item ${idx + 1}`,
+      color: pal[idx % pal.length],
+    }));
+    const tok = encodeWheelForShare(palEntries);
+    assert.ok(tok.startsWith(W3_SHARE_PREFIX));
+    const dec = decodeWheelFromShare(tok);
+    assert.ok(dec && dec.entries.length === 12);
+    assert.deepEqual(dec.entries.map((e) => e.color), palEntries.map((e) => e.color));
+  }
+
+  // Lossless custom color formats: standard 6-hex, 3-hex shorthand, 4-hex & 8-hex alpha
+  const mixedColorEntries: WheelEntry[] = [
+    { id: "c1", label: "StdHex", color: "#12ab34" },
+    { id: "c2", label: "Short3", color: "#abc" },
+    { id: "c3", label: "ShortAlpha4", color: "#f0a8" },
+    { id: "c4", label: "Alpha8", color: "#3b82f680" },
+  ];
+  const colorTok = encodeWheelForShare(mixedColorEntries, "Color Formats");
+  const colorDec = decodeWheelFromShare(colorTok);
+  assert.ok(colorDec && colorDec.wheelName === "Color Formats");
+  assert.deepEqual(colorDec.entries.map((e) => e.color), ["#12ab34", "#abc", "#f0a8", "#3b82f680"]);
+
+  // Duplicate names, weighted range normalization (1..100), removed winners, Unicode & emoji
+  const richEntries: WheelEntry[] = [
+    { id: "r1", label: "José 🏆", color: "#3b82f6", weight: 1 },
+    { id: "r2", label: "José 🏆", color: "#ef4444", weight: 5 },
+    { id: "r3", label: "François & Müller", color: "#10b981", weight: 100 },
+    { id: "r4", label: "Łukasz • 東京 🎉", color: "#f59e0b", weight: 999 }, // normalizes to 100
+    { id: "r5", label: "مرحبا", color: "#8b5cf6", weight: 0 }, // normalizes to omitted (1)
+  ];
+  const richResults = ["Removed Winner #1", "José 🏆", "Expired Contestant", "Łukasz • 東京 🎉"];
+  const richTok = encodeWheelForShare(richEntries, "Intl 🎉 Wheel", richResults);
+  assert.ok(richTok.startsWith(W3_SHARE_PREFIX));
+  const richDec = decodeWheelFromShare(richTok);
+  assert.ok(richDec);
+  assert.equal(richDec.wheelName, "Intl 🎉 Wheel");
+  assert.deepEqual(
+    richDec.entries.map((e) => [e.label, e.color, e.weight ?? 1]),
+    [
+      ["José 🏆", "#3b82f6", 1],
+      ["José 🏆", "#ef4444", 5],
+      ["François & Müller", "#10b981", 100],
+      ["Łukasz • 東京 🎉", "#f59e0b", 100],
+      ["مرحبا", "#8b5cf6", 1],
+    ]
+  );
+  assert.deepEqual(richDec.results, richResults);
+
+  // Localized paths + Embed URL preservation
+  const embedLink = generateEmbedUrl(mixedColorEntries, {
+    wheelName: "Embed Check",
+    darkMode: true,
+    obsOverlay: true,
+  });
+  const embedParsed = new URL(embedLink);
+  assert.equal(embedParsed.pathname, "/embed");
+  assert.equal(embedParsed.searchParams.get("theme"), "dark");
+  assert.equal(embedParsed.searchParams.get("obs"), "1");
+  const embedDecoded = decodeWheelFromShare(embedParsed.searchParams.get("share")!);
+  assert.ok(embedDecoded && embedDecoded.entries.length === 4 && embedDecoded.wheelName === "Embed Check");
+
+  const localizedUrl = generateShareUrl(richEntries, "Ruleta", ["José 🏆"], "/ruleta-aleatoria");
+  const locParsed = new URL(localizedUrl);
+  assert.equal(locParsed.pathname, "/ruleta-aleatoria");
+  assert.ok(locParsed.searchParams.get("share")!.startsWith(W3_SHARE_PREFIX));
+
+  // Analytics PII safety with w3_ URLs
+  const cleanAnalytics = sanitizeAnalyticsParams({
+    tool_type: "shareable_wheels",
+    entry_count_bucket: "2-5",
+    name: "Alice",
+    winner: "Diana",
+    token: w3FiveToken,
+    share_url: `https://www.spinpickonline.com/wheel?share=${w3FiveToken}`,
+  });
+  assert.equal("name" in cleanAnalytics, false);
+  assert.equal("winner" in cleanAnalytics, false);
+  assert.equal("token" in cleanAnalytics, false);
+  assert.equal("share_url" in cleanAnalytics, false);
+  assert.equal(cleanAnalytics.tool_type, "shareable_wheels");
+
+  // Large 500-entry wheel + QR separation + >16000 char guard without truncation
+  const palette15 = generateDefaultColors(15);
+  const large200Entries: WheelEntry[] = Array.from({ length: 200 }, (_, i) => ({
+    id: `l-${i}`,
+    label: `Participant Number ${i + 1}`,
+    color: palette15[i % 15],
+  }));
+  const large200Url = generateShareUrl(large200Entries, "Large 200");
+  const large200Tok = new URL(large200Url).searchParams.get("share")!;
+  assert.ok(large200Tok.length > 1000 && large200Tok.length <= MAX_SHARE_TOKEN_LENGTH);
+  assert.equal(generateQrCodeMatrix(large200Url), null, "QR capacity stays separate and returns null cleanly");
+  const large200Dec = decodeWheelFromShare(large200Tok);
+  assert.ok(large200Dec && large200Dec.entries.length === 200, "URL >= QR limit must still decode cleanly");
+
+  const hugeOverflowEntries: WheelEntry[] = Array.from({ length: 1200 }, (_, i) => ({
+    id: `o-${i}`,
+    label: `Very Long Participant Entry Label Number ${i + 1} With Extra Text`,
+    color: `#${((i * 123457) & 0xffffff).toString(16).padStart(6, "0")}`,
+    weight: (i % 5) + 1,
+  }));
+  assert.equal(
+    encodeWheelForShare(hugeOverflowEntries),
+    "",
+    "Over-limit payload (>16000 chars) must return empty string rather than truncating entries"
+  );
+
+  // Giant TeamPicker-style team summary result (>2048 bytes, well inside 16000 token cap) must succeed without shrinking normal URLs
+  const giantTeamSummary = `Team 1: ${Array.from({ length: 240 }, (_, i) => `Player_${i + 1}`).join(", ")}`;
+  assert.ok(giantTeamSummary.length > 2500);
+  const giantResTok = encodeWheelForShare(legacyDecoded.entries, "Big Team Split", [giantTeamSummary]);
+  assert.ok(giantResTok.startsWith(W3_SHARE_PREFIX) && giantResTok.length <= MAX_SHARE_TOKEN_LENGTH);
+  const giantResDec = decodeWheelFromShare(giantResTok);
+  assert.ok(giantResDec && giantResDec.results?.[0] === giantTeamSummary);
+
+  // Strict binary corruption rejection
+  for (let cut = 1; cut < w3FiveToken.length - 1; cut++) {
+    assert.equal(decodeWheelFromShare(w3FiveToken.slice(0, cut)), null, `Truncated slice(${cut}) must return null`);
+  }
+  const baseBodyBytes = (() => {
+    // Re-encode clean 5 entries directly using Buffer from the known decoded payload test
+    const b64 = w3FiveToken.slice(W3_SHARE_PREFIX.length);
+    return new Uint8Array(Buffer.from(b64, "base64url"));
+  })();
+
+  const corruptedTokens = [
+    W3_SHARE_PREFIX,
+    `${W3_SHARE_PREFIX}A`,
+    `${W3_SHARE_PREFIX}bad$token`,
+    `${w3FiveToken}AA`, // extra trailing padding/data
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([...baseBodyBytes, 0x00]))}`, // trailing byte
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([baseBodyBytes[0] | 0x20, ...baseBodyBytes.slice(1)]))}`, // unsupported flag bit
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x04, 0x01, 0x01, 0x41]))}`, // EXTENDED_COLORS without CUSTOM_COLORS
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x00, 99, 0x01, 0x01, 0x41]))}`, // invalid palette ID 99
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x10, 0x01, 0x01, 0x01, 0x41, 0]))}`, // weight 0 invalid
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x10, 0x01, 0x01, 0x01, 0x41, 101]))}`, // weight 101 invalid
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x08, 0x01, 0x01, 0x01, 0x41, 0x01, 0x04]))}`, // result idx=2 out of bounds for len=1
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x00, 0x01, 0x01, 0x02, 0xff, 0xfe]))}`, // fatal invalid UTF-8
+    `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array([0x00, 0x01, 0x80, 0x00, 0x01, 0x41]))}`, // overlong varint
+  ];
+  for (const badTok of corruptedTokens) {
+    assert.equal(decodeWheelFromShare(badTok), null, `Corrupted binary token must reject cleanly: ${badTok}`);
+  }
+
+  console.log("W3 BINARY CODEC & LEGACY REGRESSION TESTS PASSED: all assertions green.");
+
+  // Suite 7: Real Before/After URL Length Benchmarks (5, 10, 20, 50, 100, 200, 500 entries)
+  const counts = [5, 10, 20, 50, 100, 200, 500];
+  const classic = W3_PERMANENT_PALETTES[2];
+  console.log("\n=== SHARE URL SIZE BENCHMARK (Legacy v2 vs New w3_ Binary) ===");
+  for (const n of counts) {
+    const defEntries: WheelEntry[] = Array.from({ length: n }, (_, i) => ({
+      id: `d-${i}`,
+      label: i === 0 ? "Alice" : i === 1 ? "Bob" : i === 2 ? "Charlie" : i === 3 ? "Diana" : i === 4 ? "Eve" : `Player ${i + 1}`,
+      color: classic[i % classic.length],
+    }));
+    const v2Tok = encodeLegacyV2ForBenchmark(defEntries, "", [defEntries[Math.min(3, n - 1)].label]);
+    const w3Tok = encodeWheelForShare(defEntries, "", [defEntries[Math.min(3, n - 1)].label]);
+    const v2Url = `https://www.spinpickonline.com/wheel?share=${v2Tok}`;
+    const w3Url = `https://www.spinpickonline.com/wheel?share=${w3Tok}`;
+    const reductionPct = (((v2Tok.length - w3Tok.length) / v2Tok.length) * 100).toFixed(1);
+    assert.ok(w3Tok.length < v2Tok.length, `w3_ must be smaller than v2 at n=${n}`);
+    assert.ok(w3Tok.length <= MAX_SHARE_TOKEN_LENGTH, `Default n=${n} must fit <= 16000 limit`);
+    const roundtrip = decodeWheelFromShare(w3Tok);
+    assert.ok(roundtrip && roundtrip.entries.length === n);
+    console.log(
+      `[Default n=${n}] token: ${v2Tok.length} -> ${w3Tok.length} chars (-${reductionPct}%) | full URL: ${v2Url.length} -> ${w3Url.length}`
+    );
+  }
+
+  for (const n of counts) {
+    const customWeightedEntries: WheelEntry[] = Array.from({ length: n }, (_, i) => ({
+      id: `cw-${i}`,
+      label: `José #${i + 1} 🎯`,
+      color: `#${((0x305070 + i * 7919) & 0xffffff).toString(16).padStart(6, "0")}`,
+      weight: (i % 4) + 1,
+    }));
+    const results = [customWeightedEntries[0].label, "Removed Winner", customWeightedEntries[n - 1].label];
+    const v2Tok = encodeLegacyV2ForBenchmark(customWeightedEntries, "Weighted Custom Wheel", results);
+    const w3Tok = encodeWheelForShare(customWeightedEntries, "Weighted Custom Wheel", results);
+    const v2Url = `https://www.spinpickonline.com/wheel?share=${v2Tok}`;
+    const w3Url = `https://www.spinpickonline.com/wheel?share=${w3Tok}`;
+    const reductionPct = (((v2Tok.length - w3Tok.length) / v2Tok.length) * 100).toFixed(1);
+    assert.ok(w3Tok.length < v2Tok.length && w3Tok.length <= MAX_SHARE_TOKEN_LENGTH);
+    const roundtrip = decodeWheelFromShare(w3Tok);
+    assert.ok(roundtrip && roundtrip.entries.length === n && roundtrip.results?.length === 3);
+    console.log(
+      `[Custom+Weighted+Intl+Results n=${n}] token: ${v2Tok.length} -> ${w3Tok.length} chars (-${reductionPct}%) | full URL: ${v2Url.length} -> ${w3Url.length}`
+    );
+  }
+}
+
 runClarityRegressionTests();
+runW3BinaryCodecTestsAndBenchmarks();

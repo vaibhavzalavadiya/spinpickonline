@@ -6,6 +6,7 @@ import {
   RecentWheelEntry,
 } from "./types";
 import { SITE_CONFIG } from "./constants";
+import { bytesToBase64Url, base64UrlToBytes } from "./share-helpers";
 
 export const DEFAULT_WHEEL_PREFS: WheelCustomizationPrefs = {
   spinSpeed: "normal",
@@ -427,8 +428,70 @@ export function formatResult(result: string): string {
 }
 
 // ============================================
-// SHARE LINK UTILITIES
+// SHARE LINK UTILITIES (v1/v2/JSON-v3 legacy + w3_ compact binary)
 // ============================================
+
+export const W3_SHARE_PREFIX = "w3_";
+export const MAX_SHARE_TOKEN_LENGTH = 16000;
+
+const W3_FLAG_HAS_NAME = 1 << 0;
+const W3_FLAG_CUSTOM_COLORS = 1 << 1;
+const W3_FLAG_EXTENDED_COLORS = 1 << 2;
+const W3_FLAG_HAS_RESULTS = 1 << 3;
+const W3_FLAG_HAS_WEIGHTS = 1 << 4;
+const W3_SUPPORTED_FLAGS_MASK =
+  W3_FLAG_HAS_NAME |
+  W3_FLAG_CUSTOM_COLORS |
+  W3_FLAG_EXTENDED_COLORS |
+  W3_FLAG_HAS_RESULTS |
+  W3_FLAG_HAS_WEIGHTS;
+
+const W3_COLOR_MODE_RGB = 0;
+const W3_COLOR_MODE_RGBA = 1;
+const W3_COLOR_MODE_LITERAL = 2;
+
+const MAX_W3_ENTRIES = 5000;
+const MAX_W3_RESULTS = 5000;
+const MAX_W3_NAME_BYTES = 1024;
+const MAX_W3_LABEL_BYTES = 4096;
+const MAX_W3_RESULT_BYTES = 8192;
+const MAX_W3_LITERAL_COLOR_BYTES = 32;
+
+const utf8Encoder = new TextEncoder();
+const utf8FatalDecoder = new TextDecoder("utf-8", { fatal: true });
+
+/**
+ * Immutable, version-locked palettes keyed by permanent numeric IDs.
+ * Never reorder, mutate, or repurpose existing IDs so older shared links
+ * always keep their original slice colors even if UI palettes evolve.
+ */
+export const W3_PERMANENT_PALETTES: Readonly<Record<number, readonly string[]>> = Object.freeze({
+  1: Object.freeze([
+    "#FF6B6B", "#4ECDC4", "#45B7D1", "#FFA07A", "#98D8C8",
+    "#F7DC6F", "#BB8FCE", "#85C1E2", "#F8B739", "#52BE80",
+    "#EC7063", "#5DADE2", "#58D68D", "#F4D03F", "#AF7AC5",
+  ]),
+  2: Object.freeze([
+    "#3b82f6", "#ef4444", "#10b981", "#f59e0b", "#8b5cf6", "#ec4899", "#06b6d4", "#f97316",
+  ]),
+  3: Object.freeze([
+    "#93c5fd", "#fda4af", "#86efac", "#fde047", "#d8b4fe", "#fdba74", "#a5f3fc", "#f9a8d4",
+  ]),
+  4: Object.freeze([
+    "#00d2ff", "#ff2a85", "#84cc16", "#facc15", "#7c3aed", "#ff6d00", "#14b8a6", "#e11d48",
+  ]),
+  5: Object.freeze([
+    "#0284c7", "#0d9488", "#2563eb", "#06b6d4", "#4f46e5", "#0891b2", "#3b82f6", "#10b981",
+  ]),
+  6: Object.freeze([
+    "#dc2626", "#ea580c", "#d97706", "#ca8a04", "#db2777", "#9333ea", "#e11d48", "#f59e0b",
+  ]),
+  7: Object.freeze([
+    "#3b82f6", "#ef4444", "#22c55e", "#f59e0b", "#8b5cf6",
+  ]),
+});
+
+const W3_PALETTE_IDS = Object.keys(W3_PERMANENT_PALETTES).map(Number);
 
 interface ShareableWheelData {
   entries: { l: string; c: string }[]; // l=label, c=color (shortened for URL)
@@ -454,12 +517,123 @@ function decodeBase64Flexible(encodedData: string): string {
   while (normalized.length % 4 !== 0) {
     normalized += "=";
   }
-  return decodeURIComponent(atob(normalized));
+  const binary = atob(normalized);
+  try {
+    return decodeURIComponent(binary);
+  } catch {
+    // Support raw UTF-8 JSON Base64 tokens without percent-escaping
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return utf8FatalDecoder.decode(bytes);
+  }
 }
 
-// Encode wheel data for sharing via URL (URL-safe Base64)
-export function encodeWheelForShare(entries: WheelEntry[], wheelName?: string, results?: string[]): string {
-  // v2 format: ["v2", "wheelName", ["label1", "color1", ...], ["result1", ...], [optional weights]]
+function writeVarint(out: number[], value: number): void {
+  let v = value >>> 0;
+  while (v >= 0x80) {
+    out.push((v & 0x7f) | 0x80);
+    v >>>= 7;
+  }
+  out.push(v);
+}
+
+function readVarint(bytes: Uint8Array, state: { cursor: number }): number | null {
+  let result = 0;
+  let shift = 0;
+  while (true) {
+    if (state.cursor >= bytes.length || shift > 21) return null;
+    const b = bytes[state.cursor++];
+    // Reject non-canonical overlong varints
+    if (shift > 0 && b === 0) return null;
+    result |= (b & 0x7f) << shift;
+    if ((b & 0x80) === 0) {
+      return result >>> 0;
+    }
+    shift += 7;
+  }
+}
+
+function byteToHex(b: number): string {
+  return b.toString(16).padStart(2, "0");
+}
+
+function normalizeShareColor(rawColor: string, fallback: string): string {
+  const trimmed = typeof rawColor === "string" ? rawColor.trim() : "";
+  if (/^#[0-9a-fA-F]{3,8}$/.test(trimmed)) {
+    return trimmed;
+  }
+  return fallback;
+}
+
+function findMatchingPermanentPaletteId(colors: string[]): number | null {
+  for (const id of W3_PALETTE_IDS) {
+    const palette = W3_PERMANENT_PALETTES[id];
+    if (colors.length === 0) continue;
+    let matches = true;
+    for (let i = 0; i < colors.length; i++) {
+      const target = palette[i % palette.length];
+      if (colors[i].toLowerCase() !== target.toLowerCase()) {
+        matches = false;
+        break;
+      }
+    }
+    if (matches) return id;
+  }
+  return null;
+}
+
+function isStandardLower6Hex(color: string): boolean {
+  return /^#[0-9a-fA-F]{6}$/.test(color);
+}
+
+function is8HexColor(color: string): boolean {
+  return /^#[0-9a-fA-F]{8}$/.test(color);
+}
+
+function pushColorBytes(out: number[], color: string, extendedMode: boolean): void {
+  if (!extendedMode) {
+    const hex = color.slice(1);
+    out.push(
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16)
+    );
+    return;
+  }
+
+  if (isStandardLower6Hex(color)) {
+    out.push(W3_COLOR_MODE_RGB);
+    const hex = color.slice(1);
+    out.push(
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16)
+    );
+  } else if (is8HexColor(color)) {
+    out.push(W3_COLOR_MODE_RGBA);
+    const hex = color.slice(1);
+    out.push(
+      parseInt(hex.slice(0, 2), 16),
+      parseInt(hex.slice(2, 4), 16),
+      parseInt(hex.slice(4, 6), 16),
+      parseInt(hex.slice(6, 8), 16)
+    );
+  } else {
+    const colorBytes = utf8Encoder.encode(color);
+    out.push(W3_COLOR_MODE_LITERAL);
+    writeVarint(out, colorBytes.length);
+    for (let i = 0; i < colorBytes.length; i++) {
+      out.push(colorBytes[i]);
+    }
+  }
+}
+
+/**
+ * Legacy v2 JSON+URL-safe Base64 encoder kept strictly for benchmark/regression tests.
+ */
+export function encodeLegacyV2ForBenchmark(entries: WheelEntry[], wheelName?: string, results?: string[]): string {
   const compactEntries: string[] = [];
   const weights: number[] = [];
   let hasCustomWeights = false;
@@ -482,19 +656,280 @@ export function encodeWheelForShare(entries: WheelEntry[], wheelName?: string, r
     data.push(weights);
   }
 
+  return toUrlSafeBase64(JSON.stringify(data));
+}
+
+// Encode wheel data using compact w3_ binary framing (lossless & 100% client-side)
+export function encodeWheelForShare(entries: WheelEntry[], wheelName?: string, results?: string[]): string {
+  if (!Array.isArray(entries) || entries.length === 0 || entries.length > MAX_W3_ENTRIES) {
+    return "";
+  }
+
   try {
-    return toUrlSafeBase64(JSON.stringify(data));
+    const defaultPalette = generateDefaultColors(entries.length);
+    const normalizedEntries: { label: string; color: string; weight: number }[] = [];
+    for (let i = 0; i < entries.length; i++) {
+      const raw = entries[i];
+      const label = typeof raw?.label === "string" ? raw.label.trim() : "";
+      if (!label) continue;
+      const color = normalizeShareColor(raw.color, defaultPalette[i % defaultPalette.length]);
+      const weight = getEntryWeight(raw);
+      normalizedEntries.push({ label, color, weight });
+    }
+
+    if (normalizedEntries.length === 0) return "";
+
+    const colors = normalizedEntries.map((e) => e.color);
+    const matchedPaletteId = findMatchingPermanentPaletteId(colors);
+    const hasCustomColors = matchedPaletteId === null;
+    const hasExtendedColors =
+      hasCustomColors && colors.some((c) => !isStandardLower6Hex(c));
+
+    const cleanName = typeof wheelName === "string" ? wheelName.trim() : "";
+    const hasName = cleanName.length > 0;
+
+    const cleanResults = Array.isArray(results)
+      ? results.filter((r): r is string => typeof r === "string")
+      : [];
+    const hasResults = cleanResults.length > 0 && cleanResults.length <= MAX_W3_RESULTS;
+    if (Array.isArray(results) && results.length > MAX_W3_RESULTS) {
+      return "";
+    }
+
+    const hasWeights = normalizedEntries.some((e) => e.weight !== 1);
+
+    let flags = 0;
+    if (hasName) flags |= W3_FLAG_HAS_NAME;
+    if (hasCustomColors) flags |= W3_FLAG_CUSTOM_COLORS;
+    if (hasExtendedColors) flags |= W3_FLAG_EXTENDED_COLORS;
+    if (hasResults) flags |= W3_FLAG_HAS_RESULTS;
+    if (hasWeights) flags |= W3_FLAG_HAS_WEIGHTS;
+
+    const out: number[] = [flags];
+
+    if (!hasCustomColors && matchedPaletteId !== null) {
+      out.push(matchedPaletteId);
+    }
+
+    if (hasName) {
+      const nameBytes = utf8Encoder.encode(cleanName);
+      if (nameBytes.length > MAX_W3_NAME_BYTES) return "";
+      writeVarint(out, nameBytes.length);
+      for (let i = 0; i < nameBytes.length; i++) {
+        out.push(nameBytes[i]);
+      }
+    }
+
+    writeVarint(out, normalizedEntries.length);
+
+    // Map exact label strings to first entry index for compact winner history references
+    const labelToIndex = new Map<string, number>();
+    for (let i = 0; i < normalizedEntries.length; i++) {
+      const entry = normalizedEntries[i];
+      if (!labelToIndex.has(entry.label)) {
+        labelToIndex.set(entry.label, i);
+      }
+      const labelBytes = utf8Encoder.encode(entry.label);
+      if (labelBytes.length === 0 || labelBytes.length > MAX_W3_LABEL_BYTES) return "";
+      writeVarint(out, labelBytes.length);
+      for (let j = 0; j < labelBytes.length; j++) {
+        out.push(labelBytes[j]);
+      }
+
+      if (hasCustomColors) {
+        if (hasExtendedColors && !isStandardLower6Hex(entry.color) && !is8HexColor(entry.color)) {
+          if (utf8Encoder.encode(entry.color).length > MAX_W3_LITERAL_COLOR_BYTES) return "";
+        }
+        pushColorBytes(out, entry.color, hasExtendedColors);
+      }
+
+      if (hasWeights) {
+        out.push(entry.weight);
+      }
+    }
+
+    if (hasResults) {
+      writeVarint(out, cleanResults.length);
+      for (let i = 0; i < cleanResults.length; i++) {
+        const resLabel = cleanResults[i];
+        const matchedIdx = labelToIndex.get(resLabel);
+        if (matchedIdx !== undefined) {
+          writeVarint(out, (matchedIdx << 1) | 0);
+        } else {
+          const resBytes = utf8Encoder.encode(resLabel);
+          if (resBytes.length > MAX_W3_RESULT_BYTES) return "";
+          writeVarint(out, (resBytes.length << 1) | 1);
+          for (let j = 0; j < resBytes.length; j++) {
+            out.push(resBytes[j]);
+          }
+        }
+      }
+    }
+
+    const token = `${W3_SHARE_PREFIX}${bytesToBase64Url(new Uint8Array(out))}`;
+    // Enforce decoder token limit strictly — never generate truncated/unusable URLs
+    if (token.length > MAX_SHARE_TOKEN_LENGTH) {
+      return "";
+    }
+    return token;
   } catch (error) {
     console.error("Failed to encode wheel data:", error);
     return "";
   }
 }
 
-// Decode wheel data from shared URL with strict validation
+function decodeW3BinaryWheel(tokenBody: string): { entries: WheelEntry[]; wheelName?: string; results?: string[] } | null {
+  try {
+    const bytes = base64UrlToBytes(tokenBody, true);
+    if (!bytes || bytes.length < 3) return null;
+
+    const state = { cursor: 0 };
+    const flags = bytes[state.cursor++];
+    if ((flags & ~W3_SUPPORTED_FLAGS_MASK) !== 0) return null;
+
+    const hasName = (flags & W3_FLAG_HAS_NAME) !== 0;
+    const hasCustomColors = (flags & W3_FLAG_CUSTOM_COLORS) !== 0;
+    const hasExtendedColors = (flags & W3_FLAG_EXTENDED_COLORS) !== 0;
+    const hasResults = (flags & W3_FLAG_HAS_RESULTS) !== 0;
+    const hasWeights = (flags & W3_FLAG_HAS_WEIGHTS) !== 0;
+
+    if (hasExtendedColors && !hasCustomColors) return null;
+
+    let palette: readonly string[] | null = null;
+    if (!hasCustomColors) {
+      if (state.cursor >= bytes.length) return null;
+      const paletteId = bytes[state.cursor++];
+      palette = W3_PERMANENT_PALETTES[paletteId] ?? null;
+      if (!palette) return null;
+    }
+
+    let wheelName: string | undefined;
+    if (hasName) {
+      const nameLen = readVarint(bytes, state);
+      if (nameLen === null || nameLen < 1 || nameLen > MAX_W3_NAME_BYTES || state.cursor + nameLen > bytes.length) {
+        return null;
+      }
+      const decodedName = utf8FatalDecoder.decode(bytes.subarray(state.cursor, state.cursor + nameLen)).trim();
+      state.cursor += nameLen;
+      if (!decodedName) return null;
+      wheelName = decodedName;
+    }
+
+    const entryCount = readVarint(bytes, state);
+    if (entryCount === null || entryCount < 1 || entryCount > MAX_W3_ENTRIES) {
+      return null;
+    }
+
+    const entries: WheelEntry[] = [];
+    for (let i = 0; i < entryCount; i++) {
+      const labelLen = readVarint(bytes, state);
+      if (labelLen === null || labelLen < 1 || labelLen > MAX_W3_LABEL_BYTES || state.cursor + labelLen > bytes.length) {
+        return null;
+      }
+      const label = utf8FatalDecoder.decode(bytes.subarray(state.cursor, state.cursor + labelLen)).trim();
+      state.cursor += labelLen;
+      if (!label) return null;
+
+      let color: string;
+      if (!hasCustomColors) {
+        color = palette![i % palette!.length];
+      } else if (!hasExtendedColors) {
+        if (state.cursor + 3 > bytes.length) return null;
+        color = `#${byteToHex(bytes[state.cursor])}${byteToHex(bytes[state.cursor + 1])}${byteToHex(bytes[state.cursor + 2])}`;
+        state.cursor += 3;
+      } else {
+        if (state.cursor >= bytes.length) return null;
+        const colorMode = bytes[state.cursor++];
+        if (colorMode === W3_COLOR_MODE_RGB) {
+          if (state.cursor + 3 > bytes.length) return null;
+          color = `#${byteToHex(bytes[state.cursor])}${byteToHex(bytes[state.cursor + 1])}${byteToHex(bytes[state.cursor + 2])}`;
+          state.cursor += 3;
+        } else if (colorMode === W3_COLOR_MODE_RGBA) {
+          if (state.cursor + 4 > bytes.length) return null;
+          color = `#${byteToHex(bytes[state.cursor])}${byteToHex(bytes[state.cursor + 1])}${byteToHex(bytes[state.cursor + 2])}${byteToHex(bytes[state.cursor + 3])}`;
+          state.cursor += 4;
+        } else if (colorMode === W3_COLOR_MODE_LITERAL) {
+          const colorLen = readVarint(bytes, state);
+          if (
+            colorLen === null ||
+            colorLen < 2 ||
+            colorLen > MAX_W3_LITERAL_COLOR_BYTES ||
+            state.cursor + colorLen > bytes.length
+          ) {
+            return null;
+          }
+          const rawColor = utf8FatalDecoder.decode(bytes.subarray(state.cursor, state.cursor + colorLen));
+          state.cursor += colorLen;
+          if (!/^#[0-9a-fA-F]{3,8}$/.test(rawColor)) return null;
+          color = rawColor;
+        } else {
+          return null;
+        }
+      }
+
+      let weight: number | undefined;
+      if (hasWeights) {
+        if (state.cursor >= bytes.length) return null;
+        const w = bytes[state.cursor++];
+        if (w < 1 || w > 100) return null;
+        if (w > 1) weight = w;
+      }
+
+      entries.push({
+        id: generateEntryId(),
+        label,
+        color,
+        ...(weight ? { weight } : {}),
+      });
+    }
+
+    let results: string[] | undefined;
+    if (hasResults) {
+      const resultCount = readVarint(bytes, state);
+      if (resultCount === null || resultCount < 1 || resultCount > MAX_W3_RESULTS) {
+        return null;
+      }
+      const parsedResults: string[] = [];
+      for (let i = 0; i < resultCount; i++) {
+        const tag = readVarint(bytes, state);
+        if (tag === null) return null;
+        if ((tag & 1) === 0) {
+          const entryIdx = tag >>> 1;
+          if (entryIdx < 0 || entryIdx >= entries.length) return null;
+          parsedResults.push(entries[entryIdx].label);
+        } else {
+          const resLen = tag >>> 1;
+          if (resLen > MAX_W3_RESULT_BYTES || state.cursor + resLen > bytes.length) return null;
+          const resStr = utf8FatalDecoder.decode(bytes.subarray(state.cursor, state.cursor + resLen));
+          state.cursor += resLen;
+          parsedResults.push(resStr);
+        }
+      }
+      results = parsedResults;
+    }
+
+    // Strict EOF validation — reject any unexpected trailing bytes
+    if (state.cursor !== bytes.length) {
+      return null;
+    }
+
+    return { entries, wheelName, results };
+  } catch {
+    return null;
+  }
+}
+
+// Decode wheel data from shared URL with strict validation (supports w3_ binary + legacy v1/v2/JSON-v3)
 export function decodeWheelFromShare(encodedData: string): { entries: WheelEntry[]; wheelName?: string; results?: string[] } | null {
   try {
-    if (!encodedData || encodedData.length > 16000) return null;
-    const jsonString = decodeBase64Flexible(encodedData);
+    if (!encodedData || encodedData.length > MAX_SHARE_TOKEN_LENGTH) return null;
+
+    const trimmed = encodedData.trim();
+    if (trimmed.startsWith(W3_SHARE_PREFIX)) {
+      return decodeW3BinaryWheel(trimmed.slice(W3_SHARE_PREFIX.length));
+    }
+
+    const jsonString = decodeBase64Flexible(trimmed);
     const data = JSON.parse(jsonString);
 
     // Handle v2 (compact array format, with optional v2[4] weights)

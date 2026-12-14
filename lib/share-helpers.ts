@@ -1,5 +1,57 @@
 import { SITE_CONFIG } from "./constants";
 
+const URL_SAFE_BASE64_REGEX = /^[A-Za-z0-9_-]+$/;
+
+/**
+ * Converts raw bytes into an unpadded URL-safe Base64 string.
+ * Processes bytes in a loop to avoid call-stack limits on large arrays.
+ */
+export function bytesToBase64Url(bytes: Uint8Array): string {
+  if (bytes.length === 0) return "";
+  if (typeof btoa === "function") {
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) {
+      binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  return Buffer.from(bytes).toString("base64url");
+}
+
+/**
+ * Decodes a URL-safe Base64 string back into raw bytes.
+ * When `strict` is true, rejects non-Base64URL characters instead of silently ignoring them.
+ */
+export function base64UrlToBytes(token: string, strict: boolean = false): Uint8Array | null {
+  try {
+    if (!token) return null;
+    if (strict && !URL_SAFE_BASE64_REGEX.test(token)) {
+      return null;
+    }
+
+    let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
+    const mod = base64.length % 4;
+    if (strict && mod === 1) {
+      return null;
+    }
+    if (mod !== 0) {
+      base64 += "=".repeat(4 - mod);
+    }
+
+    if (typeof atob === "function") {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes;
+    }
+    return new Uint8Array(Buffer.from(base64, "base64"));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Encodes a JSON-serializable state object into a URL-safe Base64 token.
  * Safe for Unicode (accents, emojis, international football player names).
@@ -8,14 +60,7 @@ export function encodeToolState<T>(payload: T): string {
   try {
     const json = JSON.stringify(payload);
     const bytes = new TextEncoder().encode(json);
-    let binary = "";
-    for (let i = 0; i < bytes.length; i++) {
-      binary += String.fromCharCode(bytes[i]);
-    }
-    if (typeof btoa === "function") {
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    }
-    return Buffer.from(bytes).toString("base64url");
+    return bytesToBase64Url(bytes);
   } catch {
     return "";
   }
@@ -27,22 +72,8 @@ export function encodeToolState<T>(payload: T): string {
 export function decodeToolState<T>(token: string): T | null {
   try {
     if (!token || token.length > 16000) return null;
-    let base64 = token.replace(/-/g, "+").replace(/_/g, "/");
-    while (base64.length % 4 !== 0) {
-      base64 += "=";
-    }
-
-    let bytes: Uint8Array;
-    if (typeof atob === "function") {
-      const binary = atob(base64);
-      bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-    } else {
-      bytes = new Uint8Array(Buffer.from(base64, "base64"));
-    }
-
+    const bytes = base64UrlToBytes(token, false);
+    if (!bytes) return null;
     const json = new TextDecoder().decode(bytes);
     return JSON.parse(json) as T;
   } catch {
