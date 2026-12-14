@@ -46,14 +46,14 @@ export function WheelPageTemplate({
         <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white">
             {/* Interactive Wheel Section */}
             {showWheel && (
-                <section id="try-wheel" className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-white">
+                <section id="try-wheel" className="pb-10 lg:pb-16 lg:pt-10 sm:pt-8 pt-5 bg-white">
                     <div className="container mx-auto px-4">
-                        <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                            <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">{h1}</h1>
+                        <div className="text-center lg:mb-12 sm:mb-8 mb-3">
+                            <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-1.5 sm:mb-4">{h1}</h1>
                             <p className="text-xs lg:text-base text-gray-600 max-w-2xl mx-auto">{description}</p>
                         </div>
-                        <HomeWheel 
-                            defaultEntries={defaultEntries} 
+                        <HomeWheel
+                            defaultEntries={defaultEntries}
                             storageKey={storageKey}
                             disableStorage={disableStorage}
                             presetModes={presetModes}

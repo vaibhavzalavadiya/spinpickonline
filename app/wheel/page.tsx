@@ -55,7 +55,7 @@ export default function WheelPage() {
     <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
       <div className="container px-4 mx-auto lg:py-12 sm:py-8 py-4">
         <div className="text-center lg:mb-12 sm:mb-8 mb-3">
-          <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2">
+          <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 lg:mb-4">
             Create Your Random Picker Wheel
           </h1>
           <p className="text-xs sm:text-base text-gray-600 max-w-2xl mx-auto">
