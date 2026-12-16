@@ -198,7 +198,7 @@ export default function Header() {
                 type="button"
                 onClick={() => setMobileMenuOpen(true)}
                 aria-label="Open menu"
-                className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-lg cursor-pointer hover:bg-gray-100"
+                className="inline-flex items-center justify-center p-1 rounded-lg cursor-pointer hover:bg-gray-100"
               >
                 <FiMenu className="text-2xl text-gray-700" />
               </button>
@@ -244,7 +244,7 @@ export default function Header() {
             type="button"
             onClick={() => setMobileMenuOpen(false)}
             aria-label="Close menu"
-            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center p-2 rounded-lg cursor-pointer hover:bg-gray-100"
+            className="inline-flex items-center justify-center rounded-lg cursor-pointer hover:bg-gray-100"
           >
             <FiX className="text-2xl text-gray-700" />
           </button>
