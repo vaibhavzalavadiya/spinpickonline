@@ -83,29 +83,19 @@ export default function RuletaParaCompartirPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <section className="pb-8 lg:pb-14 lg:pt-8 pt-5 bg-gradient-to-b from-pink-50/60 to-white">
+      <section className="pb-8 lg:pb-12 lg:pt-6 pt-4 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
-          <nav aria-label="Breadcrumb" className="mb-3 flex justify-center text-xs text-gray-500">
+          <nav aria-label="Breadcrumb" className="mb-3 flex text-xs text-[#59627B]">
             <ol className="flex items-center gap-1.5">
               <li>
-                <Link href="/ruleta-aleatoria" className="hover:text-blue-600 transition-colors">
+                <Link href="/ruleta-aleatoria" className="hover:text-[#245BFF] transition-colors">
                   Ruleta Aleatoria
                 </Link>
               </li>
               <li>/</li>
-              <li className="text-gray-800 font-semibold">Ruleta para Compartir</li>
+              <li className="text-[#10132E] font-semibold">Ruleta para Compartir</li>
             </ol>
           </nav>
-
-          <div className="text-center lg:mb-8 sm:mb-6 mb-4">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
-              Crea una Ruleta para Compartir
-            </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
-              Diseña tu <strong>ruleta personalizada para compartir</strong> con título, colores y pesos, y envíala
-              por WhatsApp o enlace directo sin que nadie tenga que registrarse.
-            </p>
-          </div>
 
           <HomeWheel
             defaultEntries={ES_SHAREABLE_PRESETS[0].entries}
@@ -115,6 +105,16 @@ export default function RuletaParaCompartirPage() {
             presetModes={ES_SHAREABLE_PRESETS}
             showWheelNameInput
             showClearAll
+            titleSlot={
+              <div>
+                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                  Crea una Ruleta para Compartir
+                </h1>
+                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+                  Diseña tu <strong>ruleta personalizada para compartir</strong> con título, colores y pesos, y envíala por WhatsApp o enlace directo sin que nadie tenga que registrarse.
+                </p>
+              </div>
+            }
           />
         </div>
       </section>

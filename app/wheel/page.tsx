@@ -52,17 +52,8 @@ const WHEEL_STARTER_PRESETS: WheelPresetMode[] = [
 
 export default function WheelPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-white">
-      <div className="container px-4 mx-auto lg:py-12 sm:py-8 py-4">
-        <div className="text-center lg:mb-12 sm:mb-8 mb-3">
-          <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 lg:mb-4">
-            Create Your Random Picker Wheel
-          </h1>
-          <p className="text-xs sm:text-base text-gray-600 max-w-2xl mx-auto">
-            Add unlimited names, adjust custom slice weights, paste lists directly, and share or embed your wheel anywhere.
-          </p>
-        </div>
-
+    <div className="min-h-screen bg-[#F7F8FC]">
+      <div className="container px-3 sm:px-4 mx-auto lg:py-8 sm:py-6 py-4">
         <HomeWheel
           storageKey="wheelState"
           showWheelNameInput
@@ -70,6 +61,16 @@ export default function WheelPage() {
           showFullEditorLink={false}
           shareTargetPath="/wheel"
           presetModes={WHEEL_STARTER_PRESETS}
+          titleSlot={
+            <div>
+              <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                Create Your Random Picker Wheel
+              </h1>
+              <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+                Add unlimited names, adjust custom slice weights, paste lists directly, and share or embed anywhere.
+              </p>
+            </div>
+          }
         />
       </div>
 

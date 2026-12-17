@@ -36,8 +36,9 @@ export default function Wheel({
   onSegmentTick,
   darkMode = false,
   spinDurationMs = 3000,
-  pointerColor = "#2563eb",
+  pointerColor,
 }: WheelProps) {
+  const resolvedPointerColor = pointerColor || (darkMode ? "#38BDF8" : "#10132E");
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const offscreenCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -112,11 +113,11 @@ export default function Wheel({
       ctx.lineTo(-arrowSize / 2, 0);
       ctx.lineTo(arrowSize / 2, 0);
       ctx.closePath();
-      ctx.fillStyle = pointerColor;
+      ctx.fillStyle = resolvedPointerColor;
       ctx.fill();
       ctx.restore();
     },
-    [canvasSize.width, canvasSize.height, darkMode, pointerColor]
+    [canvasSize.width, canvasSize.height, darkMode, resolvedPointerColor]
   );
 
   // Pre-render wheel rim + slices + labels ONLY when segments, dimensions, or theme change (NOT per frame!)
@@ -147,12 +148,12 @@ export default function Wheel({
     // Outer rim
     octx.beginPath();
     octx.arc(centerX, centerY, radius + 6, 0, 2 * Math.PI);
-    octx.fillStyle = darkMode ? "#1e293b" : "#4a5568";
+    octx.fillStyle = darkMode ? "#1E293B" : "#10132E";
     octx.fill();
 
     octx.beginPath();
-    octx.arc(centerX, centerY, radius + 3, 0, 2 * Math.PI);
-    octx.fillStyle = darkMode ? "#334155" : "#718096";
+    octx.arc(centerX, centerY, radius + 2.5, 0, 2 * Math.PI);
+    octx.fillStyle = darkMode ? "#334155" : "#262B4E";
     octx.fill();
 
     const isMobile = typeof window !== "undefined" && window.innerWidth < 768;
@@ -365,7 +366,7 @@ export default function Wheel({
     <div className="flex flex-col items-center w-full">
       <div
         ref={containerRef}
-        className="relative w-full max-w-[340px] sm:max-w-[400px] md:max-w-[450px] aspect-square"
+        className="relative w-full max-w-[330px] sm:max-w-[390px] md:max-w-[430px] lg:max-w-[440px] xl:max-w-[460px] aspect-square"
       >
         <canvas
           ref={canvasRef}
@@ -380,7 +381,7 @@ export default function Wheel({
           role="button"
           aria-disabled={isSpinning || entries.length === 0}
           aria-label={`Spin interactive wheel with ${entries.length} options`}
-          className={`w-full h-full select-none rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-500/60 ${
+          className={`w-full h-full select-none rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#245BFF]/50 ${
             isSpinning || entries.length === 0 ? "cursor-default" : "cursor-pointer"
           }`}
         >
@@ -391,17 +392,21 @@ export default function Wheel({
           type="button"
           onClick={handleSpin}
           disabled={isSpinning || entries.length === 0}
-          className={`absolute cursor-pointer top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full shadow-xl border-4 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-all transform hover:scale-110 active:scale-95 z-10 ${
+          className={`absolute cursor-pointer top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-full shadow-lg border-2 flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed transition-transform hover:scale-105 active:scale-95 z-10 ${
             darkMode
               ? "bg-slate-900 border-slate-600 hover:bg-slate-800 hover:border-blue-400"
-              : "bg-white border-gray-200 hover:bg-blue-50 hover:border-blue-300"
+              : "bg-white border-[#E4E8F2] hover:border-[#245BFF]/50"
           }`}
           aria-label="Spin the wheel"
         >
           {isSpinning ? (
-            <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin" />
+            <div className="w-7 h-7 border-[3px] border-[#245BFF] border-t-transparent rounded-full animate-spin" />
           ) : (
-            <FiPlay className={`text-4xl ml-1 ${darkMode ? "text-blue-400" : "text-blue-600"}`} />
+            <FiPlay
+              className={`text-2xl sm:text-[26px] ml-0.5 ${
+                darkMode ? "text-blue-400 fill-blue-400" : "text-[#245BFF] fill-[#245BFF]"
+              }`}
+            />
           )}
         </button>
 

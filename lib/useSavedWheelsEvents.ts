@@ -3,6 +3,8 @@ import { SavedWheel, WheelEntry } from "./types";
 import { generateWheelId, saveWheelById, getSavedWheelById } from "./wheel-utils";
 import { getEntryCountBucket, trackEvent } from "./analytics";
 
+const PENDING_LOAD_KEY = "spinpick_pending_load_wheel_id";
+
 interface UseSavedWheelsEventsProps {
   entries: WheelEntry[];
   results: string[];
@@ -116,6 +118,24 @@ export function useSavedWheelsEvents({
     window.addEventListener("requestLoadWheel", handleLoadReq);
     window.addEventListener("requestUpdateWheel", handleUpdateReq);
     window.addEventListener("requestRenameWheel", handleRenameReq);
+
+    try {
+      const pendingId = window.sessionStorage?.getItem(PENDING_LOAD_KEY);
+      if (pendingId) {
+        window.sessionStorage.removeItem(PENDING_LOAD_KEY);
+        const pendingWheel = getSavedWheelById(pendingId);
+        if (pendingWheel) {
+          setEntries(pendingWheel.entries);
+          setResults(pendingWheel.results);
+          setResult(pendingWheel.results.length > 0 ? pendingWheel.results[pendingWheel.results.length - 1] : null);
+          if (setWheelName) setWheelName(pendingWheel.name);
+          if (setIsSharedView) setIsSharedView(false);
+          setToast({ message: `Loaded "${pendingWheel.name}"`, type: "success" });
+        }
+      }
+    } catch {
+      // ignore sessionStorage exceptions
+    }
 
     return () => {
       window.removeEventListener("requestSaveWheel", handleSaveReq);

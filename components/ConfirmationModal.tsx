@@ -64,39 +64,40 @@ export default function ConfirmationModal({
     return (
         <>
             <div
-                className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 animate-fade-in"
+                className="fixed inset-0 bg-[#10132E]/45 backdrop-blur-[2px] z-[75] animate-fade-in"
                 onClick={onCancel}
+                aria-hidden="true"
             />
             <div
-                className="fixed inset-0 z-50 flex items-center justify-center p-4 pointer-events-none"
+                className="fixed inset-0 z-[80] flex items-end sm:items-center justify-center p-0 sm:p-4 pointer-events-none"
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="confirmation-modal-title"
             >
                 <div
-                    className="bg-white sm:rounded-2xl rounded-xl shadow-2xl max-w-sm w-full pointer-events-auto animate-scale-in overflow-hidden"
+                    className="bg-white rounded-t-2xl sm:rounded-2xl border border-[#E4E8F2] shadow-2xl sm:max-w-sm w-full pointer-events-auto animate-scale-in overflow-hidden"
                     onClick={(e) => e.stopPropagation()}
                 >
-                    <div className="sm:p-6 p-4 text-center">
+                    <div className="sm:p-6 p-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] text-center">
                         <div className={`inline-flex items-center justify-center sm:w-16 sm:h-16 w-12 h-12 rounded-full sm:mb-4 mb-3 ${typeStyles[type]}`}>
                             <FiAlertTriangle className="sm:text-3xl text-2xl" />
                         </div>
 
-                        <h3 id="confirmation-modal-title" className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
-                        <p className="text-gray-600 sm:mb-8 mb-5 sm:text-base text-sm">{message}</p>
+                        <h3 id="confirmation-modal-title" className="text-lg sm:text-xl font-bold text-[#10132E] mb-2">{title}</h3>
+                        <p className="text-[#59627B] mb-5 text-sm">{message}</p>
 
-                        <div className="flex gap-3">
+                        <div className="flex gap-2.5">
                             <button
                                 type="button"
                                 onClick={onCancel}
-                                className="flex-1 min-h-[44px] px-4 py-2.5 sm:text-base text-sm bg-gray-100 text-gray-700 font-semibold rounded-xl hover:bg-gray-200 transition-all cursor-pointer"
+                                className="flex-1 min-h-[42px] px-4 py-2 text-sm bg-[#F7F8FC] border border-[#E4E8F2] text-[#10132E] font-semibold rounded-xl hover:bg-[#E4E8F2]/60 transition-all cursor-pointer"
                             >
                                 {cancelLabel}
                             </button>
                             <button
                                 type="button"
                                 onClick={onConfirm}
-                                className={`flex-1 min-h-[44px] px-4 py-2.5 sm:text-base text-sm text-white font-semibold rounded-xl transition-all shadow-md hover:shadow-lg cursor-pointer ${buttonStyles[type]}`}
+                                className={`flex-1 min-h-[42px] px-4 py-2 text-sm text-white font-bold rounded-xl transition-all shadow-sm cursor-pointer ${buttonStyles[type]}`}
                             >
                                 {confirmLabel}
                             </button>

@@ -20,6 +20,13 @@ import { encodeToolState, decodeToolState } from "../lib/share-helpers";
 import { encodeWheelForShare, decodeWheelFromShare, generateShareUrl } from "../lib/wheel-utils";
 import { HOMEPAGE_HREFLANG, TOOL_HREFLANG } from "../lib/seo";
 import { WHEEL_UI_LOCALES, SupportedLocale } from "../lib/wheel-locales";
+import {
+  TOOL_CATALOG,
+  TOOL_CATEGORY_GROUPS,
+  POPULAR_TOOLS,
+  LANGUAGE_OPTIONS,
+  detectLanguageFromPathname,
+} from "../lib/tool-catalog";
 import { LA_LIGA_2026_27_ENTRIES, ES_HUB_PRESETS, DE_PRESETS, ID_PRESETS, PT_PRESETS, FR_PRESETS } from "../lib/international-data";
 
 function runAllTests(): void {
@@ -296,7 +303,36 @@ function runAllTests(): void {
   }
   assert.equal(decodeWheelFromShare("%%%malformed-base64%%%"), null, "Malformed share payload must return null");
 
-  console.log("ALL UNIT TESTS PASSED: 11/11 suites green.");
+  // 12. Redesign UI Locales, Tool Catalog & Route Language Detection
+  for (const lang of langs) {
+    const dict = WHEEL_UI_LOCALES[lang];
+    assert.ok(dict.drawSettingsTitle.length > 0, `Missing drawSettingsTitle for ${lang}`);
+    assert.ok(dict.customWeightLabel.length > 0, `Missing customWeightLabel for ${lang}`);
+    assert.ok(dict.customizeWheelTitle.length > 0, `Missing customizeWheelTitle for ${lang}`);
+    assert.ok(dict.editEntriesTitle.length > 0, `Missing editEntriesTitle for ${lang}`);
+    assert.ok(dict.applyRulesBtn.length > 0, `Missing applyRulesBtn for ${lang}`);
+    assert.ok(dict.applyChangesBtn.length > 0, `Missing applyChangesBtn for ${lang}`);
+    assert.ok(dict.winnerChipLabel(3).includes("3"), `Missing winnerChipLabel for ${lang}`);
+    assert.ok(dict.winnerProgressLabel(1, 3).includes("1") && dict.winnerProgressLabel(1, 3).includes("3"));
+    assert.ok(dict.sittingOutNote("Alice").includes("Alice"));
+    assert.ok(dict.drawSummaryLine(3, 5).includes("3") && dict.drawSummaryLine(3, 5).includes("5"));
+    assert.ok(dict.entriesBadge(5).includes("5"));
+  }
+  assert.equal(POPULAR_TOOLS.length, 4);
+  assert.equal(LANGUAGE_OPTIONS.length, 6);
+  const uniqueToolHrefs = new Set(TOOL_CATALOG.map((t) => t.href));
+  assert.equal(uniqueToolHrefs.size, TOOL_CATALOG.length, "TOOL_CATALOG must have unique href paths");
+  const groupedCount = TOOL_CATEGORY_GROUPS.reduce((sum, g) => sum + g.items.length, 0);
+  assert.ok(groupedCount >= TOOL_CATALOG.length - POPULAR_TOOLS.length);
+  assert.equal(detectLanguageFromPathname("/").code, "en");
+  assert.equal(detectLanguageFromPathname("/ruleta-aleatoria").code, "es");
+  assert.equal(detectLanguageFromPathname("/generador-de-equipos").code, "es");
+  assert.equal(detectLanguageFromPathname("/zufallsrad").code, "de");
+  assert.equal(detectLanguageFromPathname("/roda-da-sorte").code, "pt");
+  assert.equal(detectLanguageFromPathname("/roue-aleatoire").code, "fr");
+  assert.equal(detectLanguageFromPathname("/roda-putar").code, "id");
+
+  console.log("ALL UNIT TESTS PASSED: 12/12 suites green.");
 }
 
 runAllTests();

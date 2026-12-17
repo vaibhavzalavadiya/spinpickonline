@@ -78,10 +78,10 @@ export default function TeamPickerPage() {
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
             />
-            <section className="py-8 lg:py-16">
-                <div className="container mx-auto px-4">
-                    <div className="text-center mb-6 lg:mb-12">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">Random Team Picker | Group Generator Wheel</h1>
+            <section className="py-6 sm:py-8 lg:py-12 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <div className="mb-4 lg:mb-6">
+                        <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-[#10132E]">Random Team Picker | Group Generator Wheel</h1>
                     </div>
                     <TeamPickerWheel />
                 </div>

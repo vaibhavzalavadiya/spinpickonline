@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, type ChangeEvent } from "react";
+import { useState, useEffect, useRef, type ChangeEvent, type ClipboardEvent } from "react";
 import { WheelEntry } from "@/lib/types";
 import Wheel from "@/components/Wheel";
 import AdSenseDisplay from "@/components/AdSenseDisplay";
@@ -103,6 +103,7 @@ const TEAM_PICKER_TEXT = {
     addBtn: "Add",
     yourEntries: "Your Entries",
     itemsLabel: "items",
+    undoLabel: "Undo",
     save: "Save",
     cancel: "Cancel",
     numTeamsLabel: "Number of Teams",
@@ -157,6 +158,7 @@ const TEAM_PICKER_TEXT = {
     addBtn: "Añadir",
     yourEntries: "Participantes",
     itemsLabel: "nombres",
+    undoLabel: "Deshacer",
     save: "Guardar",
     cancel: "Cancelar",
     numTeamsLabel: "Número de equipos",
@@ -232,10 +234,15 @@ export default function TeamPickerWheel({
   const [editValue, setEditValue] = useState("");
   const [activeTab, setActiveTab] = useState<"entries" | "teams">("entries");
   const [showBulkModal, setShowBulkModal] = useState(false);
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    type: "success" | "error" | "info";
+    action?: { label: string; onClick: () => void };
+  } | null>(null);
   const [copiedTeams, setCopiedTeams] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
   const newEntryInputRef = useRef<HTMLInputElement | null>(null);
+  const entriesPanelRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     trackEvent("tool_open", { tool_type: toolType, language: locale });
@@ -329,7 +336,7 @@ export default function TeamPickerWheel({
         }
       }
     }
-  }, [storageKey, toolType]);
+  }, [storageKey, toolType, locale, t.loadedExact, t.loadedRoster, t.teamPrefix]);
 
   useEffect(() => {
     if (!storageKey || typeof window === "undefined" || entries.length === 0) return;
@@ -358,11 +365,28 @@ export default function TeamPickerWheel({
   };
 
   const clearAllEntries = () => {
+    const prevEntries = entries;
+    const prevTeams = teams;
+    const prevWarning = rosterWarning;
     setEntries([]);
     setTeams([]);
     setRosterWarning(null);
     if (storageKey) safeLocalStorageRemove(storageKey);
-    setToast({ message: t.clearedMsg, type: "info" });
+    setToast({
+      message: t.clearedMsg,
+      type: "info",
+      action:
+        prevEntries.length > 0
+          ? {
+              label: t.undoLabel,
+              onClick: () => {
+                setEntries(prevEntries);
+                setTeams(prevTeams);
+                setRosterWarning(prevWarning);
+              },
+            }
+          : undefined,
+    });
   };
 
   const handleBulkAdd = (newLabels: string[]) => {
@@ -371,6 +395,7 @@ export default function TeamPickerWheel({
       setToast({ message: t.needOneName, type: "info" });
       return;
     }
+    const prevEntries = entries;
     const palette = generateDefaultColors(entries.length + cleaned.length);
     const addedEntries = cleaned.map((label, index) => ({
       id: generateEntryId(),
@@ -379,7 +404,24 @@ export default function TeamPickerWheel({
     }));
     setEntries([...entries, ...addedEntries]);
     trackEvent("entry_bulk_add", { tool_type: toolType, entry_count: cleaned.length, language: locale });
-    setToast({ message: t.addedPlayers(cleaned.length), type: "success" });
+    setToast({
+      message: t.addedPlayers(cleaned.length),
+      type: "success",
+      action: {
+        label: t.undoLabel,
+        onClick: () => setEntries(prevEntries),
+      },
+    });
+  };
+
+  const handleNewEntryPaste = (e: ClipboardEvent<HTMLInputElement>) => {
+    const clip = e.clipboardData?.getData("text") || "";
+    if (!clip.includes("\n") && !clip.includes("\r")) return;
+    const lines = clip.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length < 2) return;
+    e.preventDefault();
+    handleBulkAdd(lines);
+    setNewEntry("");
   };
 
   const handleSelectFootballFormat = (formatId: FootballMatchFormat) => {
@@ -438,7 +480,25 @@ export default function TeamPickerWheel({
   };
 
   const removeEntry = (id: string) => {
+    const idx = entries.findIndex((e) => e.id === id);
+    if (idx === -1) return;
+    const target = entries[idx];
     setEntries(entries.filter((e) => e.id !== id));
+    setToast({
+      message: `"${target.label}"`,
+      type: "info",
+      action: {
+        label: t.undoLabel,
+        onClick: () => {
+          setEntries((curr) => {
+            if (curr.some((item) => item.id === target.id)) return curr;
+            const restored = [...curr];
+            restored.splice(Math.min(idx, restored.length), 0, target);
+            return restored;
+          });
+        },
+      },
+    });
   };
 
   const shuffleEntries = () => {
@@ -463,7 +523,10 @@ export default function TeamPickerWheel({
   const saveEdit = () => {
     if (editingIndex === null) return;
     const trimmed = editValue.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      setToast({ message: t.needOneName, type: "info" });
+      return;
+    }
     const updatedEntries = [...entries];
     updatedEntries[editingIndex] = { ...updatedEntries[editingIndex], label: trimmed };
     setEntries(updatedEntries);
@@ -477,10 +540,30 @@ export default function TeamPickerWheel({
   };
 
   const resetToDefault = () => {
+    const prevEntries = entries;
+    const prevTeams = teams;
+    const prevWarning = rosterWarning;
     setEntries(resolvedDefaults);
     setTeams([]);
     setRosterWarning(null);
-    setToast({ message: t.resetMsg, type: "info" });
+    setToast({
+      message: t.resetMsg,
+      type: "info",
+      action: {
+        label: t.undoLabel,
+        onClick: () => {
+          setEntries(prevEntries);
+          setTeams(prevTeams);
+          setRosterWarning(prevWarning);
+        },
+      },
+    });
+  };
+
+  const scrollToEntriesEditor = () => {
+    setActiveTab("entries");
+    entriesPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => newEntryInputRef.current?.focus({ preventScroll: true }), 260);
   };
 
   const generateTeams = () => {
@@ -622,8 +705,8 @@ export default function TeamPickerWheel({
 
   return (
     <div className="w-full mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-[1.55fr_1fr] gap-5 sm:gap-6 lg:gap-12 items-start">
-        <div className="flex flex-col items-center justify-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] xl:grid-cols-[1.16fr_1fr] gap-5 sm:gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col items-center justify-start sp-card p-3.5 sm:p-5 lg:p-6">
           <div className="relative w-full max-w-3xl">
             <Wheel
               entries={entries}
@@ -635,13 +718,37 @@ export default function TeamPickerWheel({
             />
           </div>
 
+          <div className="lg:hidden w-full max-w-[440px] mx-auto mt-3 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={generateTeams}
+              disabled={isSpinning}
+              className="flex-1 min-w-0 min-h-[48px] px-4 py-2.5 cursor-pointer sp-btn-primary text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-sm sm:text-base active:scale-[0.98]"
+            >
+              <MdOutlineCasino className={`text-lg sm:text-xl shrink-0 ${isSpinning ? "animate-spin" : ""}`} />
+              <span className="truncate">{isSpinning ? t.generating : t.generateTeamsBtn}</span>
+            </button>
+            <button
+              type="button"
+              onClick={scrollToEntriesEditor}
+              className="shrink-0 min-h-[48px] px-3.5 py-2.5 bg-white border border-[#E4E8F2] hover:border-[#245BFF] text-[#10132E] font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer active:scale-95 transition-all whitespace-nowrap"
+              aria-label={`${t.entriesTab} (${entries.length})`}
+            >
+              <FiEdit2 className="text-sm shrink-0 text-[#59627B]" />
+              <span>{t.entriesTab} ({entries.length})</span>
+            </button>
+          </div>
+
           {/* Bounded Display Ad below wheel (Desktop only — hidden on mobile) */}
           <div className="hidden lg:block w-full max-w-2xl mt-7">
             <AdSenseDisplay slotId="6084518347" />
           </div>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl border-2 border-gray-100 overflow-hidden lg:sticky lg:top-24">
+        <div
+          ref={entriesPanelRef}
+          className="scroll-mt-20 sm:scroll-mt-24 bg-white rounded-2xl shadow-[0_2px_14px_rgba(16,19,46,0.05)] border border-[#E4E8F2] overflow-hidden lg:sticky lg:top-20"
+        >
           <div className="flex border-b-2 border-gray-100 bg-linear-to-r from-blue-50 to-purple-50">
             <button
               type="button"
@@ -757,11 +864,12 @@ export default function TeamPickerWheel({
                       type="text"
                       value={newEntry}
                       onChange={(e) => setNewEntry(e.target.value)}
+                      onPaste={handleNewEntryPaste}
                       onKeyDown={(e) => e.key === "Enter" && addEntry()}
                       placeholder={t.typeNamePlaceholder}
-                      className="flex-1 w-full sm:px-4 px-3 py-2 text-sm border-2 border-gray-200 rounded-lg focus:border-blue-400 transition-all bg-white"
+                      className="flex-1 w-full min-h-[44px] sm:px-4 px-3 py-2 text-base sm:text-sm border border-[#E4E8F2] rounded-xl focus:border-[#245BFF] transition-all bg-white"
                     />
-                    <button type="button" onClick={addEntry} className="min-h-[44px] sm:px-6 px-4 py-2 cursor-pointer bg-linear-to-r from-blue-600 to-purple-600 text-white rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all text-sm font-semibold shadow-md hover:shadow-lg">{t.addBtn}</button>
+                    <button type="button" onClick={addEntry} className="min-h-[44px] sm:px-6 px-4 py-2 cursor-pointer bg-[#245BFF] hover:brightness-95 text-white rounded-xl transition-all text-sm font-semibold shadow-sm">{t.addBtn}</button>
                   </div>
                 </div>
 
@@ -855,7 +963,7 @@ export default function TeamPickerWheel({
                   </label>
                 </div>
 
-                <button type="button" onClick={generateTeams} disabled={entries.length < numTeams || isSpinning} className="w-full min-h-[46px] cursor-pointer lg:text-lg text-sm lg:px-6 lg:py-3 px-4 py-2.5 bg-linear-to-r from-blue-600 to-purple-600 text-white font-bold rounded-xl hover:from-blue-700 hover:to-purple-700 disabled:from-gray-300 disabled:to-gray-400 disabled:cursor-not-allowed transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-3">
+                <button type="button" onClick={generateTeams} disabled={entries.length < numTeams || isSpinning} className="w-full min-h-[48px] cursor-pointer lg:text-lg text-sm lg:px-6 lg:py-3 px-4 py-2.5 sp-btn-primary text-white font-bold rounded-xl disabled:opacity-45 disabled:cursor-not-allowed transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-3">
                   {isSpinning ? (
                     <>
                       <MdOutlineCasino className="text-2xl animate-spin" />
@@ -970,7 +1078,14 @@ export default function TeamPickerWheel({
         </div>
       </div>
 
-      {toast && <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />}
+      {toast && (
+        <Toast
+          message={toast.message}
+          type={toast.type}
+          action={toast.action}
+          onClose={() => setToast(null)}
+        />
+      )}
       <BulkAddModal isOpen={showBulkModal} onClose={() => setShowBulkModal(false)} onAdd={handleBulkAdd} locale={locale} />
     </div>
   );

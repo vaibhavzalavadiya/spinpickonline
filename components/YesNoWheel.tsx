@@ -149,15 +149,15 @@ export default function YesNoWheel() {
     <>
       <Confetti isActive={showConfetti} />
 
-      <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-4 sm:gap-6 md:gap-8 lg:gap-12 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_1fr] gap-5 sm:gap-6 lg:gap-8 items-start">
         {/* Left: Wheel Section */}
-        <div className="flex flex-col items-center justify-start order-1 lg:order-1">
+        <div className="flex flex-col items-center justify-start order-1 lg:order-1 sp-card p-3.5 sm:p-5 lg:p-6">
           {question.trim() && (
-            <p className="mb-3 px-4 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-sm font-semibold text-blue-800 text-center max-w-md">
+            <p className="mb-3 px-4 py-1.5 rounded-full bg-[#F0F7FF] border border-[#DCE8FA] text-sm font-semibold text-[#245BFF] text-center max-w-md">
               “{question.trim()}”
             </p>
           )}
-          <div className="relative w-full max-w-[500px] lg:max-w-full">
+          <div className="relative w-full max-w-[480px] lg:max-w-full">
             <Wheel
               entries={entries}
               onResult={handleResult}
@@ -168,6 +168,16 @@ export default function YesNoWheel() {
               onSegmentTick={handleSegmentTick}
             />
           </div>
+
+          <button
+            type="button"
+            onClick={handleSpin}
+            disabled={isSpinning}
+            className="mt-4 w-full min-h-[50px] px-5 py-3 sp-btn-primary text-white font-bold text-base sm:text-lg rounded-xl shadow-md hover:shadow-lg active:scale-[0.99] transition-all flex items-center justify-center gap-2.5 disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+          >
+            <MdOutlineCasino className={`text-xl ${isSpinning ? "animate-spin" : ""}`} />
+            <span>{isSpinning ? "Spinning..." : seriesWinner ? "Start New Series" : "Spin the wheel"}</span>
+          </button>
 
           {/* Bounded Display Ad below wheel (Desktop only — hidden on mobile) */}
           <div className="hidden lg:block w-full max-w-xl mt-6">
@@ -353,21 +363,21 @@ export default function YesNoWheel() {
                 </div>
               </div>
 
-              {/* Spin Button */}
+              {/* Spin Button (Desktop right panel mirror) */}
               <button
                 type="button"
                 onClick={handleSpin}
                 disabled={isSpinning}
-                className="w-full min-h-[48px] cursor-pointer md:py-4 py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-black lg:text-base text-sm md:text-lg rounded-xl shadow-lg hover:shadow-xl active:scale-[0.98] transition-all flex items-center justify-center gap-3 disabled:opacity-70 disabled:cursor-not-allowed group"
+                className="hidden lg:flex w-full min-h-[48px] cursor-pointer py-3 px-4 sp-btn-primary text-white font-bold text-base rounded-xl shadow-md hover:shadow-lg active:scale-[0.98] transition-all items-center justify-center gap-2.5 disabled:opacity-70 disabled:cursor-not-allowed group"
               >
                 {isSpinning ? (
                   <>
-                    <MdOutlineCasino className="md:text-2xl text-xl animate-spin" />
+                    <MdOutlineCasino className="text-xl animate-spin" />
                     <span>SPINNING...</span>
                   </>
                 ) : (
                   <>
-                    <MdOutlineCasino className="md:text-2xl text-xl group-hover:rotate-12 transition-transform" />
+                    <MdOutlineCasino className="text-xl group-hover:rotate-12 transition-transform" />
                     <span>{seriesWinner ? "START NEW SERIES" : "SPIN THE WHEEL"}</span>
                   </>
                 )}

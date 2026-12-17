@@ -107,25 +107,24 @@ export default function RodaPutarPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <section className="pb-8 lg:pb-14 lg:pt-8 pt-5 bg-gradient-to-b from-red-50/60 to-white">
+      <section className="pb-8 lg:pb-12 lg:pt-7 pt-4 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
-          <div className="text-center lg:mb-8 sm:mb-6 mb-4">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
-              Roda Putar Online – Acak Nama dan Pilihan
-            </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
-              Putar <strong>roda putar</strong> atau <strong>rolet putar</strong> gratis untuk{" "}
-              <strong>spin nama</strong>, undian, pembagian kelompok, dan pilihan cepat. Tanpa daftar,
-              ringan di HP, mudah dibagikan ke WhatsApp.
-            </p>
-          </div>
-
           <HomeWheel
             defaultEntries={DEFAULT_ID_ENTRIES}
             storageKey="rodaPutarState"
             shareTargetPath="/roda-putar"
             locale="id"
             presetModes={ID_PRESETS}
+            titleSlot={
+              <div>
+                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                  Roda Putar Online – Acak Nama dan Pilihan
+                </h1>
+                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+                  Putar <strong>roda putar</strong> atau <strong>rolet putar</strong> gratis untuk <strong>spin nama</strong>, undian, pembagian kelompok, dan pilihan cepat. Tanpa daftar, ringan di HP, mudah dibagikan ke WhatsApp.
+                </p>
+              </div>
+            }
           />
         </div>
       </section>

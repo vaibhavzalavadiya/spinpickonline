@@ -1,7 +1,9 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { SavedWheel, RecentWheelEntry } from "@/lib/types";
 import {
   getSavedWheels,
@@ -12,31 +14,39 @@ import {
   clearRecentWheels,
 } from "@/lib/wheel-utils";
 import { getEntryCountBucket, trackEvent } from "@/lib/analytics";
+import WheelThumbnailSvg from "@/components/wheel/WheelThumbnailSvg";
+import Toast from "@/components/Toast";
 import {
-  FiSave,
+  FiBookmark,
   FiTrash2,
   FiEdit2,
   FiCheckCircle,
   FiX,
-  FiFolder,
   FiCopy,
-  FiClock,
+  FiMoreHorizontal,
+  FiRefreshCw,
   FiRotateCcw,
 } from "react-icons/fi";
-import Toast from "./Toast";
+
+export const PENDING_LOAD_WHEEL_STORAGE_KEY = "spinpick_pending_load_wheel_id";
 
 export default function SavedWheelsPanel() {
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<"saved" | "recent">("saved");
   const [wheels, setWheels] = useState<SavedWheel[]>([]);
   const [recentWheels, setRecentWheels] = useState<RecentWheelEntry[]>([]);
-  const [lastDeleted, setLastDeleted] = useState<SavedWheel | null>(null);
-  const [saveName, setSaveName] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const [saveName, setSaveName] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState("");
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  const [toast, setToast] = useState<{ message: string; type: "success" | "error" | "info" } | null>(null);
+  const [menuOpenId, setMenuOpenId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{
+    message: string;
+    type: "success" | "error" | "info";
+    action?: { label: string; onClick: () => void };
+  } | null>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   const refreshAll = () => {
     setWheels(getSavedWheels());
@@ -48,33 +58,64 @@ export default function SavedWheelsPanel() {
   }, []);
 
   useEffect(() => {
-    if (isOpen) refreshAll();
+    if (isOpen) {
+      refreshAll();
+      setMenuOpenId(null);
+    }
   }, [isOpen]);
 
   useEffect(() => {
     const handleWheelsUpdated = () => refreshAll();
+    const handleOpenDrawer = () => setIsOpen(true);
+    const handleOpenSaveFlow = () => {
+      setActiveTab("saved");
+      setIsOpen(true);
+      setIsSaving(true);
+    };
     window.addEventListener("wheelsUpdated", handleWheelsUpdated);
-    return () => window.removeEventListener("wheelsUpdated", handleWheelsUpdated);
+    window.addEventListener("openMyWheelsDrawer", handleOpenDrawer);
+    window.addEventListener("openMyWheelsSave", handleOpenSaveFlow);
+    return () => {
+      window.removeEventListener("wheelsUpdated", handleWheelsUpdated);
+      window.removeEventListener("openMyWheelsDrawer", handleOpenDrawer);
+      window.removeEventListener("openMyWheelsSave", handleOpenSaveFlow);
+    };
   }, []);
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (panelRef.current && !panelRef.current.contains(e.target as Node)) {
-        setIsOpen(false);
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        if (menuOpenId) {
+          setMenuOpenId(null);
+        } else {
+          setIsOpen(false);
+        }
       }
-    }
-    function handleEscape(e: KeyboardEvent) {
-      if (e.key === "Escape") setIsOpen(false);
-    }
-    if (isOpen) {
-      document.addEventListener("mousedown", handleClickOutside);
-      document.addEventListener("keydown", handleEscape);
-    }
-    return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
     };
-  }, [isOpen]);
+
+    const handleDocClick = () => setMenuOpenId(null);
+
+    if (isOpen) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      document.body.style.overflow = "hidden";
+      document.addEventListener("keydown", handleEscape);
+      document.addEventListener("click", handleDocClick);
+    } else {
+      document.body.style.overflow = "";
+      previousFocusRef.current?.focus?.();
+      previousFocusRef.current = null;
+    }
+
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("click", handleDocClick);
+    };
+  }, [isOpen, menuOpenId]);
+
+  const hasActiveWheelWorkspace = () =>
+    typeof document !== "undefined" &&
+    Boolean(document.querySelector('[data-spinpick-wheel-workspace="true"]'));
 
   const handleSave = () => {
     const name = saveName.trim();
@@ -82,18 +123,42 @@ export default function SavedWheelsPanel() {
       setToast({ message: "Please enter a name for your wheel", type: "error" });
       return;
     }
-
+    if (!hasActiveWheelWorkspace()) {
+      setToast({
+        message: "Open a wheel editor first to save its list.",
+        type: "info",
+        action: {
+          label: "Open wheel",
+          onClick: () => {
+            setIsOpen(false);
+            router.push("/wheel");
+          },
+        },
+      });
+      return;
+    }
     window.dispatchEvent(new CustomEvent("requestSaveWheel", { detail: { name } }));
     setIsSaving(false);
     setSaveName("");
   };
 
   const handleLoad = (wheel: SavedWheel) => {
-    window.dispatchEvent(new CustomEvent("requestLoadWheel", { detail: { wheel } }));
-    setIsOpen(false);
+    if (hasActiveWheelWorkspace()) {
+      window.dispatchEvent(new CustomEvent("requestLoadWheel", { detail: { wheel } }));
+      setIsOpen(false);
+    } else {
+      try {
+        sessionStorage.setItem(PENDING_LOAD_WHEEL_STORAGE_KEY, wheel.id);
+      } catch {
+        // ignore storage restriction
+      }
+      setIsOpen(false);
+      router.push("/wheel");
+    }
   };
 
   const handleDuplicate = (wheel: SavedWheel) => {
+    setMenuOpenId(null);
     const cloned = duplicateSavedWheel(wheel.id);
     if (cloned) {
       refreshAll();
@@ -108,19 +173,23 @@ export default function SavedWheelsPanel() {
   };
 
   const handleDelete = (id: string, name: string) => {
+    setMenuOpenId(null);
     const removed = deleteSavedWheel(id);
-    setLastDeleted(removed);
     refreshAll();
-    setToast({ message: `"${name}" deleted — use Undo below to restore`, type: "info" });
-  };
-
-  const handleUndoDelete = () => {
-    if (!lastDeleted) return;
-    if (restoreSavedWheel(lastDeleted)) {
-      refreshAll();
-      setToast({ message: `Restored "${lastDeleted.name}"`, type: "success" });
-      setLastDeleted(null);
-    }
+    if (!removed) return;
+    setToast({
+      message: `Deleted "${name}"`,
+      type: "info",
+      action: {
+        label: "Undo",
+        onClick: () => {
+          if (restoreSavedWheel(removed)) {
+            refreshAll();
+            setToast({ message: `Restored "${removed.name}"`, type: "success" });
+          }
+        },
+      },
+    });
   };
 
   const handleRename = (id: string) => {
@@ -131,278 +200,367 @@ export default function SavedWheelsPanel() {
     }
     const wheel = wheels.find((w) => w.id === id);
     if (wheel) {
-      window.dispatchEvent(new CustomEvent("requestRenameWheel", { detail: { id, newName: trimmed } }));
+      if (hasActiveWheelWorkspace()) {
+        window.dispatchEvent(new CustomEvent("requestRenameWheel", { detail: { id, newName: trimmed } }));
+      } else {
+        restoreSavedWheel({ ...wheel, name: trimmed, updatedAt: new Date().toISOString() });
+        refreshAll();
+      }
       setEditingId(null);
       setEditName("");
     }
   };
 
   const handleUpdate = (wheel: SavedWheel) => {
+    setMenuOpenId(null);
+    if (!hasActiveWheelWorkspace()) {
+      setToast({ message: "Open a wheel editor to update this saved wheel.", type: "info" });
+      return;
+    }
     window.dispatchEvent(new CustomEvent("requestUpdateWheel", { detail: { wheel } }));
   };
 
   const handleClearRecents = () => {
     clearRecentWheels();
     refreshAll();
-    setToast({ message: "Recent wheel history cleared", type: "info" });
+    setToast({ message: "Recent history cleared", type: "info" });
   };
 
   return (
     <>
-      <div className="relative" ref={panelRef}>
-        {/* Toggle Button (44px accessible target) */}
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center justify-center px-2.5 lg:px-3 lg:py-2 lg:gap-1.5 lg:bg-gray-100 lg:hover:bg-gray-200 text-gray-700 hover:text-blue-600 lg:hover:text-gray-900 rounded-full transition-colors cursor-pointer relative text-sm font-semibold"
-          title="My Saved & Recent Wheels"
-          aria-label="Open saved and recent wheels"
-          aria-expanded={isOpen}
-        >
-          <FiFolder className="w-[20px] h-[20px] lg:w-4 lg:h-4 lg:text-blue-600" />
-          <span className="hidden lg:inline">Save</span>
-          {wheels.length > 0 && (
-            <span className="absolute top-0.5 right-0.5 lg:-top-1 lg:-right-1 bg-blue-600 text-white text-[10px] font-bold rounded-full w-4 h-4 flex items-center justify-center border border-white">
-              {wheels.length}
-            </span>
-          )}
-        </button>
+      <button
+        type="button"
+        onClick={() => setIsOpen(true)}
+        className="min-w-[40px] min-h-[44px] inline-flex items-center justify-center gap-1.5 px-2 lg:px-3 py-2 rounded-xl text-sm font-semibold text-[#10132E] hover:bg-[#F7F8FC] hover:text-[#245BFF] transition-colors cursor-pointer relative whitespace-nowrap"
+        title="My saved & recent wheels"
+        aria-label={`Open My wheels (${wheels.length} saved)`}
+        aria-expanded={isOpen}
+      >
+        <FiBookmark className="w-[18px] h-[18px] text-[#10132E] lg:text-[#59627B] shrink-0" />
+        <span className="hidden lg:inline">My wheels</span>
+        {wheels.length > 0 && (
+          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-[10px] font-bold">
+            {wheels.length}
+          </span>
+        )}
+      </button>
 
-        {/* Panel Dropdown */}
-        {isOpen && (
-          <div
-            role="dialog"
-            aria-label="Saved and recent wheels"
-            className="fixed right-3 top-16 w-[calc(100vw-1.5rem)] max-w-[360px] sm:absolute sm:right-0 sm:top-full sm:mt-3 sm:w-[360px] bg-white rounded-xl shadow-2xl border border-gray-200 z-[60] overflow-hidden"
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-blue-50 to-purple-50 border-b border-gray-100">
-              <h3 className="text-sm font-bold text-gray-800 flex items-center gap-2">
-                <FiFolder className="w-4 h-4 text-blue-600" />
-                My Saved Wheels
-                <span className="text-xs text-gray-500 font-normal">({wheels.length}/15)</span>
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsOpen(false)}
-                aria-label="Close saved wheels panel"
-                className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center text-gray-500 hover:text-gray-800 cursor-pointer p-1 rounded-lg"
-              >
-                <FiX className="w-4 h-4" />
-              </button>
-            </div>
+      {isOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <>
+            <div
+              className="fixed inset-0 bg-[#10132E]/40 backdrop-blur-[2px] z-[75] animate-fade-in"
+              onClick={() => setIsOpen(false)}
+              aria-hidden="true"
+            />
 
-            {/* Save Current Wheel */}
-            <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/50">
-              {isSaving ? (
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={saveName}
-                    onChange={(e) => setSaveName(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && handleSave()}
-                    placeholder="Name this wheel..."
-                    className="flex-1 min-w-0 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    autoFocus
-                    maxLength={40}
-                  />
-                  <button
-                    type="button"
-                    onClick={handleSave}
-                    aria-label="Confirm save wheel"
-                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center flex-shrink-0 px-3 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors cursor-pointer"
-                  >
-                    <FiCheckCircle className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsSaving(false);
-                      setSaveName("");
-                    }}
-                    aria-label="Cancel save"
-                    className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center flex-shrink-0 px-3 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 transition-colors cursor-pointer"
-                  >
-                    <FiX className="w-4 h-4" />
-                  </button>
-                </div>
-              ) : (
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="My wheels"
+              className="fixed inset-y-0 right-0 z-[80] w-full max-w-[390px] bg-white border-l border-[#E4E8F2] shadow-2xl flex flex-col animate-slide-in-right"
+            >
+              {/* Top bar */}
+              <div className="h-14 px-4 border-b border-[#E4E8F2] flex items-center justify-between shrink-0">
+                <span className="text-base font-extrabold tracking-tight bg-linear-to-r from-[#245BFF] to-[#8B2CFF] bg-clip-text text-transparent">
+                  SpinPickOnline
+                </span>
                 <button
                   type="button"
-                  onClick={() => setIsSaving(true)}
-                  className="w-full min-h-[42px] flex items-center justify-center gap-2 px-4 py-2 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 transition-all shadow-sm cursor-pointer active:scale-[0.98]"
+                  onClick={() => setIsOpen(false)}
+                  aria-label="Close My wheels"
+                  className="lg:min-w-[44px] lg:min-h-[44px] min-w-[38px] min-h-[38px] -mr-2 inline-flex items-center justify-center rounded-xl text-[#10132E] hover:bg-[#F7F8FC] cursor-pointer"
                 >
-                  <FiSave className="w-4 h-4" />
-                  Save Current Wheel
+                  <FiX className="w-6 h-6" />
                 </button>
-              )}
+              </div>
 
-              {lastDeleted && (
-                <div className="mt-2 flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 text-xs">
-                  <span className="truncate text-amber-900">Removed &ldquo;{lastDeleted.name}&rdquo;</span>
-                  <button
-                    type="button"
-                    onClick={handleUndoDelete}
-                    className="font-bold text-amber-800 hover:underline inline-flex items-center gap-1 cursor-pointer shrink-0"
-                  >
-                    <FiRotateCcw className="w-3 h-3" />
-                    Undo
-                  </button>
+              {/* Heading + Save CTA */}
+              <div className="px-4 pt-4 pb-3 border-b border-[#E4E8F2] shrink-0">
+                <div className="flex items-baseline justify-between gap-2 mb-3">
+                  <div>
+                    <h2 className="text-xl font-bold text-[#10132E]">My wheels</h2>
+                    <p className="text-xs text-[#59627B]">Saved in this browser ({wheels.length}/15)</p>
+                  </div>
                 </div>
-              )}
-            </div>
 
-            {/* Saved Wheels List */}
-            <div className="max-h-[320px] overflow-y-auto custom-scrollbar">
-              {wheels.length === 0 ? (
-                <div className="px-4 py-7 text-center">
-                  <FiFolder className="w-10 h-10 text-gray-300 mx-auto mb-2" />
-                  <p className="text-sm font-medium text-gray-600">No saved wheels yet</p>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Save your custom wheel to reuse it anytime!
-                  </p>
-                </div>
-              ) : (
-                <div className="divide-y divide-gray-100">
-                  {wheels.map((wheel) => (
-                    <div
-                      key={wheel.id}
-                      className="group px-4 py-3 hover:bg-blue-50/50 transition-colors flex flex-col justify-center"
-                    >
-                      {editingId === wheel.id ? (
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            value={editName}
-                            onChange={(e) => setEditName(e.target.value)}
-                            onKeyDown={(e) => e.key === "Enter" && handleRename(wheel.id)}
-                            className="flex-1 min-w-0 px-2 py-1.5 text-sm border border-gray-300 rounded"
-                            autoFocus
-                            maxLength={40}
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRename(wheel.id)}
-                            aria-label="Save name"
-                            className="text-green-600 hover:text-green-700 cursor-pointer p-1.5"
-                          >
-                            <FiCheckCircle className="w-5 h-5" />
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingId(null);
-                              setEditName("");
-                            }}
-                            aria-label="Cancel rename"
-                            className="text-gray-500 hover:text-gray-700 cursor-pointer p-1.5"
-                          >
-                            <FiX className="w-5 h-5" />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex items-center justify-between gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleLoad(wheel)}
-                            className="flex-1 text-left cursor-pointer overflow-hidden"
-                          >
-                            <p className="text-sm font-bold text-gray-800 group-hover:text-blue-700 transition-colors truncate">
-                              {wheel.name}
-                            </p>
-                            <p className="text-xs text-gray-500 mt-0.5">
-                              {wheel.entries.length} entries
-                              {wheel.results.length > 0 && ` · ${wheel.results.length} spins`}
-                            </p>
-                          </button>
-
-                          <div className="flex items-center gap-0.5 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => handleUpdate(wheel)}
-                              title="Update with current wheel"
-                              aria-label={`Update ${wheel.name}`}
-                              className="p-2 text-blue-600 hover:bg-blue-100 rounded transition-colors cursor-pointer"
-                            >
-                              <FiSave className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDuplicate(wheel)}
-                              title="Duplicate wheel"
-                              aria-label={`Duplicate ${wheel.name}`}
-                              className="p-2 text-indigo-600 hover:bg-indigo-100 rounded transition-colors cursor-pointer"
-                            >
-                              <FiCopy className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setEditingId(wheel.id);
-                                setEditName(wheel.name);
-                              }}
-                              title="Rename"
-                              aria-label={`Rename ${wheel.name}`}
-                              className="p-2 text-gray-500 hover:text-gray-800 hover:bg-gray-200 rounded transition-colors cursor-pointer"
-                            >
-                              <FiEdit2 className="w-3.5 h-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(wheel.id, wheel.name)}
-                              title="Delete"
-                              aria-label={`Delete ${wheel.name}`}
-                              className="p-2 text-red-500 hover:text-red-700 hover:bg-red-50 rounded transition-colors cursor-pointer"
-                            >
-                              <FiTrash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              {/* Recently Used Section for Returning Visitors */}
-              {recentWheels.length > 0 && (
-                <div className="border-t border-gray-200 bg-gray-50/70 px-4 py-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-bold uppercase tracking-wide text-gray-600 flex items-center gap-1.5">
-                      <FiClock className="w-3 h-3 text-blue-600" />
-                      Recent Wheels
-                    </span>
+                {isSaving ? (
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={saveName}
+                      onChange={(e) => setSaveName(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && handleSave()}
+                      placeholder="Name this wheel..."
+                      className="flex-1 min-w-0 min-h-[44px] px-3 py-2 text-base sm:text-sm border border-[#245BFF] rounded-xl bg-white text-[#10132E]"
+                      autoFocus
+                      maxLength={40}
+                    />
                     <button
                       type="button"
-                      onClick={handleClearRecents}
-                      className="text-[11px] font-semibold text-gray-500 hover:text-red-600 cursor-pointer"
+                      onClick={handleSave}
+                      aria-label="Confirm save wheel"
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center shrink-0 px-3 bg-[#245BFF] text-white rounded-xl hover:brightness-95 transition-all cursor-pointer"
                     >
-                      Clear
+                      <FiCheckCircle className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsSaving(false);
+                        setSaveName("");
+                      }}
+                      aria-label="Cancel save"
+                      className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center shrink-0 px-3 bg-[#F7F8FC] border border-[#E4E8F2] text-[#59627B] rounded-xl hover:text-[#10132E] cursor-pointer"
+                    >
+                      <FiX className="w-4 h-4" />
                     </button>
                   </div>
-                  <div className="space-y-1.5">
-                    {recentWheels.slice(0, 4).map((recent) => (
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setIsSaving(true)}
+                    className="w-full min-h-[44px] flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-white border border-[#245BFF]/35 hover:border-[#245BFF] hover:bg-[#245BFF]/5 text-[#245BFF] text-sm font-semibold transition-all cursor-pointer"
+                  >
+                    <FiBookmark className="w-4 h-4" />
+                    <span>Save current wheel</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Saved | Recent Tabs */}
+              <div className="grid grid-cols-2 border-b border-[#E4E8F2] shrink-0" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "saved"}
+                  onClick={() => setActiveTab("saved")}
+                  className={`min-h-[44px] text-sm font-semibold transition-colors cursor-pointer relative ${activeTab === "saved" ? "text-[#245BFF]" : "text-[#59627B] hover:text-[#10132E]"
+                    }`}
+                >
+                  <span>Saved{wheels.length > 0 ? ` (${wheels.length})` : ""}</span>
+                  {activeTab === "saved" && (
+                    <span className="absolute bottom-0 inset-x-4 h-0.5 bg-[#245BFF] rounded-full" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === "recent"}
+                  onClick={() => setActiveTab("recent")}
+                  className={`min-h-[44px] text-sm font-semibold transition-colors cursor-pointer relative ${activeTab === "recent" ? "text-[#245BFF]" : "text-[#59627B] hover:text-[#10132E]"
+                    }`}
+                >
+                  <span>Recent{recentWheels.length > 0 ? ` (${recentWheels.length})` : ""}</span>
+                  {activeTab === "recent" && (
+                    <span className="absolute bottom-0 inset-x-4 h-0.5 bg-[#245BFF] rounded-full" />
+                  )}
+                </button>
+              </div>
+
+              {/* Drawer Content */}
+              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar">
+                {activeTab === "saved" ? (
+                  wheels.length === 0 ? (
+                    <div className="text-center py-12 px-4">
+                      <div className="w-12 h-12 rounded-2xl bg-[#F7F8FC] border border-[#E4E8F2] flex items-center justify-center mx-auto mb-3">
+                        <FiBookmark className="w-5 h-5 text-[#59627B]" />
+                      </div>
+                      <p className="text-sm font-semibold text-[#10132E]">No saved wheels yet</p>
+                      <p className="text-xs text-[#59627B] mt-1 leading-relaxed">
+                        Save any wheel list locally in this browser to reopen it in one tap later.
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-[#E4E8F2]">
+                      {wheels.map((wheel) => (
+                        <div key={wheel.id} className="py-3 relative">
+                          {editingId === wheel.id ? (
+                            <div className="flex gap-2 items-center">
+                              <input
+                                type="text"
+                                value={editName}
+                                onChange={(e) => setEditName(e.target.value)}
+                                onKeyDown={(e) => {
+                                  if (e.key === "Enter") handleRename(wheel.id);
+                                  if (e.key === "Escape") {
+                                    setEditingId(null);
+                                    setEditName("");
+                                  }
+                                }}
+                                className="flex-1 min-w-0 min-h-[40px] px-3 py-1.5 text-base sm:text-sm border border-[#245BFF] rounded-lg"
+                                autoFocus
+                                maxLength={40}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => handleRename(wheel.id)}
+                                aria-label="Save name"
+                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#059669] hover:bg-emerald-50 rounded-lg cursor-pointer"
+                              >
+                                <FiCheckCircle className="w-5 h-5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setEditingId(null);
+                                  setEditName("");
+                                }}
+                                aria-label="Cancel rename"
+                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center text-[#59627B] hover:bg-[#F7F8FC] rounded-lg cursor-pointer"
+                              >
+                                <FiX className="w-6 h-6" />
+                              </button>
+                            </div>
+                          ) : (
+                            <div className="flex items-center justify-between gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() => handleLoad(wheel)}
+                                className="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer group py-0.5"
+                              >
+                                <WheelThumbnailSvg
+                                  colors={wheel.entries.slice(0, 5).map((e) => e.color)}
+                                  size={40}
+                                />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-bold text-[#10132E] group-hover:text-[#245BFF] transition-colors truncate">
+                                    {wheel.name}
+                                  </p>
+                                  <p className="text-xs text-[#59627B] mt-0.5">
+                                    {wheel.entries.length} {wheel.entries.length === 1 ? "entry" : "entries"}
+                                    {wheel.results.length > 0 ? ` · ${wheel.results.length} spins` : ""}
+                                  </p>
+                                </div>
+                              </button>
+
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setMenuOpenId((prev) => (prev === wheel.id ? null : wheel.id));
+                                }}
+                                aria-label={`Actions for ${wheel.name}`}
+                                aria-expanded={menuOpenId === wheel.id}
+                                aria-haspopup="menu"
+                                className="min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-xl border border-[#E4E8F2] bg-[#F7F8FC] hover:bg-[#E4E8F2]/60 text-[#59627B] hover:text-[#10132E] cursor-pointer shrink-0 transition-colors"
+                              >
+                                <FiMoreHorizontal className="w-4 h-4" />
+                              </button>
+                            </div>
+                          )}
+
+                          {menuOpenId === wheel.id && (
+                            <div
+                              role="menu"
+                              onClick={(e) => e.stopPropagation()}
+                              className="absolute right-0 top-14 w-56 bg-white rounded-2xl border border-[#E4E8F2] shadow-xl py-1.5 z-30 animate-fade-in"
+                            >
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => handleUpdate(wheel)}
+                                className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#10132E] hover:bg-[#F7F8FC] flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <FiRefreshCw className="w-4 h-4 text-[#59627B]" />
+                                <span>Update from current wheel</span>
+                              </button>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => handleDuplicate(wheel)}
+                                className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#10132E] hover:bg-[#F7F8FC] flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <FiCopy className="w-4 h-4 text-[#59627B]" />
+                                <span>Duplicate</span>
+                              </button>
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => {
+                                  setMenuOpenId(null);
+                                  setEditingId(wheel.id);
+                                  setEditName(wheel.name);
+                                }}
+                                className="w-full px-3.5 py-2.5 text-left text-xs font-medium text-[#10132E] hover:bg-[#F7F8FC] flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <FiEdit2 className="w-4 h-4 text-[#59627B]" />
+                                <span>Rename</span>
+                              </button>
+                              <div className="my-1 border-t border-[#E4E8F2]" />
+                              <button
+                                type="button"
+                                role="menuitem"
+                                onClick={() => handleDelete(wheel.id, wheel.name)}
+                                className="w-full px-3.5 py-2.5 text-left text-xs font-semibold text-[#DC2626] hover:bg-red-50 flex items-center gap-2.5 cursor-pointer"
+                              >
+                                <FiTrash2 className="w-4 h-4" />
+                                <span>Delete</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )
+                ) : recentWheels.length === 0 ? (
+                  <div className="text-center py-12 px-4">
+                    <div className="w-12 h-12 rounded-2xl bg-[#F7F8FC] border border-[#E4E8F2] flex items-center justify-center mx-auto mb-3">
+                      <FiRotateCcw className="w-5 h-5 text-[#59627B]" />
+                    </div>
+                    <p className="text-sm font-semibold text-[#10132E]">No recent wheels yet</p>
+                    <p className="text-xs text-[#59627B] mt-1">
+                      Wheels you customize or spin will appear here automatically.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[#59627B]">
+                        Recent activity
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleClearRecents}
+                        className="text-xs font-semibold text-[#59627B] hover:text-[#DC2626] cursor-pointer"
+                      >
+                        Clear recent
+                      </button>
+                    </div>
+                    {recentWheels.map((recent) => (
                       <Link
                         key={recent.storageKey}
                         href={recent.path}
                         onClick={() => setIsOpen(false)}
-                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-white border border-gray-200 hover:border-blue-400 text-xs transition-colors"
+                        className="flex items-center gap-3 p-2.5 rounded-xl border border-[#E4E8F2] hover:border-[#245BFF]/50 hover:bg-[#F7F8FC] transition-colors"
                       >
-                        <span className="font-semibold text-gray-800 truncate">{recent.name}</span>
-                        <span className="text-[11px] text-gray-500 shrink-0">{recent.entryCount} items</span>
+                        <WheelThumbnailSvg colors={recent.previewColors} size={36} />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[#10132E] truncate">{recent.name}</p>
+                          <p className="text-xs text-[#59627B]">{recent.entryCount} entries</p>
+                        </div>
                       </Link>
                     ))}
                   </div>
-                </div>
-              )}
-            </div>
-          </div>
+                )}
+              </div>
+            </aside>
+          </>,
+          document.body
         )}
-      </div>
 
-      {toast && (
-        <Toast message={toast.message} type={toast.type} onClose={() => setToast(null)} />
-      )}
+      {toast &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <Toast
+            message={toast.message}
+            type={toast.type}
+            action={toast.action}
+            onClose={() => setToast(null)}
+          />,
+          document.body
+        )}
     </>
   );
 }

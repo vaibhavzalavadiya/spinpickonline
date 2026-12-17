@@ -1,269 +1,249 @@
 import Link from "next/link";
 import Image from "next/image";
 import { SITE_CONFIG } from "@/lib/constants";
+import { LANGUAGE_OPTIONS, POPULAR_TOOLS, RESOURCE_LINKS } from "@/lib/tool-catalog";
+import { FiChevronDown, FiGlobe, FiFolder, FiBookOpen } from "react-icons/fi";
 
 const CURRENT_YEAR = new Date().getFullYear();
 
 export default function Footer() {
+  const seenToolHrefs = new Set<string>();
+  const desktopToolLinks = [
+    ...POPULAR_TOOLS,
+    { label: "Random Picker Wheel", href: "/random-picker-wheel" },
+    { label: "Classroom Activities", href: "/classroom-activities" },
+    { label: "Giveaway Winner", href: "/giveaway-winner" },
+    { label: "Sports Team Generator", href: "/random-sports-team-generator" },
+    { label: "Premier League Wheel", href: "/premier-league-team-wheel" },
+    { label: "Football Team Generator", href: "/random-football-team-generator" },
+    { label: "Secret Santa Picker", href: "/secret-santa-name-picker" },
+    { label: "New Year Resolution Wheel", href: "/new-year-resolution-wheel" },
+  ].filter((item) => {
+    if (seenToolHrefs.has(item.href)) return false;
+    seenToolHrefs.add(item.href);
+    return true;
+  });
+
+  const desktopSecondaryTools = [
+    { label: "Customization", href: "/customization" },
+    { label: "Mobile-Friendly", href: "/mobile-friendly" },
+    { label: "Shareable Wheels", href: "/shareable-wheels" },
+    { label: "Name Spinner", href: "/name-spinner" },
+    { label: "All Features", href: "/features" },
+    { label: "Embed & OBS Overlay", href: "/embed" },
+    { label: "Random Letter Generator", href: "/random-letter-generator" },
+    { label: "Number Wheel (1–100)", href: "/random-number-wheel/1-100" },
+    { label: "Tournament Draw", href: "/tournament-draw-generator" },
+  ].filter((item) => !seenToolHrefs.has(item.href));
 
   return (
-    <footer className="bg-gradient-to-b from-gray-50 to-gray-100 border-t border-gray-200">
+    <footer className="bg-[#F7F8FC] border-t border-[#E4E8F2]">
       <div className="container px-4 mx-auto lg:py-12 py-6">
-
-
-        {/* Main Footer Content */}
-        <div className="grid grid-cols-1 lg:gap-8 gap-5 md:grid-cols-4 lg:mb-12 mb-6">
-          {/* Brand */}
-          <div>
-            <div className="mb-4">
-              <Image
-                src="/images/logo.png"
-                alt={SITE_CONFIG.name}
-                width={180}
-                height={24}
-                sizes="(max-width: 768px) 150px, 180px"
-                loading="lazy"
-                className="w-[150px] h-[20px] md:w-[180px] md:h-[24px] object-contain"
-              />
+        {/* Mobile Collapsible Accordions (fast, compact, zero-JS crawlable SEO links) */}
+        <div className="md:hidden space-y-2.5 mb-5">
+          <details className="group bg-white rounded-2xl border border-[#E4E8F2] overflow-hidden">
+            <summary className="min-h-[48px] px-4 py-3 flex items-center justify-between cursor-pointer list-none font-semibold text-sm text-[#10132E]">
+              <span className="inline-flex items-center gap-2.5">
+                <FiFolder className="w-4 h-4 text-[#59627B]" />
+                <span>Tools</span>
+              </span>
+              <FiChevronDown className="w-4 h-4 text-[#59627B] group-open:rotate-180 transition-transform" />
+            </summary>
+            <div className="px-4 pb-4 pt-1 border-t border-[#E4E8F2] grid grid-cols-2 gap-x-3 gap-y-2">
+              {desktopToolLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-xs font-medium text-[#59627B] hover:text-[#245BFF] py-1 truncate"
+                >
+                  {item.label}
+                </Link>
+              ))}
+              {desktopSecondaryTools.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-xs font-medium text-[#59627B] hover:text-[#245BFF] py-1 truncate"
+                >
+                  {item.label}
+                </Link>
+              ))}
             </div>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {SITE_CONFIG.description}
+          </details>
+
+          <details className="group bg-white rounded-2xl border border-[#E4E8F2] overflow-hidden">
+            <summary className="min-h-[48px] px-4 py-3 flex items-center justify-between cursor-pointer list-none font-semibold text-sm text-[#10132E]">
+              <span className="inline-flex items-center gap-2.5">
+                <FiBookOpen className="w-4 h-4 text-[#59627B]" />
+                <span>Resources</span>
+              </span>
+              <FiChevronDown className="w-4 h-4 text-[#59627B] group-open:rotate-180 transition-transform" />
+            </summary>
+            <div className="px-4 pb-4 pt-1 border-t border-[#E4E8F2] grid grid-cols-2 gap-x-3 gap-y-2">
+              {RESOURCE_LINKS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-xs font-medium text-[#59627B] hover:text-[#245BFF] py-1 truncate"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </details>
+
+          <details className="group bg-white rounded-2xl border border-[#E4E8F2] overflow-hidden">
+            <summary className="min-h-[48px] px-4 py-3 flex items-center justify-between cursor-pointer list-none font-semibold text-sm text-[#10132E]">
+              <span className="inline-flex items-center gap-2.5">
+                <FiGlobe className="w-4 h-4 text-[#59627B]" />
+                <span>Languages</span>
+              </span>
+              <FiChevronDown className="w-4 h-4 text-[#59627B] group-open:rotate-180 transition-transform" />
+            </summary>
+            <div className="px-4 pb-4 pt-2 border-t border-[#E4E8F2] flex flex-wrap gap-2">
+              {LANGUAGE_OPTIONS.map((lang) => (
+                <Link
+                  key={lang.code}
+                  href={lang.href}
+                  className="px-3 py-1.5 rounded-lg bg-[#F7F8FC] border border-[#E4E8F2] text-xs font-semibold text-[#10132E] hover:text-[#245BFF]"
+                >
+                  {lang.nativeLabel}
+                </Link>
+              ))}
+            </div>
+          </details>
+
+          <div className="flex items-center justify-center gap-5 pt-2 text-xs font-medium text-[#59627B]">
+            <Link href="/privacy-policy" className="hover:text-[#245BFF]">
+              Privacy
+            </Link>
+            <Link href="/terms-of-service" className="hover:text-[#245BFF]">
+              Terms
+            </Link>
+            <Link href="/contact" className="hover:text-[#245BFF]">
+              Contact
+            </Link>
+          </div>
+
+          <div className="pt-2 flex flex-col items-center gap-1.5 text-center">
+            <Image
+              src="/images/logo.png"
+              alt={SITE_CONFIG.name}
+              width={145}
+              height={20}
+              sizes="145px"
+              loading="lazy"
+              className="w-[145px] h-[20px] object-contain"
+            />
+            <p className="text-[11px] text-[#59627B]">
+              © {CURRENT_YEAR} {SITE_CONFIG.name}
             </p>
           </div>
-
-          {/* Use Cases */}
-          <div>
-            <p className="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wide">Use Cases</p>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/random-picker-wheel" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Random Picker Wheel
-                </Link>
-              </li>
-              <li>
-                <Link href="/team-picker" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Team Picker
-                </Link>
-              </li>
-              <li>
-                <Link href="/classroom-activities" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Classroom Activities
-                </Link>
-              </li>
-              <li>
-                <Link href="/giveaway-winner" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Giveaway Winner
-                </Link>
-              </li>
-              <li>
-                <Link href="/flip-a-coin" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Flip a Coin
-                </Link>
-              </li>
-              <li>
-                <Link href="/random-sports-team-generator" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Sports Team Generator
-                </Link>
-              </li>
-              <li>
-                <Link href="/premier-league-team-wheel" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Premier League Wheel
-                </Link>
-              </li>
-              <li>
-                <Link href="/random-football-team-generator" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Football Team Generator
-                </Link>
-              </li>
-              <li>
-                <Link href="/secret-santa-name-picker" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Secret Santa Picker
-                </Link>
-              </li>
-              <li>
-                <Link href="/new-year-resolution-wheel" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-blue-600 rounded-full group-hover:w-2 transition-all"></span>
-                  New Year Resolution Wheel
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Features */}
-          <div>
-            <p className="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wide">Features</p>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/customization" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Customization
-                </Link>
-              </li>
-              <li>
-                <Link href="/mobile-friendly" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Mobile-Friendly
-                </Link>
-              </li>
-              <li>
-                <Link href="/shareable-wheels" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Shareable Wheels
-                </Link>
-              </li>
-              <li>
-                <Link href="/name-spinner" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Name Spinner
-                </Link>
-              </li>
-              <li>
-                <Link href="/features" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  All Features
-                </Link>
-              </li>
-              <li>
-                <Link href="/embed" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Embed &amp; OBS Overlay
-                </Link>
-              </li>
-              <li>
-                <Link href="/random-letter-generator" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Random Letter Generator
-                </Link>
-              </li>
-              <li>
-                <Link href="/random-number-wheel/1-100" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Number Wheel (1–100)
-                </Link>
-              </li>
-              <li>
-                <Link href="/tournament-draw-generator" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-purple-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Tournament Draw
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div>
-            <p className="text-sm font-bold text-gray-900 mb-4 uppercase tracking-wide">Resources</p>
-            <ul className="space-y-3">
-              <li>
-                <Link href="/blog" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Blog
-                </Link>
-              </li>
-              <li>
-                <Link href="/guides" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Guides
-                </Link>
-              </li>
-              <li>
-                <Link href="/guides/spin-wheel-tips" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Spin Wheel Tips
-                </Link>
-              </li>
-              <li>
-                <Link href="/guides/fair-random-selection" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Fair RNG Explained
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/wheel-of-fortune-classroom" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Classroom Wheel Guide
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/random-name-picker-for-teachers" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Teacher Name Picker
-                </Link>
-              </li>
-              <li>
-                <Link href="/how-it-works" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  How It Works
-                </Link>
-              </li>
-              <li>
-                <Link href="/use-cases" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Use Cases
-                </Link>
-              </li>
-              <li>
-                <Link href="/faq" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  FAQ
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  Contact Us
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="text-sm text-gray-600 hover:text-blue-600 transition-colors flex items-center gap-2 group">
-                  <span className="w-1 h-1 bg-green-600 rounded-full group-hover:w-2 transition-all"></span>
-                  About
-                </Link>
-              </li>
-            </ul>
-          </div>
         </div>
 
-        {/* International Language Links */}
-        <div className="border-t border-gray-200 pt-6 pb-4 mb-4 text-center">
-          <p className="text-xs text-gray-500 mb-2 font-semibold uppercase tracking-wider">Language Versions</p>
-          <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-gray-600">
-            <Link href="/" className="hover:text-blue-600 transition-colors">English</Link>
-            <span className="text-gray-300">·</span>
-            <Link href="/ruleta-aleatoria" className="hover:text-blue-600 transition-colors">Español (Ruleta)</Link>
-            <span className="text-gray-300">·</span>
-            <Link href="/roda-da-sorte" className="hover:text-blue-600 transition-colors">Português (Roda da Sorte)</Link>
-            <span className="text-gray-300">·</span>
-            <Link href="/roue-aleatoire" className="hover:text-blue-600 transition-colors">Français (Roue Aléatoire)</Link>
-            <span className="text-gray-300">·</span>
-            <Link href="/zufallsrad" className="hover:text-blue-600 transition-colors">Deutsch (Zufallsrad)</Link>
-            <span className="text-gray-300">·</span>
-            <Link href="/roda-putar" className="hover:text-blue-600 transition-colors">Bahasa Indonesia</Link>
+        {/* Desktop 4-Column Footer */}
+        <div className="hidden md:block">
+          <div className="grid grid-cols-4 gap-8 pb-10">
+            <div>
+              <div className="mb-3">
+                <Image
+                  src="/images/logo.png"
+                  alt={SITE_CONFIG.name}
+                  width={170}
+                  height={23}
+                  sizes="170px"
+                  loading="lazy"
+                  className="w-[170px] h-[23px] object-contain"
+                />
+              </div>
+              <p className="text-sm text-[#59627B] leading-relaxed">
+                {SITE_CONFIG.description}
+              </p>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-[#10132E] mb-3.5 uppercase tracking-wider">
+                Popular Tools
+              </p>
+              <ul className="space-y-2.5">
+                {desktopToolLinks.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-sm text-[#59627B] hover:text-[#245BFF] transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-[#10132E] mb-3.5 uppercase tracking-wider">
+                Features &amp; Generators
+              </p>
+              <ul className="space-y-2.5">
+                {desktopSecondaryTools.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-sm text-[#59627B] hover:text-[#245BFF] transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-xs font-bold text-[#10132E] mb-3.5 uppercase tracking-wider">
+                Resources
+              </p>
+              <ul className="space-y-2.5">
+                {RESOURCE_LINKS.map((item) => (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      className="text-sm text-[#59627B] hover:text-[#245BFF] transition-colors"
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-300 lg:pt-8 pt-5 flex flex-col md:flex-row justify-between items-center gap-4">
-          <p className="text-sm text-gray-600">
-            © {CURRENT_YEAR} {SITE_CONFIG.name}. Built for fair and instant decisions.
-          </p>
+          <div className="border-t border-[#E4E8F2] pt-6 pb-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-[#59627B]">
+            <span className="font-semibold text-[#10132E] inline-flex items-center gap-1.5">
+              <FiGlobe className="w-3.5 h-3.5" /> Languages:
+            </span>
+            {LANGUAGE_OPTIONS.map((lang) => (
+              <Link
+                key={lang.code}
+                href={lang.href}
+                className="hover:text-[#245BFF] transition-colors font-medium"
+              >
+                {lang.nativeLabel}
+              </Link>
+            ))}
+          </div>
 
-          <div className="flex flex-wrap justify-center gap-6">
-            <Link href="/privacy-policy" className="text-sm text-gray-600 hover:text-blue-600 transition-colors font-medium">
-              Privacy Policy
-            </Link>
-            <Link href="/terms-of-service" className="text-sm text-gray-600 hover:text-blue-600 transition-colors font-medium">
-              Terms of Service
-            </Link>
+          <div className="border-t border-[#E4E8F2] pt-5 flex justify-between items-center gap-4 text-sm text-[#59627B]">
+            <p>© {CURRENT_YEAR} {SITE_CONFIG.name}. Built for fair and instant decisions.</p>
+            <div className="flex items-center gap-6 font-medium">
+              <Link href="/privacy-policy" className="hover:text-[#245BFF] transition-colors">
+                Privacy Policy
+              </Link>
+              <Link href="/terms-of-service" className="hover:text-[#245BFF] transition-colors">
+                Terms of Service
+              </Link>
+              <Link href="/contact" className="hover:text-[#245BFF] transition-colors">
+                Contact Us
+              </Link>
+            </div>
           </div>
         </div>
       </div>

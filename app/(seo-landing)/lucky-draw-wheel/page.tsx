@@ -64,21 +64,23 @@ export default function LuckyDrawWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-yellow-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-yellow-100 text-yellow-700 rounded-full text-sm font-semibold mb-4">
-                            <IoGiftOutline className="text-lg" />
-                            <span>Free Lucky Draw Tool</span>
-                        </div>
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Lucky Draw Wheel – Free Online Winner Picker
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Create exciting lucky draws for your events, promotions, or parties. Our lucky draw wheel ensures fair, transparent winner selection every time.
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={LUCKY_DRAW_ENTRIES} storageKey="luckyDrawWheelState" />
+            <section className="pb-8 lg:pb-12 lg:pt-7 pt-4 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={LUCKY_DRAW_ENTRIES}
+                        storageKey="luckyDrawWheelState"
+                        shareTargetPath="/lucky-draw-wheel"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Lucky Draw Wheel – Free Online Winner Picker
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Create exciting lucky draws for your events, promotions, or parties. Our lucky draw wheel ensures fair, transparent winner selection every time.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

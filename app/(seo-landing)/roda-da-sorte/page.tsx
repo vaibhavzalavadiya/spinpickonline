@@ -107,24 +107,24 @@ export default function RodaDaSortePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <section className="pb-8 lg:pb-14 lg:pt-8 pt-5 bg-gradient-to-b from-emerald-50/70 to-white">
+      <section className="pb-8 lg:pb-12 lg:pt-7 pt-4 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
-          <div className="text-center lg:mb-8 sm:mb-6 mb-4">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
-              Roleta Online – Crie e Gire sua Roda da Sorte
-            </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
-              Use nosso <strong>sorteador de nomes</strong> e <strong>roleta aleatória grátis</strong>{" "}
-              para sortear amigos, definir sim ou não, dividir times e compartilhar no WhatsApp.
-            </p>
-          </div>
-
           <HomeWheel
             defaultEntries={DEFAULT_PT_ENTRIES}
             storageKey="rodaDaSorteState"
             shareTargetPath="/roda-da-sorte"
             locale="pt"
             presetModes={PT_PRESETS}
+            titleSlot={
+              <div>
+                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                  Roleta Online – Crie e Gire sua Roda da Sorte
+                </h1>
+                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+                  Use nosso <strong>sorteador de nomes</strong> e <strong>roleta aleatória grátis</strong> para sortear amigos, definir sim ou não, dividir times e compartilhar no WhatsApp.
+                </p>
+              </div>
+            }
           />
         </div>
       </section>

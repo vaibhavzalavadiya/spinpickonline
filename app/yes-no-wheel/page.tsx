@@ -69,10 +69,10 @@ export default function YesNoWheelPage() {
       />
 
       {/* Custom Yes/No Wheel Section */}
-      <section id="try-wheel" className="pb-10 lg:pb-16 lg:pt-10 pt-4 bg-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-            <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 lg:mb-4">Yes or No Wheel – Spin the Decision Maker Online Free</h1>
+      <section id="try-wheel" className="pb-10 lg:pb-14 lg:pt-8 pt-4 bg-[#F7F8FC]">
+        <div className="container mx-auto px-3 sm:px-4">
+          <div className="mb-4 lg:mb-6">
+            <h1 className="text-lg sm:text-2xl md:text-3xl font-bold text-[#10132E]">Yes or No Wheel – Spin the Decision Maker Online Free</h1>
           </div>
           <YesNoWheel />
         </div>
