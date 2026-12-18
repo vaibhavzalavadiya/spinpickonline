@@ -49,21 +49,22 @@ export default function RandomChoicePickerPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-cyan-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-cyan-100 text-cyan-700 rounded-full text-sm font-semibold mb-4">
-                            <IoOptionsOutline className="text-lg" />
-                            <span>Choice Picker</span>
-                        </div>
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Random Choice Picker – Let the Wheel Decide
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Can't decide between options? Add your choices to our random choice picker and let the wheel make the decision for you. No more endless debates or decision fatigue!
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={CHOICE_ENTRIES} storageKey="randomChoicePickerState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={CHOICE_ENTRIES}
+                        storageKey="randomChoicePickerState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Random Choice Picker – Let the Wheel Decide
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Add your choices and spin to make a fast, unbiased decision.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

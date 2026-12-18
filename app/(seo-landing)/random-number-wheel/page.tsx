@@ -63,14 +63,26 @@ export default function RandomNumberWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-indigo-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Random Number Wheel – Free Number Spinner
-                        </h1>
-                    </div>
-                    <div className="flex flex-wrap justify-center gap-2 mb-5">
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={NUMBER_ENTRIES}
+                        storageKey="randomNumberWheelState"
+                        presetModes={NUMBER_PRESET_MODES}
+                        shareTargetPath="/random-number-wheel"
+                        toolType="random_number_wheel"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Random Number Wheel – Free Number Spinner
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Pick a preset range or add custom numbers and spin for an instant fair result.
+                                </p>
+                            </div>
+                        }
+                    />
+                    <div className="flex flex-wrap justify-center gap-2 mt-4">
                         {[
                             { href: "/random-number-wheel/1-10", label: "Dedicated 1–10 Wheel" },
                             { href: "/random-number-wheel/1-20", label: "Dedicated 1–20 Wheel" },
@@ -80,19 +92,12 @@ export default function RandomNumberWheelPage() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className="px-3 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold rounded-full border border-indigo-200 transition-colors"
+                                className="px-3 py-1 bg-white hover:bg-indigo-50 text-[#245BFF] text-xs font-semibold rounded-full border border-[#E4E8F2] transition-colors"
                             >
                                 {item.label} →
                             </Link>
                         ))}
                     </div>
-                    <HomeWheel
-                        defaultEntries={NUMBER_ENTRIES}
-                        storageKey="randomNumberWheelState"
-                        presetModes={NUMBER_PRESET_MODES}
-                        shareTargetPath="/random-number-wheel"
-                        toolType="random_number_wheel"
-                    />
                 </div>
             </section>
 

@@ -85,14 +85,22 @@ export default function TruthOrDareWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-pink-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Truth or Dare Wheel – Free Party Game
-                        </h1>
-                    </div>
-                    <HomeWheel defaultEntries={TRUTH_OR_DARE_ENTRIES} storageKey="truthOrDareWheelState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={TRUTH_OR_DARE_ENTRIES}
+                        storageKey="truthOrDareWheelState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Truth or Dare Wheel – Free Party Game
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Spin the wheel for fun truth questions and dares at parties or game nights.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

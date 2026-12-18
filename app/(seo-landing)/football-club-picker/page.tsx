@@ -77,21 +77,23 @@ export default function FootballClubPickerPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
             {/* Hero + Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-emerald-50/60 to-white">
-                <div className="container mx-auto px-4 max-w-7xl">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Football Club Picker – Random Football Team Generator
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Spin for a club, then choose <strong>Career mode challenge</strong> and spin again for your first-season rule. Share the wheel with a friend to see what they draw.
-                        </p>
-                    </div>
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
                     <HomeWheel
                         defaultEntries={DEFAULT_ENTRIES}
                         storageKey="footballClubPickerState"
                         shareTargetPath="/football-club-picker"
                         presetModes={FOOTBALL_PRESETS}
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Football Club Picker – Random Football Team Generator
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Spin for a random club or career mode challenge and share your draw with friends.
+                                </p>
+                            </div>
+                        }
                     />
                 </div>
             </section>

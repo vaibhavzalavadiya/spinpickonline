@@ -114,17 +114,22 @@ export default function NbaTeamWheelPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
             {/* Hero + Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-orange-50/60 to-white">
-                <div className="container mx-auto px-4 max-w-7xl">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            NBA Team Wheel – Spin the Wheel of All 30 NBA Teams
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Need a random NBA team? Spin our free <strong>wheel of NBA teams</strong> featuring all 30 franchises across the Eastern and Western Conferences. Perfect for <strong>NBA 2K</strong> matchups, <strong>fantasy basketball</strong> draft orders, and playoff prediction brackets!
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="nbaTeamWheelState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={DEFAULT_ENTRIES}
+                        storageKey="nbaTeamWheelState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    NBA Team Wheel – Spin the Wheel of All 30 NBA Teams
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Spin to randomly pick from all 30 NBA teams for matchups, drafts, or pools.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

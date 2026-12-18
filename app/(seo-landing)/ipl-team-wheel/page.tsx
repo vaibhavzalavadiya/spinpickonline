@@ -92,17 +92,22 @@ export default function IplTeamWheelPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
             {/* Hero + Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-indigo-50/60 to-white">
-                <div className="container mx-auto px-4 max-w-7xl">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            IPL Team Wheel – Spin to Pick All 10 IPL Teams
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Spin the <strong>IPL team wheel</strong> to randomly pick an <strong>Indian Premier League</strong> franchise. All 10 IPL teams are pre-loaded with official colors. Perfect for <strong>IPL match today</strong> predictions, fantasy cricket leagues, gully cricket team draws, and watch party games!
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="iplTeamWheelState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={DEFAULT_ENTRIES}
+                        storageKey="iplTeamWheelState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    IPL Team Wheel – Spin to Pick All 10 IPL Teams
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Spin to randomly pick any of the 10 Indian Premier League teams in seconds.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

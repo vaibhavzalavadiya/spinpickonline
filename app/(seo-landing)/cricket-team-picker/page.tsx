@@ -88,17 +88,22 @@ export default function CricketTeamPickerPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
             {/* Hero + Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-blue-50/60 to-white">
-                <div className="container mx-auto px-4 max-w-7xl">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Cricket Team Picker – Random Team Generator &amp; Player Divider
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Need to <strong>split players into two teams</strong> or pick a random cricket side? Use our free <strong>cricket team generator</strong>, player divider, and tournament draw wheel. 100% fair, instant, and mobile-friendly!
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="cricketTeamPickerState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={DEFAULT_ENTRIES}
+                        storageKey="cricketTeamPickerState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Cricket Team Picker – Random Team Generator &amp; Player Divider
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Split players into fair cricket teams or draw a random side in seconds.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

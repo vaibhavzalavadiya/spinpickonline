@@ -50,17 +50,22 @@ export default function RaffleWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-pink-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Raffle Wheel – Free Online Raffle Spinner
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Run fair and exciting raffle drawings with our free raffle wheel. Perfect for fundraisers, charity events, school raffles, and community gatherings. Completely transparent and verifiable.
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={RAFFLE_ENTRIES} storageKey="raffleWheelState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={RAFFLE_ENTRIES}
+                        storageKey="raffleWheelState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Raffle Wheel – Free Online Raffle Spinner
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Add ticket numbers or names and spin for fair, transparent raffle drawings.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

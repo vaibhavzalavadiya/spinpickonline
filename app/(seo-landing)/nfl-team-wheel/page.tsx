@@ -67,15 +67,22 @@ export default function NflTeamWheelPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
             {/* Hero + Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-blue-50/60 to-white">
-                <div className="container mx-auto px-4 max-w-7xl">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            NFL Team Wheel – Spin &amp; Pick a Team
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">Spin to randomly pick an NFL team for Madden games, fantasy football drafts, or Super Bowl prediction pools. Popular AFC and NFC teams pre-loaded and ready to spin.</p>
-                    </div>
-                    <HomeWheel defaultEntries={DEFAULT_ENTRIES} storageKey="nflTeamWheelState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={DEFAULT_ENTRIES}
+                        storageKey="nflTeamWheelState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    NFL Team Wheel – Spin &amp; Pick a Team
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Spin to pick a random NFL team for Madden, fantasy drafts, or game-day pools.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

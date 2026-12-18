@@ -52,17 +52,24 @@ export default function FoodPickerWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-orange-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Food Picker Wheel
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Stop arguing over where to eat. Enter your restaurant options and spin the food picker wheel to instantly decide your next meal!
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={FOOD_ENTRIES} storageKey="foodPickerWheelState" shareTargetPath="/food-picker-wheel" toolType="food_picker_wheel" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={FOOD_ENTRIES}
+                        storageKey="foodPickerWheelState"
+                        shareTargetPath="/food-picker-wheel"
+                        toolType="food_picker_wheel"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Food Picker Wheel
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Enter your restaurant or meal ideas and spin to pick what to eat in seconds.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

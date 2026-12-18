@@ -76,17 +76,22 @@ export default function DecisionWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-blue-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Decision Wheel – Free Decision Maker
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            Stuck on a decision? Add your options to our decision wheel and let fate decide for you. No more analysis paralysis – just spin and go with the result!
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={DECISION_ENTRIES} storageKey="decisionWheelState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={DECISION_ENTRIES}
+                        storageKey="decisionWheelState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Decision Wheel – Free Decision Maker
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Add your options, spin the decision wheel, and get an instant unbiased choice.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 

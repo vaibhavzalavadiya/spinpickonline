@@ -74,21 +74,22 @@ export default function RandomGroupGeneratorPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-10 lg:pb-16 lg:pt-10 pt-8 bg-gradient-to-b from-indigo-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-12 sm:mb-8 mb-5">
-                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-semibold mb-4">
-                            <IoSchoolOutline className="text-lg" />
-                            <span>Classroom Group Maker</span>
-                        </div>
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-4">
-                            Random Group Generator for Classrooms
-                        </h1>
-                        <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-                            The easiest way for teachers to create fair, unbiased student groups. Spin the wheel to assign students to project teams, study pairs, and activity groups — no favoritism, no complaints.
-                        </p>
-                    </div>
-                    <HomeWheel defaultEntries={GROUP_ENTRIES} storageKey="randomGroupGeneratorState" />
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="container mx-auto px-3 sm:px-4">
+                    <HomeWheel
+                        defaultEntries={GROUP_ENTRIES}
+                        storageKey="randomGroupGeneratorState"
+                        titleSlot={
+                            <div>
+                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                    Random Group Generator for Classrooms
+                                </h1>
+                                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+                                    Spin the wheel to assign students into fair, unbiased project groups and pairs.
+                                </p>
+                            </div>
+                        }
+                    />
                 </div>
             </section>
 
