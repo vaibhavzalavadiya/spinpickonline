@@ -77,27 +77,26 @@ export default function RuletaDeFutbolPage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <section className="pb-8 lg:pb-14 lg:pt-8 pt-5 bg-gradient-to-b from-emerald-50/70 to-white">
-        <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
-          <nav aria-label="Breadcrumb" className="mb-3 flex justify-center text-xs text-gray-500">
+      <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+        <div className="container mx-auto px-3 sm:px-4">
+          <nav aria-label="Breadcrumb" className="mb-1.5 flex justify-start text-xs text-[#59627B]">
             <ol className="flex items-center gap-1.5">
               <li>
-                <Link href="/ruleta-aleatoria" className="hover:text-blue-600 transition-colors">
+                <Link href="/ruleta-aleatoria" className="hover:text-[#245BFF] transition-colors">
                   Ruleta Aleatoria
                 </Link>
               </li>
               <li>/</li>
-              <li className="text-gray-800 font-semibold">Ruleta de Fútbol</li>
+              <li className="text-[#10132E] font-semibold">Ruleta de Fútbol</li>
             </ol>
           </nav>
 
-          <div className="text-center lg:mb-8 sm:mb-6 mb-4">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-2 sm:mb-3">
+          <div className="mb-3 sm:mb-5">
+            <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
               Ruleta de Fútbol
             </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
-              Elige un <strong>equipo de fútbol aleatorio</strong> de LaLiga 2026/27, Premier League, clubes
-              internacionales o Latinoamérica, sortea cruces 1 vs 1 y prueba retos de Modo Carrera.
+            <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+              Elige un <strong>equipo de fútbol aleatorio</strong>, sortea cruces 1 vs 1 o retos de Modo Carrera.
             </p>
           </div>
 

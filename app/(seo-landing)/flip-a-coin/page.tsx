@@ -84,21 +84,21 @@ export default function FlipACoinPage() {
       />
 
       {/* Hero Section */}
-      <section className="pb-6 sm:pb-10 lg:pb-16 lg:pt-10 pt-6 sm:pt-8 bg-gradient-to-b from-amber-50/50 to-white">
-        <div className="container mx-auto px-4">
-          <div className="text-center lg:mb-10 sm:mb-8 mb-4">
-            <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+      <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+        <div className="w-full max-w-2xl mx-auto px-3 sm:px-4">
+          <div className="mb-3 sm:mb-4">
+            <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
               Flip a Coin Online – Free Coin Flip Simulator
             </h1>
-            <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
-              Need to make a fast decision or settle a bet? Flip 1, 2, 3, or 5 coins at once or customize coin labels with our cryptographically fair 3D heads or tails coin toss generator.
+            <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+              Flip 1, 2, 3, or 5 fair coins at once or customize heads and tails labels instantly.
             </p>
           </div>
 
-          <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-md border border-gray-100 p-4 sm:p-8">
+          <div className="bg-white rounded-2xl shadow-[0_2px_14px_rgba(16,19,46,0.05)] border border-[#E4E8F2] p-3.5 sm:p-6">
             <CoinFlip />
           </div>
-          <div className="hidden lg:block max-w-3xl mx-auto mt-6">
+          <div className="hidden lg:block mt-6">
             <AdSenseDisplay slotId="6084518347" format="horizontal" />
           </div>
         </div>

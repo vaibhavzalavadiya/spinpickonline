@@ -116,15 +116,14 @@ export default function RandomFootballPlayerPickerPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <section className="pb-6 sm:pb-10 lg:pb-14 lg:pt-10 pt-4 sm:pt-7 bg-gradient-to-b from-emerald-50/60 to-white">
-        <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
-          <div className="text-center lg:mb-8 sm:mb-6 mb-3">
-            <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-1.5 sm:mb-3">
+      <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+        <div className="container mx-auto px-3 sm:px-4">
+          <div className="mb-3 sm:mb-5">
+            <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
               Random Football Player Picker &amp; Starting XI Builder
             </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 max-w-2xl mx-auto">
-              Spin <strong>{CURATED_FOOTBALL_PLAYERS.length} stars &amp; legends</strong> filtered by{" "}
-              <strong>GK, DEF, MID, FWD</strong>—or draft a valid <strong>Starting XI</strong>.
+            <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
+              Spin <strong>{CURATED_FOOTBALL_PLAYERS.length} stars &amp; legends</strong> by position or draft a valid <strong>Starting XI</strong>.
             </p>
           </div>
 

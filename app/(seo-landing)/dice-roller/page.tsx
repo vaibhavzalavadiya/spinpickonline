@@ -92,21 +92,21 @@ export default function DiceRollerPage() {
             />
 
             {/* Hero Section */}
-            <section className="pb-6 sm:pb-10 lg:pb-16 lg:pt-10 pt-6 sm:pt-8 bg-gradient-to-b from-indigo-50/50 to-white">
-                <div className="container mx-auto px-4">
-                    <div className="text-center lg:mb-10 sm:mb-8 mb-4">
-                        <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+                <div className="w-full max-w-2xl mx-auto px-3 sm:px-4">
+                    <div className="mb-3 sm:mb-4">
+                        <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
                             Dice Roller Online – Free Virtual Dice Roller
                         </h1>
-                        <p className="md:text-base text-xs text-gray-600 max-w-2xl mx-auto">
-                            Roll a die (1-6), roll 2 dice, or roll polyhedral D&amp;D dice (D20, D100, D12, D10, D8, D4). 100% free with multi-dice rolling, instant sums, and roll statistics.
+                        <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+                            Roll 1–6 fair D4, D6, D8, D10, D12, D20, or D100 dice with instant sums and history.
                         </p>
                     </div>
 
-                    <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-md border border-gray-100 p-4 sm:p-8">
+                    <div className="bg-white rounded-2xl shadow-[0_2px_14px_rgba(16,19,46,0.05)] border border-[#E4E8F2] p-3.5 sm:p-6">
                         <DiceRoller />
                     </div>
-                    <div className="hidden lg:block max-w-3xl mx-auto mt-6">
+                    <div className="hidden lg:block mt-6">
                         <AdSenseDisplay slotId="6084518347" format="horizontal" />
                     </div>
                 </div>
