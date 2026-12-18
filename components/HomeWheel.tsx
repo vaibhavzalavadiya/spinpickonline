@@ -458,15 +458,16 @@ export default function HomeWheel({
         return;
       }
 
-      const target = e.target as HTMLElement | null;
-      if (!target || target.closest("[role='dialog']")) return;
+      const target = e.target;
+      if (!(target instanceof Element) || target.closest("[role='dialog']")) return;
 
-      const tag = target.tagName;
+      const htmlTarget = target as HTMLElement;
+      const tag = htmlTarget.tagName;
       const isEditable =
         tag === "INPUT" ||
         tag === "TEXTAREA" ||
         tag === "SELECT" ||
-        target.isContentEditable;
+        htmlTarget.isContentEditable;
 
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         e.preventDefault();

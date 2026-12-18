@@ -236,10 +236,17 @@ export default function SavedWheelsPanel() {
         aria-label={`Open My wheels (${wheels.length} saved)`}
         aria-expanded={isOpen}
       >
-        <FiBookmark className="w-[18px] h-[18px] text-[#10132E] lg:text-[#59627B] shrink-0" />
+        <span className="relative inline-flex items-center justify-center">
+          <FiBookmark className="w-[18px] h-[18px] text-[#10132E] lg:text-[#59627B] shrink-0" />
+          {wheels.length > 0 && (
+            <span className="lg:hidden absolute -top-1.5 -right-2 inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 rounded-full bg-[#245BFF] text-white text-[10px] font-bold leading-none ring-2 ring-white">
+              {wheels.length}
+            </span>
+          )}
+        </span>
         <span className="hidden lg:inline">My wheels</span>
         {wheels.length > 0 && (
-          <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-[10px] font-bold">
+          <span className="hidden lg:inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[#245BFF]/10 text-[#245BFF] text-[10px] font-bold">
             {wheels.length}
           </span>
         )}

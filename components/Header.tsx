@@ -82,7 +82,7 @@ export default function Header() {
   const [toolsDropdownOpen, setToolsDropdownOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [mobileLanguageOpen, setMobileLanguageOpen] = useState(false);
-  const [openCategoryId, setOpenCategoryId] = useState<string | null>("giveaways");
+  const [openCategoryId, setOpenCategoryId] = useState<string | null>(null);
   const [toolSearch, setToolSearch] = useState("");
 
   const toolsDropdownRef = useRef<HTMLDivElement>(null);

@@ -184,7 +184,7 @@ export default function NbaTeamWheelPage() {
                         <span className="text-xs font-bold text-orange-700 uppercase tracking-widest bg-orange-50 px-3.5 py-1.5 rounded-full border border-orange-200 inline-block mb-3">
                             NBA Reference &amp; Odds
                         </span>
-                        <h2 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+                        <h2 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
                             Complete 30 NBA Teams Directory &amp; Conference Matrix
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto">

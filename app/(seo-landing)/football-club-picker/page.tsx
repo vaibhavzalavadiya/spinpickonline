@@ -152,7 +152,7 @@ export default function FootballClubPickerPage() {
                         <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 inline-block mb-3">
                             Football Directory &amp; Records
                         </span>
-                        <h2 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+                        <h2 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
                             Elite Football Clubs Directory: Leagues, Stadiums &amp; European Titles
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto">

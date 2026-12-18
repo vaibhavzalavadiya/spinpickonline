@@ -149,7 +149,7 @@ export default function IplTeamWheelPage() {
                         <span className="text-xs font-bold text-indigo-700 uppercase tracking-widest bg-indigo-50 px-3.5 py-1.5 rounded-full border border-indigo-200 inline-block mb-3">
                             IPL Reference &amp; Records
                         </span>
-                        <h2 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+                        <h2 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
                             All 10 IPL Franchises Master Guide: Trophies, Owners &amp; Stadiums
                         </h2>
                         <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto">

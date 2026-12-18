@@ -87,7 +87,7 @@ export default function FlipACoinPage() {
       <section className="pb-6 sm:pb-10 lg:pb-16 lg:pt-10 pt-6 sm:pt-8 bg-gradient-to-b from-amber-50/50 to-white">
         <div className="container mx-auto px-4">
           <div className="text-center lg:mb-10 sm:mb-8 mb-4">
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+            <h1 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
               Flip a Coin Online – Free Coin Flip Simulator
             </h1>
             <p className="md:text-base text-sm text-gray-600 max-w-2xl mx-auto">
@@ -159,7 +159,7 @@ export default function FlipACoinPage() {
             <span className="text-xs font-bold text-amber-700 uppercase tracking-widest bg-amber-50 px-3.5 py-1.5 rounded-full border border-amber-200 inline-block mb-3">
               Probability &amp; Science
             </span>
-            <h2 className="text-xl sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
+            <h2 className="text-lg sm:text-3xl md:text-4xl font-bold text-gray-900 mb-3">
               Coin Toss Streak Odds &amp; Probability Matrix
             </h2>
             <p className="text-sm sm:text-base text-gray-600 max-w-2xl mx-auto">
