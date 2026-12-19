@@ -135,7 +135,7 @@ export default function Home() {
 
       {/* Quick Navigation Strip + Try Another Wheel */}
       <section className="bg-white border-y border-[#E4E8F2] py-6 sm:py-8">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 !max-w-4xl">
           <div className="flex justify-center mb-5 sm:mb-6">
             <a
               href="#try-wheel"
@@ -451,7 +451,7 @@ export default function Home() {
 
       {/* FAQ Accordion Section */}
       <section className="bg-white py-10 lg:py-14">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 !max-w-4xl">
           <div className="text-center mb-6 sm:mb-8">
             <h2 className="text-xl sm:text-3xl font-bold text-[#10132E] mb-2">Spin Wheel FAQs</h2>
             <p className="text-xs sm:text-base text-[#59627B]">

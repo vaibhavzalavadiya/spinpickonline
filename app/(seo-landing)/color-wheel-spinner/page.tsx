@@ -319,7 +319,7 @@ export default function ColorWheelSpinnerPage() {
 
             {/* Extensive SEO Content */}
             <section className="py-10 lg:py-20 bg-gray-50">
-                <div className="container mx-auto px-4 max-w-4xl">
+                <div className="container mx-auto px-4 !max-w-4xl">
                     <div className="bg-white p-4 sm:p-8 md:p-10 rounded-2xl md:rounded-3xl shadow-sm border border-gray-100">
                         <h2 className="text-xl sm:text-3xl font-bold text-gray-900 lg:mb-6 mb-4">
                             Everything About Color Wheel Spinners

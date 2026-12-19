@@ -215,7 +215,7 @@ export default function PremierLeagueTeamWheelPage() {
       </section>
 
       <section className="py-7 sm:py-10 lg:py-14 bg-white">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 !max-w-4xl">
           <h2 className="text-lg sm:text-2xl md:text-3xl font-bold text-gray-900 text-center mb-5 sm:mb-7">
             Premier League Wheel FAQs
           </h2>

@@ -267,7 +267,7 @@ export default function FlipACoinPage() {
 
       {/* In-Depth SEO Content Section */}
       <section className="py-10 lg:py-20 bg-gray-50">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 !max-w-4xl">
           <div className="bg-white p-5 sm:p-8 md:p-12 rounded-2xl md:rounded-3xl shadow-sm border border-gray-100">
             <h2 className="text-xl sm:text-3xl font-bold text-gray-900 lg:mb-6 mb-4">
               The Ultimate Guide to Flipping a Coin Online

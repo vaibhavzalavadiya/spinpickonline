@@ -149,7 +149,7 @@ export default function GeneradorDeEquiposPage() {
       </section>
 
       <section className="py-8 lg:py-12 bg-gray-50">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 !max-w-4xl">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 text-center mb-6">
             Preguntas frecuentes
           </h2>

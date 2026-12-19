@@ -138,7 +138,7 @@ export default function TournamentDrawGeneratorPage() {
 
             {/* Tournament Formats */}
             <section className="py-10 lg:py-16 bg-white">
-                <div className="container mx-auto px-4 max-w-4xl">
+                <div className="container mx-auto px-4 !max-w-4xl">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">
                         Tournament Formats You Can Draw
                     </h2>
@@ -242,7 +242,7 @@ export default function TournamentDrawGeneratorPage() {
 
             {/* Deep Article */}
             <section className="py-10 lg:py-16 bg-gray-50">
-                <div className="container mx-auto px-4 max-w-4xl space-y-6">
+                <div className="container mx-auto px-4 !max-w-4xl space-y-6">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 text-center">
                         The Complete Guide to Fair Tournament Draws
                     </h2>

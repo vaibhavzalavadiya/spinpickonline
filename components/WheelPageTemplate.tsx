@@ -75,7 +75,7 @@ export function WheelPageTemplate({
 
       {/* Back to Wheel + Try Another Wheel */}
       <section className="bg-white border-y border-[#E4E8F2] py-6 sm:py-8">
-        <div className="container mx-auto px-4 max-w-4xl">
+        <div className="container mx-auto px-4 !max-w-4xl">
           <div className="flex justify-center mb-5 sm:mb-6">
             <a
               href="#try-wheel"
@@ -170,7 +170,7 @@ export function WheelPageTemplate({
 
       {/* Helpful Internal Links */}
       <section className="py-7 bg-[#F7F8FC] border-t border-[#E4E8F2]">
-        <div className="container mx-auto px-4 max-w-4xl text-center">
+        <div className="container mx-auto px-4 !max-w-4xl text-center">
           <p className="text-xs font-semibold text-[#59627B] uppercase tracking-wider mb-3">
             Related Generators &amp; Teacher Resources
           </p>

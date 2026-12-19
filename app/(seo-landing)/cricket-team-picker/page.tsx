@@ -362,7 +362,7 @@ export default function CricketTeamPickerPage() {
 
             {/* In-Depth SEO Guide */}
             <section className="py-10 lg:py-16 bg-gray-50">
-                <div className="container mx-auto px-4 max-w-4xl space-y-6">
+                <div className="container mx-auto px-4 !max-w-4xl space-y-6">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 text-center">
                         The Complete Guide to Picking Cricket Teams &amp; Dividing Players Fairly
                     </h2>

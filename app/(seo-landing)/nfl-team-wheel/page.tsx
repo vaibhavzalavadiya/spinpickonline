@@ -136,7 +136,7 @@ export default function NflTeamWheelPage() {
 
             {/* Use Cases */}
             <section className="py-10 lg:py-16 bg-white">
-                <div className="container mx-auto px-4 max-w-4xl">
+                <div className="container mx-auto px-4 !max-w-4xl">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">Fun Ways to Use the NFL Wheel</h2>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         {[
@@ -238,7 +238,7 @@ export default function NflTeamWheelPage() {
 
             {/* Deep Article */}
             <section className="py-10 lg:py-16 bg-gray-50">
-                <div className="container mx-auto px-4 max-w-4xl space-y-6">
+                <div className="container mx-auto px-4 !max-w-4xl space-y-6">
                     <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 text-center">The NFL Fan&apos;s Guide to Random Team Selection</h2>
                     <div className="prose max-w-none text-gray-700 text-sm sm:text-base leading-relaxed space-y-4">
                         <p>
