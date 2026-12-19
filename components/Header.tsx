@@ -404,7 +404,7 @@ export default function Header() {
                 <Link
                   href="/wheel"
                   onClick={closeAllMenus}
-                  className="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl sp-btn-primary px-5 py-3 text-base font-bold text-white shadow-md active:scale-[0.99] transition-all"
+                  className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl sp-btn-primary px-5 py-2 text-base font-bold text-white shadow-md active:scale-[0.99] transition-all"
                 >
                   <FiPlus className="w-4 h-4 shrink-0" />
                   <span>Create wheel</span>
