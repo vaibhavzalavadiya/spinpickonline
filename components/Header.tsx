@@ -26,6 +26,7 @@ import {
   FiCheckCircle,
   FiGift,
   FiBookOpen,
+  FiBookmark,
   FiShare2,
   FiHash,
   FiCalendar,
@@ -44,7 +45,20 @@ const SavedWheelsPanel = dynamic(
           () => import("@/components/SavedWheelsPanel")
         )
     ),
-  { ssr: false }
+  {
+    ssr: false,
+    loading: () => (
+      <span
+        aria-hidden="true"
+        className="min-w-[40px] min-h-[44px] lg:min-w-[118px] inline-flex items-center justify-center gap-1.5 px-2 lg:px-3 py-2 rounded-xl"
+      >
+        <FiBookmark className="w-[18px] h-[18px] text-[#10132E]/40 lg:text-[#59627B]/40 shrink-0" />
+        <span className="hidden lg:inline text-sm font-semibold text-[#10132E]/40 whitespace-nowrap">
+          My wheels
+        </span>
+      </span>
+    ),
+  }
 );
 
 function renderToolIcon(iconKey: ToolCatalogItem["iconKey"]) {

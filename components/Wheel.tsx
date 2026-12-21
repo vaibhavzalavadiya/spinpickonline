@@ -46,10 +46,28 @@ export default function Wheel({
   const animationRef = useRef<number | undefined>(undefined);
   const spinTriggerRef = useRef<boolean>(isSpinning);
   const [canvasSize, setCanvasSize] = useState({ width: 450, height: 450 });
+  const [canvasReady, setCanvasReady] = useState(false);
+  const hasDrawnRef = useRef(false);
   const prevMeasuredRef = useRef({ width: 450, height: 450 });
   const prevSegmentRef = useRef<number>(-1);
 
   const segments = useMemo(() => buildWheelSegments(entries), [entries]);
+
+  // Zero-JS first-paint CSS wheel preview matching exact segment angles & colors until canvas draws
+  const previewGradient = useMemo(() => {
+    if (segments.length === 0) return undefined;
+    const maxStops = 120;
+    const step = segments.length > maxStops ? Math.ceil(segments.length / maxStops) : 1;
+    const stops: string[] = [];
+    for (let i = 0; i < segments.length; i += step) {
+      const seg = segments[i];
+      const nextSeg = segments[Math.min(i + step - 1, segments.length - 1)];
+      const startDeg = ((seg.startAngle / (2 * Math.PI)) * 360).toFixed(2);
+      const endDeg = ((nextSeg.endAngle / (2 * Math.PI)) * 360).toFixed(2);
+      stops.push(`${seg.entry.color} ${startDeg}deg ${endDeg}deg`);
+    }
+    return `conic-gradient(${stops.join(", ")})`;
+  }, [segments]);
 
   const drawCompositeFrame = useCallback(
     (rot: number) => {
@@ -86,6 +104,10 @@ export default function Wheel({
         ctx.rotate(rot);
         ctx.drawImage(offscreen, -size / 2, -size / 2, size, size);
         ctx.restore();
+        if (!hasDrawnRef.current) {
+          hasDrawnRef.current = true;
+          setCanvasReady(true);
+        }
       }
 
       // Static Center Hub
@@ -368,6 +390,21 @@ export default function Wheel({
         ref={containerRef}
         className="relative w-full max-w-[330px] sm:max-w-[390px] md:max-w-[430px] lg:max-w-[440px] xl:max-w-[460px] aspect-square"
       >
+        {!canvasReady && previewGradient && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div
+              className={`absolute inset-[10px] rounded-full ring-[6px] ${
+                darkMode ? "ring-[#1E293B]" : "ring-[#10132E]"
+              }`}
+              style={{ backgroundImage: previewGradient }}
+            />
+            <div
+              className="absolute top-[8px] left-1/2 -translate-x-1/2 w-0 h-0 border-l-[14px] border-r-[14px] border-t-[30px] border-l-transparent border-r-transparent drop-shadow-sm"
+              style={{ borderTopColor: resolvedPointerColor }}
+            />
+          </div>
+        )}
+
         <canvas
           ref={canvasRef}
           onClick={handleSpin}
@@ -381,7 +418,7 @@ export default function Wheel({
           role="button"
           aria-disabled={isSpinning || entries.length === 0}
           aria-label={`Spin interactive wheel with ${entries.length} options`}
-          className={`w-full h-full select-none rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#245BFF]/50 ${
+          className={`relative z-[1] w-full h-full select-none rounded-full focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#245BFF]/50 ${
             isSpinning || entries.length === 0 ? "cursor-default" : "cursor-pointer"
           }`}
         >

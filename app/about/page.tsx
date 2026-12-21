@@ -267,6 +267,7 @@ export default function AboutPage() {
                             alt="SpinPickOnline team workspace - building the best free random picker wheel"
                             width={1200}
                             height={675}
+                            sizes="(max-width: 1200px) 100vw, 1200px"
                             className="w-full h-auto"
                             priority={false}
                         />

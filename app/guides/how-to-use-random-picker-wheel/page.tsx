@@ -116,6 +116,7 @@ export default function HowToUsePickerWheelGuide() {
                         <div className="bg-gray-100 rounded-lg p-4 mb-4">
                             <Image
                                 src="/images/guides/wheel-add-entries.png"
+                                sizes="(max-width: 768px) 100vw, 600px"
                                 alt="Screenshot showing how to add entries to the random picker wheel"
                                 width={600}
                                 height={400}
@@ -145,6 +146,7 @@ export default function HowToUsePickerWheelGuide() {
                         <div className="bg-gray-100 rounded-lg p-4 mb-4">
                             <Image
                                 src="/images/guides/wheel-spinning.png"
+                                sizes="(max-width: 768px) 100vw, 600px"
                                 alt="Screenshot of the wheel spinning in motion"
                                 width={600}
                                 height={400}
@@ -174,6 +176,7 @@ export default function HowToUsePickerWheelGuide() {
                         <div className="bg-gray-100 rounded-lg p-4 mb-4">
                             <Image
                                 src="/images/guides/wheel-winner-result.png"
+                                sizes="(max-width: 768px) 100vw, 600px"
                                 alt="Screenshot showing the winner result popup with confetti"
                                 width={600}
                                 height={400}

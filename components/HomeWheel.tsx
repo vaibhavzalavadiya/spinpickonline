@@ -1373,9 +1373,60 @@ export default function HomeWheel({
                 />
               ) : (
                 <div className="w-full max-w-[330px] sm:max-w-[390px] aspect-square mx-auto flex flex-col items-center justify-center border-2 border-dashed border-[#CBD5E1] rounded-full bg-[#F7F8FC] p-6 text-center">
-                  <FiDisc className="text-5xl text-[#94A3B8] mb-3" />
-                  <p className="text-[#10132E] text-sm font-bold">{ui.noResultsTitle}</p>
-                  <p className="text-[#59627B] text-xs mt-1">{ui.emptyEntryToast}</p>
+                  <FiDisc className="text-4xl sm:text-5xl text-[#94A3B8] mb-2.5" />
+                  <p className="text-[#10132E] text-sm font-bold">
+                    {entries.length > 0 ? ui.itemsCount(0) : `${ui.entriesTab} (0)`}
+                  </p>
+                  <p className="text-[#59627B] text-xs mt-1 max-w-[220px]">{ui.emptyEntryToast}</p>
+                  <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                    {entries.length > 0 ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playClick();
+                          setSatOutIds([]);
+                          setDrawWinners([]);
+                          setLastSitOutName(null);
+                        }}
+                        className="min-h-[40px] px-4 py-2 rounded-xl sp-btn-primary text-white text-xs font-semibold cursor-pointer shadow-xs"
+                      >
+                        {ui.reset}
+                      </button>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playClick();
+                            setActiveTab("entries");
+                            requestAnimationFrame(() => desktopEntryInputRef.current?.focus());
+                          }}
+                          className="min-h-[40px] px-4 py-2 rounded-xl sp-btn-primary text-white text-xs font-semibold cursor-pointer shadow-xs"
+                        >
+                          {ui.addBtn}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            playClick();
+                            setShowBulkModal(true);
+                          }}
+                          className="min-h-[40px] px-4 py-2 rounded-xl border border-[#CBD5E1] bg-white text-[#10132E] hover:bg-[#F7F8FC] text-xs font-semibold cursor-pointer"
+                        >
+                          {ui.bulkAdd}
+                        </button>
+                        {initialEntries.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={resetToDefault}
+                            className="w-full min-h-[32px] text-xs font-semibold text-[#245BFF] hover:underline cursor-pointer"
+                          >
+                            {ui.reset}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
               )}
 
