@@ -49,7 +49,7 @@ export default function OvercomingChoiceParalysisPost() {
                             src="/images/blog/blog-decision-making-hero.png"
                             alt="Person at a crossroads making a decision with a spin wheel"
                             width={800}
-                            height={450}
+                            height={800}
                             sizes="(max-width: 768px) 100vw, 800px"
                             className="w-full h-auto"
                             priority

@@ -49,7 +49,7 @@ export default function SpinWheelGiveawaysPost() {
                             src="/images/blog/blog-giveaway-hero.png"
                             alt="Spin wheel for social media giveaways with confetti and prizes"
                             width={800}
-                            height={450}
+                            height={800}
                             sizes="(max-width: 768px) 100vw, 800px"
                             className="w-full h-auto"
                             priority

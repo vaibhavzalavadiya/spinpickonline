@@ -87,7 +87,7 @@ export default function VirtualTeamBuildingPost() {
                             src="/images/blog/blog-team-building-hero.png"
                             alt="Remote team doing virtual team building activities with a spin wheel"
                             width={800}
-                            height={450}
+                            height={800}
                             sizes="(max-width: 768px) 100vw, 800px"
                             className="w-full h-auto"
                             priority

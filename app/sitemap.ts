@@ -5,7 +5,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = SITE_CONFIG.url;
 
   // Use a fixed date that reflects the actual last deployment/content update.
-  const lastContentUpdate = new Date("2026-12-13T00:00:00Z");
+  const lastContentUpdate = new Date("2026-12-23T00:00:00Z");
 
   // Core tool pages (highest priority)
   const corePages = [
@@ -104,6 +104,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // Blog pages
   const blogPages = [
     "/blog",
+    "/blog/christmas-party-games",
+    "/blog/secret-santa-vs-white-elephant",
+    "/blog/new-years-eve-party-games",
     "/blog/spin-wheel-for-giveaways",
     "/blog/random-team-generator",
     "/blog/wheel-of-fortune-classroom",

@@ -74,6 +74,14 @@ export function generateMetadata({
 
   const canonicalUrl = getCanonicalUrl(canonical);
   const [index, follow] = robots.split(", ");
+  const resolvedOgImage = ogImage || `${SITE_CONFIG.url}/opengraph-image.png`;
+  const lowerOgImage = resolvedOgImage.toLowerCase();
+  const ogImageType =
+    lowerOgImage.endsWith(".jpg") || lowerOgImage.endsWith(".jpeg")
+      ? "image/jpeg"
+      : lowerOgImage.endsWith(".webp")
+        ? "image/webp"
+        : "image/png";
 
   return {
     metadataBase: new URL(SITE_CONFIG.url),
@@ -96,10 +104,10 @@ export function generateMetadata({
       locale,
       images: [
         {
-          url: ogImage || `${SITE_CONFIG.url}/opengraph-image.png`,
+          url: resolvedOgImage,
           width: 1200,
           height: 630,
-          type: "image/png",
+          type: ogImageType,
           alt: `${title} - ${SITE_CONFIG.name}`,
         },
       ],
@@ -110,7 +118,7 @@ export function generateMetadata({
       creator: "@spinpickonline",
       title,
       description,
-      images: [ogImage || `${SITE_CONFIG.url}/opengraph-image.png`],
+      images: [resolvedOgImage],
     },
   };
 }

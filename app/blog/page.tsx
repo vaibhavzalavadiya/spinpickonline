@@ -13,6 +13,30 @@ export const metadata: Metadata = genMeta({
 
 const BLOG_POSTS = [
     {
+        slug: "christmas-party-games",
+        title: "25 Best Christmas Party Games for Families, Adults & Office",
+        description: "25 fun Christmas party games for families, kids, adults, and office teams. Includes quick no-prep holiday games, trivia, charades, and gift swap ideas.",
+        date: "2026-12-23",
+        category: "Holidays",
+        color: "from-red-600 to-emerald-600",
+    },
+    {
+        slug: "secret-santa-vs-white-elephant",
+        title: "White Elephant vs Secret Santa: Rules, Gift Ideas & How to Play",
+        description: "Side-by-side comparison of Secret Santa and White Elephant rules, 3-steal limits, exclusions, and budget gift ideas under $25 for coworkers and families.",
+        date: "2026-12-23",
+        category: "Holidays",
+        color: "from-red-600 to-amber-500",
+    },
+    {
+        slug: "new-years-eve-party-games",
+        title: "30 Fun New Year's Eve Party Games & December 31 Countdown Ideas",
+        description: "Plan December 31 with 30 New Year's Eve party games for adults, families, and kids—plus an hour-by-hour midnight timeline and 2027 resolution ideas.",
+        date: "2026-12-23",
+        category: "Holidays",
+        color: "from-indigo-600 to-purple-600",
+    },
+    {
         slug: "spin-wheel-for-giveaways",
         title: "How to Use a Spin Wheel for Giveaways and Contests",
         description: "Run fair, exciting giveaways on Instagram, YouTube, TikTok, and Twitch using a spin wheel. Covers setup, entry verification, live streaming, and winner announcement best practices.",

@@ -119,8 +119,8 @@ export default function HowToUsePickerWheelGuide() {
                                 sizes="(max-width: 768px) 100vw, 600px"
                                 alt="Screenshot showing how to add entries to the random picker wheel"
                                 width={600}
-                                height={400}
-                                className="rounded-lg mx-auto"
+                                height={316}
+                                className="rounded-lg mx-auto w-full max-w-[600px] h-auto"
                             />
                         </div>
                         <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 rounded-r-lg">
@@ -149,8 +149,8 @@ export default function HowToUsePickerWheelGuide() {
                                 sizes="(max-width: 768px) 100vw, 600px"
                                 alt="Screenshot of the wheel spinning in motion"
                                 width={600}
-                                height={400}
-                                className="rounded-lg mx-auto"
+                                height={376}
+                                className="rounded-lg mx-auto w-full max-w-[600px] h-auto"
                             />
                         </div>
                         <div className="bg-blue-50 border-l-4 border-blue-400 p-3 rounded-r-lg">
@@ -179,8 +179,8 @@ export default function HowToUsePickerWheelGuide() {
                                 sizes="(max-width: 768px) 100vw, 600px"
                                 alt="Screenshot showing the winner result popup with confetti"
                                 width={600}
-                                height={400}
-                                className="rounded-lg mx-auto"
+                                height={295}
+                                className="rounded-lg mx-auto w-full max-w-[600px] h-auto"
                             />
                         </div>
                         <div className="bg-green-50 border-l-4 border-green-400 p-3 rounded-r-lg">

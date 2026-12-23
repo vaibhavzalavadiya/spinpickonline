@@ -206,6 +206,12 @@ export default function ChristmasGiftExchangeWheelPage() {
               </Link>
             ))}
           </div>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
+            <span className="text-gray-500 font-medium">Holiday Guides:</span>
+            <Link href="/blog/secret-santa-vs-white-elephant" className="px-3 py-1 rounded-full bg-red-50 text-red-700 font-semibold hover:bg-red-100 transition-colors">White Elephant vs Secret Santa Rules</Link>
+            <Link href="/blog/christmas-party-games" className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 font-semibold hover:bg-emerald-100 transition-colors">25 Christmas Party Games</Link>
+            <Link href="/blog/new-years-eve-party-games" className="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold hover:bg-indigo-100 transition-colors">30 New Year&apos;s Eve Games</Link>
+          </div>
         </div>
       </section>
 
