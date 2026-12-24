@@ -1453,7 +1453,7 @@ export default function HomeWheel({
 
             {/* Dual Quick Controls Directly Below Wheel: [ Customize ] | [ 1 winner ▾ ] */}
             <div
-              className={`pt-1.5 mt-3 sm:pt-2.5 border-t grid grid-cols-2 divide-x ${darkStage ? "border-slate-700 divide-slate-700" : "border-[#E4E8F2] divide-[#E4E8F2]"
+              className={`pt-1.5 mt-2 sm:pt-2.5 border-t grid grid-cols-2 divide-x ${darkStage ? "border-slate-700 divide-slate-700" : "border-[#E4E8F2] divide-[#E4E8F2]"
                 }`}
             >
               <button
@@ -1751,7 +1751,7 @@ export default function HomeWheel({
                 }}
                 disabled={activeWheelEntries.length === 0 || isSpinning}
                 title={activeWheelEntries.length === 0 ? ui.emptyEntryToast : undefined}
-                className="w-full min-h-[50px] px-5 py-3 sp-btn-primary text-white font-bold text-base rounded-xl shadow-md hover:shadow-lg disabled:opacity-45 disabled:cursor-not-allowed transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer"
+                className="w-full min-h-[42px] lg:min-h-[50px] px-5 py-3 sp-btn-primary text-white font-bold text-base rounded-xl shadow-md hover:shadow-lg disabled:opacity-45 disabled:cursor-not-allowed transition-all active:scale-[0.99] flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 {isSpinning ? (
                   <>
