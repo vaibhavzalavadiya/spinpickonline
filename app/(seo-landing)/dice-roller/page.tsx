@@ -73,7 +73,7 @@ export default function DiceRollerPage() {
     });
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white">
+        <>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema) }}
@@ -92,7 +92,7 @@ export default function DiceRollerPage() {
             />
 
             {/* Hero Section */}
-            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+            <section id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
                 <div className="w-full max-w-2xl mx-auto px-3 sm:px-4">
                     <div className="mb-3 sm:mb-4">
                         <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
@@ -543,6 +543,6 @@ export default function DiceRollerPage() {
             </section>
 
             <CallToAction />
-        </div>
+        </>
     );
 }

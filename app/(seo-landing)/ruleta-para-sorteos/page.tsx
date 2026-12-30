@@ -88,14 +88,14 @@ export default function RuletaParaSorteosPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-purple-50/20 to-white" lang="es">
+    <>
       <DocumentLangSync lang="es" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+      <section lang="es" id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4">
           <nav aria-label="Breadcrumb" className="mb-1.5 flex justify-start text-xs text-[#59627B]">
             <ol className="flex items-center gap-1.5">
@@ -122,7 +122,7 @@ export default function RuletaParaSorteosPage() {
         </div>
       </section>
 
-      <section className="py-8 lg:py-14 bg-white">
+      <section lang="es" className="py-8 lg:py-14 bg-white">
         <div className="container mx-auto px-4 max-w-5xl">
           <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 text-center mb-8">
             Diseñada para sorteos claros y sin enredos
@@ -155,7 +155,7 @@ export default function RuletaParaSorteosPage() {
         </div>
       </section>
 
-      <section className="py-8 lg:py-12 bg-gray-50">
+      <section lang="es" className="py-8 lg:py-12 bg-gray-50">
         <div className="container mx-auto px-4 !max-w-4xl">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 text-center mb-6">
             Preguntas frecuentes
@@ -172,6 +172,6 @@ export default function RuletaParaSorteosPage() {
       </section>
 
       <SpanishRelatedTools currentPath="/ruleta-para-sorteos" englishHref="/lucky-draw-wheel" />
-    </div>
+    </>
   );
 }

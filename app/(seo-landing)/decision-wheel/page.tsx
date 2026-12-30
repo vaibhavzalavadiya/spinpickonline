@@ -58,7 +58,7 @@ export default function DecisionWheelPage() {
     });
 
     return (
-        <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white">
+        <>
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}
@@ -76,7 +76,7 @@ export default function DecisionWheelPage() {
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }}
             />
             {/* Hero Section with Wheel */}
-            <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+            <section id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
                 <div className="container mx-auto px-3 sm:px-4">
                     <HomeWheel
                         defaultEntries={DECISION_ENTRIES}
@@ -451,6 +451,6 @@ export default function DecisionWheelPage() {
             </section>
 
             <CallToAction />
-        </div>
+        </>
     );
 }

@@ -43,7 +43,7 @@ export function WheelPageTemplate({
   children,
 }: WheelPageTemplateProps) {
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
+    <>
       {/* Interactive Wheel Workspace */}
       {showWheel && (
         <section id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
@@ -216,6 +216,6 @@ export function WheelPageTemplate({
       </section>
 
       {children}
-    </div>
+    </>
   );
 }

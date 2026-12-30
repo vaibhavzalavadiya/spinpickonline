@@ -98,7 +98,7 @@ export default function RandomFootballPlayerPickerPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}
@@ -116,7 +116,7 @@ export default function RandomFootballPlayerPickerPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <section className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
+      <section id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4">
           <div className="mb-3 sm:mb-5">
             <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
@@ -227,6 +227,6 @@ export default function RandomFootballPlayerPickerPage() {
       </section>
 
       <CallToAction />
-    </div>
+    </>
   );
 }

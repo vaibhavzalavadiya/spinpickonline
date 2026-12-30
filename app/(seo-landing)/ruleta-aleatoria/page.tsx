@@ -100,14 +100,14 @@ export default function RuletaAleatoriaPage() {
   ]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white via-gray-50 to-white" lang="es">
+    <>
       <DocumentLangSync lang="es" />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(howToSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
 
-      <section className="pb-8 lg:pb-12 lg:pt-7 pt-4 bg-[#F7F8FC]">
+      <section lang="es" id="try-wheel" className="pb-8 lg:pb-12 lg:pt-7 pt-4 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4 max-w-7xl">
           <HomeWheel
             defaultEntries={DEFAULT_ES_ENTRIES}
@@ -130,7 +130,7 @@ export default function RuletaAleatoriaPage() {
         </div>
       </section>
 
-      <section className="py-8 lg:py-14 bg-white">
+      <section lang="es" className="py-8 lg:py-14 bg-white">
         <div className="container mx-auto px-4 max-w-5xl">
           <div className="text-center mb-8">
             <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2">
@@ -186,7 +186,7 @@ export default function RuletaAleatoriaPage() {
 
       <SpanishRelatedTools currentPath="/ruleta-aleatoria" englishHref="/" englishLabel="English Homepage" />
 
-      <section className="py-8 lg:py-12 bg-white">
+      <section lang="es" className="py-8 lg:py-12 bg-white">
         <div className="container mx-auto px-4 !max-w-4xl">
           <h2 className="text-xl sm:text-2xl font-bold text-gray-900 text-center mb-6">
             Preguntas Frecuentes sobre la Ruleta Online
@@ -213,6 +213,6 @@ export default function RuletaAleatoriaPage() {
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }

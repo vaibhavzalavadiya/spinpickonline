@@ -86,7 +86,7 @@ export default function YesNoWheelPage() {
   });
 
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(applicationSchema) }}
@@ -435,6 +435,6 @@ export default function YesNoWheelPage() {
       </section>
 
       <CallToAction />
-    </div>
+    </>
   );
 }

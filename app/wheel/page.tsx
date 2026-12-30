@@ -52,27 +52,29 @@ const WHEEL_STARTER_PRESETS: WheelPresetMode[] = [
 
 export default function WheelPage() {
   return (
-    <div className="min-h-screen bg-[#F7F8FC]">
-      <div className="container px-3 sm:px-4 mx-auto lg:py-8 sm:py-6 py-4">
-        <HomeWheel
-          storageKey="wheelState"
-          showWheelNameInput
-          showClearAll
-          showFullEditorLink={false}
-          shareTargetPath="/wheel"
-          presetModes={WHEEL_STARTER_PRESETS}
-          titleSlot={
-            <div>
-              <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
-                Create Your Random Picker Wheel
-              </h1>
-              <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
-                Add unlimited names, adjust custom slice weights, paste lists directly, and share or embed anywhere.
-              </p>
-            </div>
-          }
-        />
-      </div>
+    <>
+      <section id="try-wheel" className="bg-[#F7F8FC] pt-2.5 sm:pt-6 lg:pt-7 pb-6 lg:pb-12">
+        <div className="container mx-auto px-3 sm:px-4">
+          <HomeWheel
+            storageKey="wheelState"
+            showWheelNameInput
+            showClearAll
+            showFullEditorLink={false}
+            shareTargetPath="/wheel"
+            presetModes={WHEEL_STARTER_PRESETS}
+            titleSlot={
+              <div>
+                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                  Create Your Random Picker Wheel
+                </h1>
+                <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
+                  Add unlimited names, adjust custom slice weights, paste lists directly, and share or embed anywhere.
+                </p>
+              </div>
+            }
+          />
+        </div>
+      </section>
 
       {/* SEO Content Sections - Unique for Wheel Creator Page */}
       <section className="bg-white py-10 lg:py-16">
@@ -200,6 +202,6 @@ export default function WheelPage() {
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 }
