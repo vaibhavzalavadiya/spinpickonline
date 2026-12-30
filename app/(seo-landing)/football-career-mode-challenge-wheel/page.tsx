@@ -120,7 +120,7 @@ export default function FootballCareerModeChallengeWheelPage() {
       <section id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
         <div className="container mx-auto px-3 sm:px-4">
           <div className="mb-3 sm:mb-5">
-            <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+            <h1 className="text-base sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
               Football Career Mode Challenge Wheel &amp; Randomizer
             </h1>
             <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">

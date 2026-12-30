@@ -149,7 +149,7 @@ export default function ColorWheelSpinnerPage() {
                         showColorHexCopy
                         titleSlot={
                             <div>
-                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                <h1 className="text-base sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
                                     Color Wheel Spinner – Random Color Picker
                                 </h1>
                             </div>

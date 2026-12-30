@@ -117,7 +117,7 @@ export default function RoueAleatoirePage() {
             presetModes={FR_PRESETS}
             titleSlot={
               <div>
-                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                <h1 className="text-base sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
                   Roue Aléatoire – Choisissez un Nom ou une Option
                 </h1>
                 <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">

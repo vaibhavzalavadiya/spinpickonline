@@ -61,7 +61,7 @@ export default function LuckySpinPage() {
                         toolType="lucky_spin"
                         titleSlot={
                             <div>
-                                <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                                <h1 className="text-base sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
                                     Lucky Spin Wheel
                                 </h1>
                                 <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug max-w-2xl">
@@ -108,7 +108,7 @@ export default function LuckySpinPage() {
                         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900 mb-2 text-center">
                             How to Use a Lucky Spin Wheel
                         </h2>
-                        
+
                         <div className="bg-white md:p-6 p-4 md:rounded-xl rounded-lg border border-gray-200">
                             <h3 className="font-bold text-gray-900 mb-3 text-lg">More Than Just a Game</h3>
                             <p className="text-sm text-gray-700 leading-relaxed mb-3">

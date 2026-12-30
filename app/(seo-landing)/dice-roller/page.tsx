@@ -95,7 +95,7 @@ export default function DiceRollerPage() {
             <section id="try-wheel" className="pb-6 lg:pb-12 pt-2.5 sm:pt-6 lg:pt-7 bg-[#F7F8FC]">
                 <div className="w-full max-w-2xl mx-auto px-3 sm:px-4">
                     <div className="mb-3 sm:mb-4">
-                        <h1 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
+                        <h1 className="text-base sm:text-2xl lg:text-[28px] font-bold text-[#10132E] leading-tight">
                             Dice Roller Online – Free Virtual Dice Roller
                         </h1>
                         <p className="text-[11px] sm:text-xs lg:text-sm text-[#59627B] mt-0.5 leading-snug">
