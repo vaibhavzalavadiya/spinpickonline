@@ -216,10 +216,10 @@ export default function TeamPickerWheel({
       ? defaultEntries
       : initialFormatObj
         ? initialFormatObj.sampleRoster.map((name, idx) => ({
-            id: `fmt-${idx + 1}`,
-            label: name,
-            color: generateDefaultColors(initialFormatObj.sampleRoster.length)[idx],
-          }))
+          id: `fmt-${idx + 1}`,
+          label: name,
+          color: generateDefaultColors(initialFormatObj.sampleRoster.length)[idx],
+        }))
         : DEFAULT_ENTRIES;
 
   const [entries, setEntries] = useState<WheelEntry[]>(resolvedDefaults);
@@ -378,13 +378,13 @@ export default function TeamPickerWheel({
       action:
         prevEntries.length > 0
           ? {
-              label: t.undoLabel,
-              onClick: () => {
-                setEntries(prevEntries);
-                setTeams(prevTeams);
-                setRosterWarning(prevWarning);
-              },
-            }
+            label: t.undoLabel,
+            onClick: () => {
+              setEntries(prevEntries);
+              setTeams(prevTeams);
+              setRosterWarning(prevWarning);
+            },
+          }
           : undefined,
     });
   };
@@ -705,8 +705,8 @@ export default function TeamPickerWheel({
 
   return (
     <div className="w-full mx-auto">
-      <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] xl:grid-cols-[1.16fr_1fr] gap-5 sm:gap-6 lg:gap-8 items-start">
-        <div className="flex flex-col items-center justify-start sp-card p-3.5 sm:p-5 lg:p-6">
+      <div className="grid grid-cols-1 lg:grid-cols-[1.12fr_1fr] xl:grid-cols-[1.16fr_1fr] gap-3 sm:gap-6 lg:gap-8 items-start">
+        <div className="flex flex-col items-center justify-start sp-card p-2 sm:p-5 lg:p-6">
           <div className="relative w-full max-w-3xl">
             <Wheel
               entries={entries}
@@ -718,20 +718,20 @@ export default function TeamPickerWheel({
             />
           </div>
 
-          <div className="lg:hidden w-full max-w-[440px] mx-auto mt-3 flex items-center gap-2">
+          <div className="lg:hidden w-full max-w-[440px] mx-auto mt-2 flex items-center gap-2">
             <button
               type="button"
               onClick={generateTeams}
               disabled={isSpinning}
-              className="flex-1 min-w-0 min-h-[48px] px-4 py-2.5 cursor-pointer sp-btn-primary text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-2 text-sm sm:text-base active:scale-[0.98]"
+              className="flex-1 min-w-0 min-h-[40px] sm:min-h-[48px] px-3 sm:px-4 py-2 sm:py-2.5 cursor-pointer sp-btn-primary text-white font-bold rounded-xl transition-all shadow-md flex items-center justify-center gap-1.5 sm:gap-2 text-sm sm:text-base active:scale-[0.98]"
             >
-              <MdOutlineCasino className={`text-lg sm:text-xl shrink-0 ${isSpinning ? "animate-spin" : ""}`} />
+              <MdOutlineCasino className={`text-base sm:text-xl shrink-0 ${isSpinning ? "animate-spin" : ""}`} />
               <span className="truncate">{isSpinning ? t.generating : t.generateTeamsBtn}</span>
             </button>
             <button
               type="button"
               onClick={scrollToEntriesEditor}
-              className="shrink-0 min-h-[48px] px-3.5 py-2.5 bg-white border border-[#E4E8F2] hover:border-[#245BFF] text-[#10132E] font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer active:scale-95 transition-all whitespace-nowrap"
+              className="shrink-0 min-h-[40px] sm:min-h-[48px] px-2.5 sm:px-3.5 py-2 sm:py-2.5 bg-white border border-[#E4E8F2] hover:border-[#245BFF] text-[#10132E] font-semibold rounded-xl inline-flex items-center justify-center gap-1.5 text-xs sm:text-sm cursor-pointer active:scale-95 transition-all whitespace-nowrap"
               aria-label={`${t.entriesTab} (${entries.length})`}
             >
               <FiEdit2 className="text-sm shrink-0 text-[#59627B]" />
@@ -753,7 +753,7 @@ export default function TeamPickerWheel({
             <button
               type="button"
               onClick={() => setActiveTab("entries")}
-              className={`flex-1 sm:px-6 px-4 lg:py-4 py-3 cursor-pointer text-sm font-semibold transition-all relative ${activeTab === "entries" ? "text-blue-700" : "text-gray-600 hover:text-gray-900"
+              className={`flex-1 sm:px-6 px-2.5 lg:py-4 py-2.5 cursor-pointer text-sm font-semibold transition-all relative ${activeTab === "entries" ? "text-blue-700" : "text-gray-600 hover:text-gray-900"
                 }`}
             >
               <div className="flex items-center justify-center gap-2">
@@ -765,7 +765,7 @@ export default function TeamPickerWheel({
             <button
               type="button"
               onClick={() => setActiveTab("teams")}
-              className={`flex-1 sm:px-6 px-4 lg:py-4 py-3 cursor-pointer text-sm font-semibold transition-all relative ${activeTab === "teams" ? "text-blue-700" : "text-gray-600 hover:text-gray-900"
+              className={`flex-1 sm:px-6 px-2.5 lg:py-4 py-2.5 cursor-pointer text-sm font-semibold transition-all relative ${activeTab === "teams" ? "text-blue-700" : "text-gray-600 hover:text-gray-900"
                 }`}
             >
               <div className="flex items-center justify-center gap-2">
@@ -776,9 +776,9 @@ export default function TeamPickerWheel({
             </button>
           </div>
 
-          <div className="lg:p-6 p-4">
+          <div className="lg:p-6 sm:p-4 p-2.5">
             {activeTab === "entries" ? (
-              <div className="lg:space-y-5 space-y-4">
+              <div className="lg:space-y-5 sm:space-y-4 space-y-3">
                 {showFootballFormats && (
                   <div className="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
                     <span className="text-xs font-bold uppercase tracking-wide text-emerald-800 block">
@@ -790,11 +790,10 @@ export default function TeamPickerWheel({
                           key={fmt.id}
                           type="button"
                           onClick={() => handleSelectFootballFormat(fmt.id)}
-                          className={`px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${
-                            matchFormat === fmt.id
+                          className={`px-2.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer border ${matchFormat === fmt.id
                               ? "bg-emerald-600 text-white border-emerald-600 shadow-sm"
                               : "bg-white text-gray-700 border-emerald-200 hover:bg-emerald-50"
-                          }`}
+                            }`}
                         >
                           {fmt.label}
                         </button>
@@ -803,28 +802,34 @@ export default function TeamPickerWheel({
                   </div>
                 )}
 
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={shuffleEntries} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-linear-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all font-medium border border-blue-200">
-                    <FiShuffle className="text-base" />
+                <div className="flex flex-nowrap sm:flex-wrap items-center gap-1.5 sm:gap-2">
+                  <button type="button" onClick={shuffleEntries} className="min-h-[34px] sm:min-h-[40px] flex cursor-pointer items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm bg-linear-to-r from-blue-50 to-blue-100 text-blue-700 rounded-lg hover:from-blue-100 hover:to-blue-200 transition-all font-medium border border-blue-200 whitespace-nowrap shrink-0">
+                    <FiShuffle className="text-sm sm:text-base shrink-0" />
                     <span>{t.shuffle}</span>
                   </button>
-                  <button type="button" onClick={sortEntries} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-linear-to-r from-purple-50 to-purple-100 text-purple-700 rounded-lg hover:from-purple-100 hover:to-purple-200 transition-all font-medium border border-purple-200">
-                    <FiList className="text-base" />
+                  <button type="button" onClick={sortEntries} className="min-h-[34px] sm:min-h-[40px] flex cursor-pointer items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm bg-linear-to-r from-purple-50 to-purple-100 text-purple-700 rounded-lg hover:from-purple-100 hover:to-purple-200 transition-all font-medium border border-purple-200 whitespace-nowrap shrink-0">
+                    <FiList className="text-sm sm:text-base shrink-0" />
                     <span>{t.sortAz}</span>
                   </button>
-                  <button type="button" onClick={resetToDefault} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-linear-to-r from-gray-50 to-gray-100 text-gray-700 rounded-lg hover:from-gray-100 hover:to-gray-200 transition-all font-medium border border-gray-200">
-                    <FiRotateCcw className="text-base" />
+                  <button type="button" onClick={resetToDefault} className="min-h-[34px] sm:min-h-[40px] flex cursor-pointer items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm bg-linear-to-r from-gray-50 to-gray-100 text-gray-700 rounded-lg hover:from-gray-100 hover:to-gray-200 transition-all font-medium border border-gray-200 whitespace-nowrap shrink-0">
+                    <FiRotateCcw className="text-sm sm:text-base shrink-0" />
                     <span>{t.reset}</span>
                   </button>
                   {entries.length > 0 && (
-                    <button type="button" onClick={clearAllEntries} className="min-h-[40px] flex cursor-pointer items-center gap-1.5 px-3 py-2 text-xs sm:text-sm bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-all font-medium border border-red-200">
-                      <FiTrash2 className="text-sm" />
-                      <span>{t.clearBtn}</span>
+                    <button
+                      type="button"
+                      onClick={clearAllEntries}
+                      aria-label={t.clearBtn}
+                      title={t.clearBtn}
+                      className="min-w-[34px] min-h-[34px] sm:min-w-0 sm:min-h-[40px] flex cursor-pointer items-center justify-center gap-1.5 px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm bg-red-50 text-red-700 rounded-lg hover:bg-red-100 transition-all font-medium border border-red-200 whitespace-nowrap shrink-0"
+                    >
+                      <FiTrash2 className="text-sm shrink-0" />
+                      <span className="hidden sm:inline">{t.clearBtn}</span>
                     </button>
                   )}
                 </div>
 
-                <div className="bg-linear-to-r from-blue-50 to-purple-50 sm:p-4 p-3 rounded-xl border-2 border-blue-100">
+                <div className="bg-linear-to-r from-blue-50 to-purple-50 sm:p-4 p-2.5 rounded-xl border-2 border-blue-100">
                   <div className="flex items-center justify-between mb-2">
                     <label htmlFor="team-new-entry" className="block text-sm font-semibold text-gray-700 flex items-center gap-2">
                       <FiPlus className="text-base text-blue-600" />
@@ -867,9 +872,9 @@ export default function TeamPickerWheel({
                       onPaste={handleNewEntryPaste}
                       onKeyDown={(e) => e.key === "Enter" && addEntry()}
                       placeholder={t.typeNamePlaceholder}
-                      className="flex-1 w-full min-h-[44px] sm:px-4 px-3 py-2 text-base sm:text-sm border border-[#E4E8F2] rounded-xl focus:border-[#245BFF] transition-all bg-white"
+                      className="flex-1 w-full min-h-[40px] sm:min-h-[44px] sm:px-4 px-3 py-1.5 sm:py-2 text-base sm:text-sm border border-[#E4E8F2] rounded-xl focus:border-[#245BFF] transition-all bg-white"
                     />
-                    <button type="button" onClick={addEntry} className="min-h-[44px] sm:px-6 px-4 py-2 cursor-pointer bg-[#245BFF] hover:brightness-95 text-white rounded-xl transition-all text-sm font-semibold shadow-sm">{t.addBtn}</button>
+                    <button type="button" onClick={addEntry} className="min-h-[40px] sm:min-h-[44px] sm:px-6 px-3.5 py-1.5 sm:py-2 cursor-pointer bg-[#245BFF] hover:brightness-95 text-white rounded-xl transition-all text-sm font-semibold shadow-sm">{t.addBtn}</button>
                   </div>
                 </div>
 
@@ -918,8 +923,8 @@ export default function TeamPickerWheel({
                           type="button"
                           onClick={() => setNumTeams(n)}
                           className={`min-w-[28px] h-7 px-2 rounded-md text-xs font-bold border transition-colors cursor-pointer ${numTeams === n
-                              ? "bg-green-600 text-white border-green-600"
-                              : "bg-white text-gray-700 border-green-300 hover:bg-green-50"
+                            ? "bg-green-600 text-white border-green-600"
+                            : "bg-white text-gray-700 border-green-300 hover:bg-green-50"
                             }`}
                         >
                           {n}
